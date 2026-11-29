@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 from tools.project import (
     BuildConfig,
@@ -10,11 +11,18 @@ from tools.project import (
     ProgressCategory,
     ProjectConfig,
     generate_objdiff_config,
+    is_windows,
 )
 
 
 class ObjdiffConfigTest(unittest.TestCase):
     def test_report_uses_the_build_objects_without_local_mappings(self):
+        self.check_report(is_windows())
+
+    def test_report_paths_are_relative_to_the_report_project_on_windows(self):
+        self.check_report(True)
+
+    def check_report(self, windows):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.addCleanup(os.chdir, Path.cwd())
@@ -52,6 +60,12 @@ class ObjdiffConfigTest(unittest.TestCase):
             encoding="utf-8",
         )
 
+        def unit_path(path, from_report_project):
+            return from_report_project if windows else Path(path).absolute().as_posix()
+
+        patch = mock.patch("tools.project.is_windows", return_value=windows)
+        patch.start()
+        self.addCleanup(patch.stop)
         generate_objdiff_config(
             config,
             {source.name: source, assembly.name: assembly},
@@ -71,13 +85,13 @@ class ObjdiffConfigTest(unittest.TestCase):
             [
                 {
                     "name": "main/sdk/heap",
-                    "target_path": Path(target).absolute().as_posix(),
-                    "base_path": source.src_obj_path.absolute().as_posix(),
+                    "target_path": unit_path(target, "../obj/sdk/heap.o"),
+                    "base_path": unit_path(source.src_obj_path, "../src/sdk/heap.o"),
                     "metadata": local_config["units"][0]["metadata"],
                 },
                 {
                     "name": "main/sdk/cache",
-                    "target_path": Path(assembly_target).absolute().as_posix(),
+                    "target_path": unit_path(assembly_target, "../obj/sdk/cache.o"),
                     "metadata": {
                         "progress_categories": ["sdk"],
                         "auto_generated": False,
