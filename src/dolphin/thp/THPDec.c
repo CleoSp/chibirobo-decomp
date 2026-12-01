@@ -18,11 +18,12 @@ static void __THPHuffGenerateDecoderTables(u8 tabIndex);
 static void __THPRestartDefinition(void);
 static void __THPDecompressYUV(void*, void*, void*);
 
-static const u8 __THPJpegNaturalOrder[64] = {
+static const u8 __THPJpegNaturalOrder[80] = {
 	0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5,
 	12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6, 7, 14, 21, 28,
 	35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51,
 	58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63,
+	63, 63, 63, 63, 63, 63, 63, 63, 63, 63, 63, 63, 63, 63, 63, 63,
 };
 
 static const f64 __THPAANScaleFactor[8] = {
@@ -364,7 +365,7 @@ static u8 __THPReadHuffmanTableSpecification(void)
 	u16 length, num_Vij;
 
 	__THPHuffmanSizeTab = __THPWorkArea;
-	__THPHuffmanCodeTab = (u16*)(__THPWorkArea + 258);
+	__THPHuffmanCodeTab = (u16*)(__THPWorkArea + 256 + 1);
 	length              = (u16)((__THPInfo->file[0] << 8) | __THPInfo->file[1]);
 	__THPInfo->file += 2;
 	length -= 2;
@@ -461,6 +462,8 @@ static void __THPHuffGenerateDecoderTables(u8 tabIndex)
 			h->valPtr[l]  = -1;
 		}
 	}
+
+	h->maxCode[17] = 0xfffffL;
 }
 
 /**
