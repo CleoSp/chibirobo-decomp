@@ -541,7 +541,7 @@ game/xobjlight.cpp:
 
 game/obja_map.cpp:
 	.text       start:0x80094F2C end:0x80095974
-	.data       start:0x8022557C end:0x80225724
+	.data       start:0x8022557C end:0x80225730
 	.sdata      start:0x806348F8 end:0x80634920
 
 game/drsmenudtor.cpp:
@@ -2686,9 +2686,6 @@ game/cgenerator_vtable.cpp:
 
 game/cmovie_vtable.cpp:
 	.data       start:0x802110FC end:0x80211108
-
-game/ctrigon_vtable.cpp:
-	.data       start:0x80225724 end:0x80225730
 
 game/xobjactor3_vtable.cpp:
 	.data       start:0x8022BAA8 end:0x8022BBF4
