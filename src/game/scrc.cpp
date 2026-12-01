@@ -1006,7 +1006,7 @@ void XObjActor3::Kind11(u32 frames)
 		default:
 			mOrbitDistance = 32;
 			mOrbitAngle    = DEG2RAD * (rand() % 360);
-			mOrbitHeight   = (48.f - (rand() % 1800) / 100) * .5f;
+			mOrbitHeight   = (48.f - (rand() % 1800) / 100) / 2.0f;
 			break;
 		}
 		mOrbitX  = mOrbitDistance * (f32)sin(mOrbitAngle);
@@ -1160,7 +1160,7 @@ void XObjActor3::Kind11(u32 frames)
 		}
 		mOrbitAngle  = DEG2RAD * (rand() % 360);
 		mOrbitX      = 32 * (f32)sin(mOrbitAngle);
-		mOrbitHeight = (48.f - (rand() % 1800) / 100) * .5f;
+		mOrbitHeight = (48.f - (rand() % 1800) / 100) / 2.0f;
 		mOrbitZ      = 32 * (f32)cos(mOrbitAngle);
 		mHeading     = atan2(origin.x - mMoveTranslate.x, origin.z - mMoveTranslate.z);
 		mStatus.mFlags |= 0x100000;

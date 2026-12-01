@@ -50,7 +50,7 @@ extern "C" void DrawRadarTargetBeam(XActRadar* act)
 		return;
 	CVec origin = GetRadarDishWorldPosition(&act->mOwner->mRadarObj);
 	Vec offset  = { 0, 0, 0 };
-	offset.y    = act->mTarget->GetCollisionHeight() * .5f;
+	offset.y    = act->mTarget->GetCollisionHeight() / 2.0f;
 	CVec target = act->mTarget->mMoveTranslate + offset;
 	f32 yaw     = atan2(target.x - origin.x, target.z - origin.z);
 	f32 pitch   = TargetPitch(origin, target) - DEG2RAD * 3;
@@ -270,7 +270,7 @@ void UpdateRadarTargeting(XActRadar* act, s32 anim, HSD_AObj* aobj, u32 frames, 
 				if (act->mTarget) {
 					CVec from               = GetRadarDishWorldPosition(&act->mOwner->mRadarObj);
 					Vec offset              = { 0, 0, 0 };
-					offset.y                = act->mTarget->GetCollisionHeight() * .5f;
+					offset.y                = act->mTarget->GetCollisionHeight() / 2.0f;
 					CVec to                 = act->mTarget->mMoveTranslate + offset;
 					act->mPitch.targetAngle = TargetPitch(from, to);
 				} else
@@ -315,7 +315,7 @@ void UpdateRadarTargeting(XActRadar* act, s32 anim, HSD_AObj* aobj, u32 frames, 
 			} else {
 				CVec from       = GetRadarDishWorldPosition(&act->mOwner->mRadarObj);
 				Vec offset      = { 0, 0, 0 };
-				offset.y        = act->mTarget->GetCollisionHeight() * .5f;
+				offset.y        = act->mTarget->GetCollisionHeight() / 2.0f;
 				CVec to         = act->mTarget->mMoveTranslate + offset;
 				f32 yaw         = (f32)atan2(to.x - from.x, to.z - from.z);
 				act->mYaw.angle = WrapAngle(yaw - act->mOwner->mMoveRotate.y);
