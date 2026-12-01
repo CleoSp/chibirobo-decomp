@@ -240,7 +240,7 @@ void psRemoveParticle(void)
  * @note Address: N/A
  * @note Size: 0x2FC
  */
-HSD_Particle* psGenerateParticle0(HSD_Particle* parent, int linkNo, int bank, int reserved0, int reserved1, u32 kind, int texGroup,
+HSD_Particle* psGenerateParticle0(HSD_Particle* parent, int linkNo, int bank, u64 kind, int texGroup,
                                   u8* list, f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 vz, f32 size, f32 grav, int life, f32 fric,
                                   int palflag, HSD_Generator* gp, int flgInterpret)
 {
@@ -372,7 +372,7 @@ HSD_Particle* psGenerateParticleID0(HSD_Particle* head, int linkNo, int bank, in
 		palflag = 0;
 	}
 
-	return psGenerateParticle0(head, linkNo, bank, 0, 0, cl->kind, cl->texGroup, cl->cmdList, 0.0F, 0.0F, 0.0F, cl->vx, cl->vy,
+	return psGenerateParticle0(head, linkNo, bank, cl->kind, cl->texGroup, cl->cmdList, 0.0F, 0.0F, 0.0F, cl->vx, cl->vy,
 	                           cl->vz, cl->size, cl->grav, cl->life, cl->fric, palflag, NULL, flgInterpret);
 }
 
@@ -380,10 +380,10 @@ HSD_Particle* psGenerateParticleID0(HSD_Particle* head, int linkNo, int bank, in
  * @note Address: N/A
  * @note Size: 0x64
  */
-HSD_Particle* psGenerateParticle(int linkNo, int bank, int reserved, u32 kind, int texGroup, u8* list, int life, f32 x, f32 y, f32 z,
+HSD_Particle* psGenerateParticle(int linkNo, int bank, u64 kind, int texGroup, u8* list, int life, f32 x, f32 y, f32 z,
                                  f32 vx, f32 vy, f32 vz, f32 size, f32 grav, f32 fric, int palflag, HSD_Generator* gp)
 {
-	return psGenerateParticle0(NULL, linkNo, bank, kind, reserved, kind, texGroup, list, x, y, z, vx, vy, vz, size, grav, life, fric,
+	return psGenerateParticle0(NULL, linkNo, bank, kind, texGroup, list, x, y, z, vx, vy, vz, size, grav, life, fric,
 	                           palflag, gp, 1);
 }
 
