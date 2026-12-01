@@ -582,16 +582,10 @@ game/xobjlightdtor.cpp:
 game/xobjlight.cpp:
 	.text       start:0x80092E38 end:0x80093134
 
-game/xobjmapdtor.cpp:
-	.text       start:0x80093134 end:0x800931C8
+game/obja_map.cpp:
+	.text       start:0x80093134 end:0x80093B7C
 	.data       start:0x80225F14 end:0x802260BC
 	.sdata      start:0x8065A4C0 end:0x8065A4E8
-
-game/ctrigondtor.cpp:
-	.text       start:0x800931C8 end:0x80093210
-
-game/obja_map.cpp:
-	.text       start:0x80093210 end:0x80093B7C
 
 game/drsmenudtor.cpp:
 	.text       start:0x80093B7C end:0x80093BD8
