@@ -4905,16 +4905,13 @@ void XObjChr::SetAnimRate(f32 rate, u32 mask)
 HSD_ShapeAnimJoint* XObjChr::GetShapeAnimation(s32 id)
 {
 	if (SuitAnimGroup(this, id)) {
-		HSD_ShapeAnimJoint** anims = mSuitAnim.mShapeAnimJoint;
-		return anims != NULL ? anims[id % 1000] : NULL;
+		return (HSD_ShapeAnimJoint*)mSuitAnim.GetShapeAnimJoint(id % 3000);
 	}
 	if (AtcAnimGroup(this, id)) {
-		HSD_ShapeAnimJoint** anims = mAttachmentAnim.mShapeAnimJoint;
-		return anims != NULL ? anims[id % 1000] : NULL;
+		return (HSD_ShapeAnimJoint*)mAttachmentAnim.GetShapeAnimJoint(id % 2000);
 	}
 	if (AnimGroup(this, id)) {
-		HSD_ShapeAnimJoint** anims = mAnim.mShapeAnimJoint;
-		return anims != NULL ? anims[id % 1000] : NULL;
+		return (HSD_ShapeAnimJoint*)mAnim.GetShapeAnimJoint(id % 1000);
 	}
 	HSD_ShapeAnimJoint** anims = mArchive.mShapeAnimJoint;
 	return anims != NULL ? anims[id % 1000] : NULL;
@@ -4928,16 +4925,13 @@ HSD_ShapeAnimJoint* XObjChr::GetShapeAnimation(s32 id)
 HSD_MatAnimJoint* XObjChr::GetMaterialAnimation(s32 id)
 {
 	if (SuitAnimGroup(this, id)) {
-		HSD_MatAnimJoint** anims = mSuitAnim.mMatAnimJoint;
-		return anims != NULL ? anims[id % 1000] : NULL;
+		return (HSD_MatAnimJoint*)mSuitAnim.GetMatAnimJoint(id % 3000);
 	}
 	if (AtcAnimGroup(this, id)) {
-		HSD_MatAnimJoint** anims = mAttachmentAnim.mMatAnimJoint;
-		return anims != NULL ? anims[id % 1000] : NULL;
+		return (HSD_MatAnimJoint*)mAttachmentAnim.GetMatAnimJoint(id % 2000);
 	}
 	if (AnimGroup(this, id)) {
-		HSD_MatAnimJoint** anims = mAnim.mMatAnimJoint;
-		return anims != NULL ? anims[id % 1000] : NULL;
+		return (HSD_MatAnimJoint*)mAnim.GetMatAnimJoint(id % 1000);
 	}
 	HSD_MatAnimJoint** anims = mArchive.mMatAnimJoint;
 	return anims != NULL ? anims[id % 1000] : NULL;
@@ -4951,16 +4945,13 @@ HSD_MatAnimJoint* XObjChr::GetMaterialAnimation(s32 id)
 HSD_AnimJoint* XObjChr::GetJointAnimation(s32 id)
 {
 	if (SuitAnimGroup(this, id)) {
-		HSD_AnimJoint** anims = mSuitAnim.mAnimJoint;
-		return anims != NULL ? anims[id % 1000] : NULL;
+		return (HSD_AnimJoint*)mSuitAnim.GetAnimJoint(id % 3000);
 	}
 	if (AtcAnimGroup(this, id)) {
-		HSD_AnimJoint** anims = mAttachmentAnim.mAnimJoint;
-		return anims != NULL ? anims[id % 1000] : NULL;
+		return (HSD_AnimJoint*)mAttachmentAnim.GetAnimJoint(id % 2000);
 	}
 	if (AnimGroup(this, id)) {
-		HSD_AnimJoint** anims = mAnim.mAnimJoint;
-		return anims != NULL ? anims[id % 1000] : NULL;
+		return (HSD_AnimJoint*)mAnim.GetAnimJoint(id % 1000);
 	}
 	HSD_AnimJoint** anims = mArchive.mAnimJoint;
 	return anims != NULL ? anims[id % 1000] : NULL;
