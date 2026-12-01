@@ -951,6 +951,7 @@ game/xobjactorupdate.cpp:
 game/xobjactor3.cpp:
 	.text       start:0x80108424 end:0x80115538
 	.ctors      start:0x801FD698 end:0x801FD69C
+	.sdata2     start:0x8065E1A0 end:0x8065E34C
 
 game/xobjactortoy.cpp:
 	.text       start:0x80115538 end:0x80122E0C
