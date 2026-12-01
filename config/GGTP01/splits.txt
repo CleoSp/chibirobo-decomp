@@ -857,6 +857,7 @@ game/xobjspidersmall.cpp:
 	.ctors      start:0x80200094 end:0x80200098
 	.data       start:0x80231A88 end:0x80231CA8
 	.sdata      start:0x80661620 end:0x80661628
+	.sdata2     start:0x80664FC8 end:0x80665114
 
 game/xobjspiderbossdtor.cpp:
 	.text       start:0x80102ACC end:0x80102B44
