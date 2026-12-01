@@ -1121,14 +1121,8 @@ game/xobjactordeca.cpp:
 	.sdata      start:0x80634DA8 end:0x80634DD8
 	.sdata2     start:0x80638A50 end:0x80638AE8
 
-game/xobjreadanmdtor.cpp:
-	.text       start:0x801337C8 end:0x8013384C
-
-game/xobjreadwait.cpp:
-	.text       start:0x8013384C end:0x80133C20
-
 game/xobjs.cpp:
-	.text       start:0x80133C20 end:0x80136C98
+	.text       start:0x801337C8 end:0x80136C98
 	.ctors      start:0x801FEF5C end:0x801FEF60
 	.rodata     start:0x8020D160 end:0x8020D218
 	.data       start:0x8022DA84 end:0x8022DB20
