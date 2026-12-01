@@ -917,6 +917,9 @@ game/objb_army.cpp:
 game/xobjspider.cpp:
 	.text       start:0x800EA30C end:0x800F49F0
 	.ctors      start:0x801FD68C end:0x801FD690
+	.rodata     start:0x8020ABA8 end:0x8020AC88
+	.data       start:0x8022AE74 end:0x8022AF98
+	.sdata2     start:0x8065DD40 end:0x8065DE8C
 
 game/xobjspidersmall.cpp:
 	.text       start:0x800F49F0 end:0x800FC930
