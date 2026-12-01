@@ -706,6 +706,8 @@ game/objb_attach.cpp:
 
 game/objb_plug.cpp:
 	.text       start:0x800DA40C end:0x800DC1E0
+	.sdata2     start:0x806649F0 end:0x80664A50
+	.sbss2      start:0x80667380 end:0x80667398
 
 game/plugcordcollision.cpp:
 	.text       start:0x800DC1E0 end:0x800DC62C
