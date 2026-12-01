@@ -1141,6 +1141,20 @@ static inline void HSD_LObjSetAttn(HSD_LObj* lobj, f32 a0, f32 a1, f32 a2, f32 k
  * @note Address: N/A
  * @note Size: ?
  */
+void HSD_LObjSetDefaultClass(HSD_LObjInfo* info)
+{
+	if (info != NULL) {
+		if (!hsdIsDescendantOf(HSD_CLASS_INFO(info), HSD_CLASS_INFO(&hsdLObj))) {
+			__assert(__FILE__, 1442, "hsdIsDescendantOf(info, &hsdLObj)");
+		}
+	}
+	default_class = info;
+}
+
+/**
+ * @note Address: N/A
+ * @note Size: ?
+ */
 HSD_LObjInfo* HSD_LObjGetDefaultClass(void)
 {
 	return default_class ? default_class : &hsdLObj;

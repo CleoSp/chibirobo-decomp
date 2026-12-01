@@ -2252,3 +2252,17 @@ extern "C" s32 ConvertHudTextToFullWidth(char* text)
 	strcpy(text, out);
 	return count;
 }
+
+// The HUD shares these counters between its update and drawing routines.
+InfoPoint gHudMoneyCounter;
+InfoPoint gHudHappyPointCounter;
+InfoPoint gHudScrapCounter;
+
+/**
+ * @note Address: 0x8006DB80
+ * @note Size: 0x48
+ */
+// retail emits this after the static initializer, which an out-of-line definition cannot do
+InfoPoint::~InfoPoint()
+{
+}

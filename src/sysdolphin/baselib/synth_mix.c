@@ -76,6 +76,8 @@ s32 HSD_SynthSFXCheck(s32 id)
  * @note Address: 0x801EE0DC
  * @note Size: 0x220
  */
+// NONMATCHING: retail expands the decibel conversions in place and calls log and exp; here they are calls to
+// HSD_SynthVolToDBx and HSD_SynthDBxToVol. The assert file name comes from .sdata there as well.
 void HSD_SynthSetVolFader(s32 id, s32 vol, s32 fadeFrames, s32 flag, s32 dbMode)
 {
 	HSD_SynthSFXNode* node;
@@ -176,6 +178,7 @@ void HSD_SynthSFXSetMix(s32 id, f32 mixMain, f32 mixAuxA, f32 mixAuxB)
  * @note Address: 0x801EE54C
  * @note Size: 0x70
  */
+// NONMATCHING: retail takes the assert file name from .sdata (sPathSynthC); here __FILE__ is a .data string.
 void HSD_SynthSFXLinkUpdateRearPitch(HSD_SynthSFXNode* rearEntry)
 {
 	HSD_SynthSFXNode* it;
@@ -239,6 +242,7 @@ void HSD_SynthSFXUpdatePitch(HSD_SynthSFXNode* node)
  * @note Address: 0x801EE78C
  * @note Size: 0xF4
  */
+// NONMATCHING: retail takes the assert file name from .sdata (sPathSynthC); here __FILE__ is a .data string.
 void HSD_SynthSFXSetPitch(s32 id, s32 flag, f32 ratio)
 {
 	HSD_SynthSFXNode* node;

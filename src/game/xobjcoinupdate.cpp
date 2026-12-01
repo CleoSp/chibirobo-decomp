@@ -75,10 +75,10 @@ void XObjCoin::UpdateObject(u32 frames)
 		f32 speed;
 		if (mSpin >= 0.0f) {
 			mSpin += 4.0f * DEG2RAD;
-			speed = (1.5f + (f32)sin(mSpin)) * 0.5f;
+			speed = (1.5f + (f32)sin(mSpin)) / 2.0f;
 		} else {
 			mSpin -= 4.0f * DEG2RAD;
-			speed = -(1.5f + (f32)sin(mSpin)) * 0.5f;
+			speed = -(1.5f + (f32)sin(mSpin)) / 2.0f;
 		}
 		mMoveRotate.y += 8.0f * DEG2RAD * speed * frames;
 	} else if (IsCoinItemInRange(this, 100, 200)) {
@@ -113,6 +113,8 @@ void XObjCoin::UpdateObject(u32 frames)
 		}
 	}
 	switch (mParam0) {
+	case 0:
+		break;
 	case 1: // a dropped coin gets its heading and fall speed
 		mState      = 1;
 		mFallFrames = 0;

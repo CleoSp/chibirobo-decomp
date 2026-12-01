@@ -5,6 +5,22 @@
 // XObjMap, the room model. its children are the floor collision, one CTrigon each, and it
 // can carry the room's lights
 
+/**
+ * @note Address: 0x80093134
+ * @note Size: 0x94
+ */
+XObjMap::~XObjMap()
+{
+}
+
+/**
+ * @note Address: 0x800931C8
+ * @note Size: 0x48
+ */
+CTrigon::~CTrigon()
+{
+}
+
 // who owns the stage lights, 1 the map and 2 the light objects
 static inline s32 GetLightMode()
 {
