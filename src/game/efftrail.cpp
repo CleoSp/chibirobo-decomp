@@ -162,6 +162,7 @@ extern "C" void StartPointParticles(PointPtcl* ptcl, s32 type, s32 amount)
 	}
 }
 
+// NONMATCHING: retail stores each particle's mFade a second time right after the random angle
 extern "C" void UpdatePointParticleDisplay(PointPtcl* ptcl, u32 frames)
 {
 	PointDisplay& display = ptcl->display;
@@ -186,11 +187,9 @@ extern "C" void UpdatePointParticleDisplay(PointPtcl* ptcl, u32 frames)
 		burst.mState   = 1;
 		for (s32 i = 0; i < burst.mNum; ++i) {
 			PointPtclOne& particle = burst.mPtcls[i];
-			u32 green              = 100 + rand() % 156;
-			u32 red                = 100 + rand() % 156;
-			u32 blue               = 100 + rand() % 156;
-			particle.mColor        = (red << 24) | (green << 16) | (blue << 8);
-			particle.mFade         = 1.0f + 0.02f * i;
+			// the compiler calls rand for green first, then red, then blue
+			particle.mColor = ((100 + rand() % 156) << 24) | ((100 + rand() % 156) << 16) | ((100 + rand() % 156) << 8);
+			particle.mFade  = 1.0f + 0.02f * i;
 			// Retail consumes a random angle before assigning the evenly spaced directions.
 			particle.mAngle = DEG2RAD * (rand() % 360);
 			if (display.mAmount >= 0) {
@@ -208,8 +207,7 @@ extern "C" void UpdatePointParticleDisplay(PointPtcl* ptcl, u32 frames)
 		for (s32 i = display.mCount - 1; i >= 0; --i) {
 			f32& fade = display.digits[i].fade;
 			if (fade < 1.f) {
-				fade += 0.08f * frames;
-				if (fade > 1.f)
+				if ((fade += 0.08f * frames) > 1.f)
 					fade = 1.f;
 				++moving;
 			}
@@ -226,16 +224,14 @@ extern "C" void UpdatePointParticleDisplay(PointPtcl* ptcl, u32 frames)
 		}
 	} else if (display.mState == 3) { // hold, then fade out
 		if (display.holdFrames > 0.f) {
-			display.holdFrames -= frames;
-			if (display.holdFrames <= 0.f)
+			if ((display.holdFrames -= frames) <= 0.f)
 				display.holdFrames = 0.f;
 		} else {
 			s32 moving = 0;
 			for (s32 i = display.mCount - 1; i >= 0; --i) {
 				f32& fade = display.digits[i].fade;
 				if (fade > 0.f) {
-					fade -= 0.08f * frames;
-					if (fade < 0.f)
+					if ((fade -= 0.08f * frames) < 0.f)
 						fade = 0.f;
 					++moving;
 				}
@@ -249,8 +245,7 @@ extern "C" void UpdatePointParticleDisplay(PointPtcl* ptcl, u32 frames)
 		for (s32 i = 0; i < burst.mNum; ++i) {
 			PointPtclOne& particle = burst.mPtcls[i];
 			if (particle.mFade > 0.f) {
-				particle.mFade -= 0.015f * frames;
-				if (particle.mFade < 0.f)
+				if ((particle.mFade -= 0.015f * frames) < 0.f)
 					particle.mFade = 0.f;
 				++moving;
 			}
