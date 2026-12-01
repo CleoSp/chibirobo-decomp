@@ -833,6 +833,7 @@ game/objb_leticker.cpp:
 	.sdata      start:0x8065A6D8 end:0x8065A728
 	.ctors      start:0x801FD684 end:0x801FD688
 	.bss        start:0x8037E3E0 end:0x8037E454
+	.sdata2     start:0x8065DAF8 end:0x8065DC28
 
 game/objb_army.cpp:
 	.text       start:0x800E6950 end:0x800EA30C
