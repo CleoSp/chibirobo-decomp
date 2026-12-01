@@ -407,7 +407,9 @@ game/screenwipe.cpp:
 game/gxb.cpp:
 	.text       start:0x80024570 end:0x80028BF8
 	.data       start:0x80217B30 end:0x80217B90
+	.bss        start:0x80368A58 end:0x80368A8C
 	.sdata      start:0x806610B8 end:0x806610D0
+	.sdata2     start:0x806630A8 end:0x806630E0
 
 game/titlescreen.cpp:
 	.text       start:0x80028BF8 end:0x80031940
