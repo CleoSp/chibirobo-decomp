@@ -6,6 +6,7 @@
 #include "game/cjobjset.h"
 #include "game/globals.h"
 #include "game/pointptcl.h"
+#include "game/cgameutil.h"
 #include <stdlib.h>
 
 STATIC_ASSERT(sizeof(SuitParticle) == 0x18);
@@ -23,15 +24,7 @@ extern "C" void DrawSpiralTrail(SuitChangeEffect* trail, const CVec& origin)
 
 	gGame.mGs.mBillboardEnabled = 1;
 	SetGsDepthMode(gGame.mGs.mCurRenderMode, TRUE, 3, FALSE);
-	if (gGame.mGs.mCurRenderMode) {
-		ApplyGsRenderMode(gGame.mGs.mCurRenderMode, FALSE);
-	}
-	if (gGame.mGs.mCurTevStage) {
-		ApplyGsTevStage(gGame.mGs.mCurTevStage, FALSE);
-	}
-	if (gGame.mGs.mCurChannel) {
-		ApplyGsChannel(gGame.mGs.mCurChannel, FALSE);
-	}
+	SetupAll(FALSE);
 
 	Vec top  = origin;
 	f32 peak = 0.0f;
@@ -401,8 +394,6 @@ extern "C" void DrawOXMenu(OXMenu* menu)
 	SetGsDepthMode(gGame.mGs.mCurRenderMode, 1, 3, 0);
 }
 #else
-#include "game/cgameutil.h"
-
 extern "C" {
 CVec GetEventJObjWorldPosition(CJObj*, HSD_JObj*);
 extern GXColor gOXMenuMarkDiffuseColors[2];
