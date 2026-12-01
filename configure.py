@@ -668,7 +668,6 @@ config.libs = [
             Object(NonMatching, "game/cinterpolationeaseout_dtors.cpp"),
             Object(NonMatching, "game/cinterpolationeaseout_rtti.cpp"),
             Object(NonMatching, "game/ccameraactionareaex.cpp", cflags=with_hsd_headers(cflags_game)),
-            Object(Equivalent, "game/cameraareaentries.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(NonMatching, "game/evt.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(NonMatching, "game/msg.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(NonMatching, "game/xobjs.cpp", cflags=with_hsd_headers(cflags_game)),

@@ -1027,14 +1027,11 @@ game/cinterpolationeaseout.cpp:
 game/ccameraactionareaex.cpp:
 	.text       start:0x801353E4 end:0x80138294
 	.ctors      start:0x801FD6A0 end:0x801FD6A4
-	.bss        start:0x805A0540 end:0x805A4180
+	.bss        start:0x805A0540 end:0x805C018C
 	.rodata     start:0x8020C7A8 end:0x8020C7E8
 	.data       start:0x8022E548 end:0x8022E560
 	.sdata      start:0x8065AA50 end:0x8065AA60
 	.sdata2     start:0x8065E8E0 end:0x8065E92C
-
-game/cameraareaentries.cpp:
-	.bss        start:0x805A4180 end:0x805C018C align:4
 
 game/ccameraactionarea.cpp:
 	.text       start:0x80138294 end:0x80139E40
