@@ -948,6 +948,7 @@ game/xobjactorupdate.cpp:
 game/xobjactor3.cpp:
 	.text       start:0x8010AC48 end:0x80117D44
 	.ctors      start:0x8020009C end:0x802000A0
+	.data       start:0x80232E80 end:0x80232FCC
 	.sdata2     start:0x806652B0 end:0x8066545C
 
 game/xobjactortoy.cpp:
@@ -2669,9 +2670,6 @@ game/cgenerator_vtable.cpp:
 
 game/cmovie_vtable.cpp:
 	.data       start:0x80216B08 end:0x80216B14
-
-game/xobjactor3_vtable.cpp:
-	.data       start:0x80232E80 end:0x80232FCC
 
 game/cfbtexeff_vtable.cpp:
 	.data       start:0x802169F8 end:0x80216A14
