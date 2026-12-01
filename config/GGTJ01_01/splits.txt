@@ -1045,20 +1045,8 @@ game/xobjactorjenny.cpp:
 	.sdata2     start:0x80638810 end:0x806388A0
 
 game/xobjactormama.cpp:
-	.text       start:0x80127FFC end:0x80129DF0
+	.text       start:0x80127FFC end:0x8012AEFC
 	.sdata2     start:0x806388F4 end:0x806388F8 align:4
-
-game/xobjactormamaupdate.cpp:
-	.text       start:0x80129DF0 end:0x80129E10
-
-game/mamadrop.cpp:
-	.text       start:0x80129E10 end:0x8012A19C
-
-game/xobjactormamahide.cpp:
-	.text       start:0x8012A19C end:0x8012AE4C
-
-game/mamareset.cpp:
-	.text       start:0x8012AE4C end:0x8012AEFC
 
 game/xobjactorpapa.cpp:
 	.text       start:0x8012AEFC end:0x8012E438
