@@ -77,8 +77,7 @@ bool CVectorLinearInterpolation::Update(u32 step, f32 dt)
  */
 Vec CVectorLinearInterpolation::Get()
 {
-	const Vec value = { mAxes[0].Get(), mAxes[1].Get(), mAxes[2].Get() };
-	return value;
+	return CVec(mAxes[0].Get(), mAxes[1].Get(), mAxes[2].Get());
 }
 
 /**
@@ -139,8 +138,7 @@ bool CVectorEaseInOutInterpolation::Step(f32 dt)
  */
 Vec CVectorEaseInOutInterpolation::Get()
 {
-	const Vec value = { mAxes[0].Get(), mAxes[1].Get(), mAxes[2].Get() };
-	return value;
+	return CVec(mAxes[0].Get(), mAxes[1].Get(), mAxes[2].Get());
 }
 
 /**
@@ -188,8 +186,7 @@ bool CVectorEaseOutInterpolation::Step(f32 dt)
  */
 Vec CVectorEaseOutInterpolation::Get()
 {
-	const Vec value = { mAxes[0].Get(), mAxes[1].Get(), mAxes[2].Get() };
-	return value;
+	return CVec(mAxes[0].Get(), mAxes[1].Get(), mAxes[2].Get());
 }
 
 /**
