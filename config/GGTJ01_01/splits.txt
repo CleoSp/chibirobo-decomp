@@ -415,6 +415,7 @@ game/titlescreen.cpp:
 	.rodata     start:0x80200C60 end:0x80200CB4
 	.bss        start:0x8033FA8C end:0x8033FB68
 	.sdata      start:0x80634690 end:0x80634698
+	.sdata2     start:0x806366F0 end:0x80636838
 
 game/titlestates.cpp:
 	.text       start:0x80030E28 end:0x80031180
