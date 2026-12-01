@@ -528,6 +528,7 @@ game/cjanim_vtable.cpp:
 
 game/obja.cpp:
 	.text       start:0x8008C2FC end:0x80094B50
+	.sdata2     start:0x80664298 end:0x80664354
 
 game/xobjcamera.cpp:
 	.text       start:0x80094B50 end:0x80094E68
