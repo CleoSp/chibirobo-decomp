@@ -911,20 +911,10 @@ game/xobjspider.cpp:
 	.sdata2     start:0x80664E60 end:0x80664FA4
 
 game/xobjspidersmall.cpp:
-	.text       start:0x800F723C end:0x800FF184
-	.bss        start:0x803855D0 end:0x80385770
-
-game/xobjspidersmallstate2.cpp:
-	.text       start:0x800FF184 end:0x800FF1C4
-
-game/xobjspidersmall_tail.cpp:
-	.text       start:0x800FF1C4 end:0x80102808
-
-game/xobjspidersmallinit.cpp:
-	.text       start:0x80102808 end:0x80102ACC
+	.text       start:0x800F723C end:0x80102ACC
+	.bss        start:0x803855D0 end:0x80386B00
 	.ctors      start:0x80200094 end:0x80200098
 	.data       start:0x80231A88 end:0x80231CA8
-	.bss        start:0x80385770 end:0x80386B00
 	.sdata      start:0x80661620 end:0x80661628
 
 game/xobjspiderbossdtor.cpp:
