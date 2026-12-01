@@ -948,29 +948,8 @@ game/xobjactorjointupdate.cpp:
 game/xobjactorupdate.cpp:
 	.text       start:0x80107DE0 end:0x80108424
 
-game/xobjactor3dtor.cpp:
-	.text       start:0x80108424 end:0x80109004
-
-game/xobjactor3ptcl.cpp:
-	.text       start:0x80109004 end:0x8010904C
-
-game/xobjactor3panel.cpp:
-	.text       start:0x8010904C end:0x80109DD8
-
-game/xobjactor3draw.cpp:
-	.text       start:0x80109DD8 end:0x80109E80
-
-game/xobjactor3update.cpp:
-	.text       start:0x80109E80 end:0x8010A500
-
-game/xobjactor3release.cpp:
-	.text       start:0x8010A500 end:0x8010A574
-
-game/scrc.cpp:
-	.text       start:0x8010A574 end:0x801152A0
-
-game/xobjactor3init.cpp:
-	.text       start:0x801152A0 end:0x80115538
+game/xobjactor3.cpp:
+	.text       start:0x80108424 end:0x80115538
 	.ctors      start:0x801FD698 end:0x801FD69C
 
 game/xobjactortoy.cpp:
