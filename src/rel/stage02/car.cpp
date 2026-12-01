@@ -764,6 +764,7 @@ extern "C" void StartCars(void)
  */
 extern "C" void UpdateCars(u32 frames)
 {
+	CPad pad(0);
 	bool done;
 
 	if (!carsStarted) {
@@ -1085,6 +1086,7 @@ extern "C" void SetCarSoundCues(u8* data)
  */
 extern "C" s32 GetPlayerCarResult(void)
 {
+	CPad pad(0);
 	HSD_AObj* aobj;
 	f32 end;
 
