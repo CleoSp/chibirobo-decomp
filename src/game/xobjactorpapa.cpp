@@ -238,7 +238,8 @@ void XObjActorPapa::UpdateAfterAnim(u32 frames)
 	XObjActor::UpdateAfterAnim(frames);
 	CJObj joint;
 	XObjChr* player = gGame.GetPlayer();
-	if (mHideKinds.mFlags & 0x3f) {
+	if (mHideKinds.Check(1) || mHideKinds.Check(2) || mHideKinds.Check(4) || mHideKinds.Check(8) || mHideKinds.Check(0x10)
+	    || mHideKinds.Check(0x20)) {
 		CVec position;
 		s32 kind = -1;
 		if (mHideKinds.Check(1)) {
