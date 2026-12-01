@@ -157,6 +157,7 @@ game/gamefbmirror.cpp:
 
 game/gamemain.cpp:
 	.text       start:0x80014DA4 end:0x8001580C
+	.sdata2     start:0x8065BE90 end:0x8065BEA4
 
 game/cinterpolationnone.cpp:
 	.text       start:0x8001585C end:0x80015BBC
@@ -396,6 +397,7 @@ game/sound.cpp:
 
 game/gxa.cpp:
 	.text       start:0x8001CEFC end:0x8001D9B0
+	.sdata2     start:0x8065C02C end:0x8065C070
 
 game/gameosreport.cpp:
 	.text       start:0x8001580C end:0x8001585C
@@ -820,6 +822,7 @@ game/xobjfreedtor.cpp:
 
 game/objb_sound.cpp:
 	.text       start:0x800DD32C end:0x800DD5A0
+	.sdata2     start:0x8065D9D8 end:0x8065D9F0
 
 game/xobjfree.cpp:
 	.text       start:0x800DD600 end:0x800DDB8C
