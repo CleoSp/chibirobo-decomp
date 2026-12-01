@@ -982,7 +982,7 @@ game/xobjactorjenny.cpp:
 
 game/xobjactormama.cpp:
 	.text       start:0x8012641C end:0x8012931C
-	.sdata2     start:0x8065E62C end:0x8065E630 align:4
+	.sdata2     start:0x8065E5F0 end:0x8065E688
 
 game/xobjactorpapa.cpp:
 	.text       start:0x8012931C end:0x8012C858
