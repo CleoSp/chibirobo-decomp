@@ -172,6 +172,7 @@ extern "C" void DrawStage(s32 arg)
  * @note Address: stage07 .text 0x10D0
  * @note Size: 0x110
  */
+// NONMATCHING: retail calls PSVECDistance before GetSoundVolumeAtPosition and discards the result.
 extern "C" void UpdateStage(s32 arg)
 {
 	XSound* sound = &gGame.mSound;

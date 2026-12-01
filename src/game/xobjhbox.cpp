@@ -53,7 +53,7 @@ s32 XObjDust::GetFlagIndex()
  */
 s32 XObjHBox::OnPlayerContact(const CVec&, s32 flags)
 {
-	if ((flags & 3) == 1) // not a new touch
+	if ((flags & 3U) == 1) // not a new touch
 		return flags;
 	if (mAnimId == 0)
 		return flags;

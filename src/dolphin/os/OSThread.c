@@ -451,8 +451,9 @@ BOOL OSCreateThread(OSThread* thread, OSThreadStartFunction func, void* param, v
 	thread->stackEnd       = (u32*)((u8*)stack - stackSize);
 	*(thread->stackEnd)    = OS_THREAD_STACK_MAGIC;
 	thread->error          = 0;
-	thread->specific[0]    = nullptr;
-	thread->specific[1]    = nullptr;
+	for (i = 0; i < OS_THREAD_SPECIFIC_MAX; i++) {
+		thread->specific[i] = nullptr;
+	}
 
 	enable = OSDisableInterrupts();
 
