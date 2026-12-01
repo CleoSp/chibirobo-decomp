@@ -10,7 +10,7 @@
  */
 s32 XObjDust::OnPlayerContact(const CVec&, s32 flags)
 {
-	if ((flags & 3) == 1)
+	if ((flags & 3U) == 1)
 		return flags;
 	if (GetObjFlags() & 1) {
 		if (0.0f == mBouncePhase) {

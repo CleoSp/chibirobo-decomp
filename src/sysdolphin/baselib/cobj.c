@@ -1217,6 +1217,20 @@ HSD_CObj* HSD_CObjGetCurrent(void)
 }
 
 /**
+ * @note Address: N/A
+ * @note Size: ?
+ */
+void HSD_CObjSetDefaultClass(HSD_CObjInfo* info)
+{
+	if (info != NULL) {
+		if (!hsdIsDescendantOf(HSD_CLASS_INFO(info), HSD_CLASS_INFO(&hsdCObj))) {
+			__assert("cobj.c", 0x788, "hsdIsDescendantOf(info, &hsdCObj)");
+		}
+	}
+	sDefaultCameraClass = info;
+}
+
+/**
  * @note Address: 0x801C176C
  * @note Size: 0x5C
  */

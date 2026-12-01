@@ -6,6 +6,7 @@
 #include "game/cjobjset.h"
 #include "game/globals.h"
 #include "game/pointptcl.h"
+#include "game/cgameutil.h"
 #include <stdlib.h>
 
 STATIC_ASSERT(sizeof(SuitParticle) == 0x18);
@@ -23,15 +24,7 @@ extern "C" void DrawSpiralTrail(SuitChangeEffect* trail, const CVec& origin)
 
 	gGame.mGs.mBillboardEnabled = 1;
 	SetGsDepthMode(gGame.mGs.mCurRenderMode, TRUE, 3, FALSE);
-	if (gGame.mGs.mCurRenderMode) {
-		ApplyGsRenderMode(gGame.mGs.mCurRenderMode, FALSE);
-	}
-	if (gGame.mGs.mCurTevStage) {
-		ApplyGsTevStage(gGame.mGs.mCurTevStage, FALSE);
-	}
-	if (gGame.mGs.mCurChannel) {
-		ApplyGsChannel(gGame.mGs.mCurChannel, FALSE);
-	}
+	SetupAll(FALSE);
 
 	Vec top  = origin;
 	f32 peak = 0.0f;
@@ -162,6 +155,7 @@ extern "C" void StartPointParticles(PointPtcl* ptcl, s32 type, s32 amount)
 	}
 }
 
+// NONMATCHING: retail stores each particle's mFade a second time right after the random angle
 extern "C" void UpdatePointParticleDisplay(PointPtcl* ptcl, u32 frames)
 {
 	PointDisplay& display = ptcl->display;
@@ -186,11 +180,9 @@ extern "C" void UpdatePointParticleDisplay(PointPtcl* ptcl, u32 frames)
 		burst.mState   = 1;
 		for (s32 i = 0; i < burst.mNum; ++i) {
 			PointPtclOne& particle = burst.mPtcls[i];
-			u32 green              = 100 + rand() % 156;
-			u32 red                = 100 + rand() % 156;
-			u32 blue               = 100 + rand() % 156;
-			particle.mColor        = (red << 24) | (green << 16) | (blue << 8);
-			particle.mFade         = 1.0f + 0.02f * i;
+			// the compiler calls rand for green first, then red, then blue
+			particle.mColor = ((100 + rand() % 156) << 24) | ((100 + rand() % 156) << 16) | ((100 + rand() % 156) << 8);
+			particle.mFade  = 1.0f + 0.02f * i;
 			// Retail consumes a random angle before assigning the evenly spaced directions.
 			particle.mAngle = DEG2RAD * (rand() % 360);
 			if (display.mAmount >= 0) {
@@ -208,8 +200,7 @@ extern "C" void UpdatePointParticleDisplay(PointPtcl* ptcl, u32 frames)
 		for (s32 i = display.mCount - 1; i >= 0; --i) {
 			f32& fade = display.digits[i].fade;
 			if (fade < 1.f) {
-				fade += 0.08f * frames;
-				if (fade > 1.f)
+				if ((fade += 0.08f * frames) > 1.f)
 					fade = 1.f;
 				++moving;
 			}
@@ -226,16 +217,14 @@ extern "C" void UpdatePointParticleDisplay(PointPtcl* ptcl, u32 frames)
 		}
 	} else if (display.mState == 3) { // hold, then fade out
 		if (display.holdFrames > 0.f) {
-			display.holdFrames -= frames;
-			if (display.holdFrames <= 0.f)
+			if ((display.holdFrames -= frames) <= 0.f)
 				display.holdFrames = 0.f;
 		} else {
 			s32 moving = 0;
 			for (s32 i = display.mCount - 1; i >= 0; --i) {
 				f32& fade = display.digits[i].fade;
 				if (fade > 0.f) {
-					fade -= 0.08f * frames;
-					if (fade < 0.f)
+					if ((fade -= 0.08f * frames) < 0.f)
 						fade = 0.f;
 					++moving;
 				}
@@ -249,8 +238,7 @@ extern "C" void UpdatePointParticleDisplay(PointPtcl* ptcl, u32 frames)
 		for (s32 i = 0; i < burst.mNum; ++i) {
 			PointPtclOne& particle = burst.mPtcls[i];
 			if (particle.mFade > 0.f) {
-				particle.mFade -= 0.015f * frames;
-				if (particle.mFade < 0.f)
+				if ((particle.mFade -= 0.015f * frames) < 0.f)
 					particle.mFade = 0.f;
 				++moving;
 			}
@@ -276,16 +264,14 @@ static inline void DrawRingStrip(Mtx transform, u32 color, Vec* vertices, bool s
 
 static inline void BuildRingStrip(Vec* vertices, f32 firstRadius, f32 firstZ, f32 secondRadius, f32 secondZ)
 {
-	for (s32 i = 0; i <= 24; i++) {
-		f32 angle = (TWO_PI / 24.0f) * i;
-		Vec& a    = vertices[2 * i];
-		Vec& b    = vertices[2 * i + 1];
-		b.x       = -(secondRadius * (f32)sin(angle));
-		b.y       = secondRadius * (f32)cos(angle);
-		b.z       = secondZ;
-		a.x       = -(firstRadius * (f32)sin(angle));
-		a.y       = firstRadius * (f32)cos(angle);
-		a.z       = firstZ;
+	for (s32 i = 0; i < 25; i++) {
+		f32 angle             = (TWO_PI / 24.0f) * i;
+		vertices[2 * i + 1].x = -(secondRadius * (f32)sin(angle));
+		vertices[2 * i + 1].y = secondRadius * (f32)cos(angle);
+		vertices[2 * i + 1].z = secondZ;
+		vertices[2 * i].x     = -(firstRadius * (f32)sin(angle));
+		vertices[2 * i].y     = firstRadius * (f32)cos(angle);
+		vertices[2 * i].z     = firstZ;
 	}
 }
 
@@ -406,8 +392,6 @@ extern "C" void DrawOXMenu(OXMenu* menu)
 	SetGsDepthMode(gGame.mGs.mCurRenderMode, 1, 3, 0);
 }
 #else
-#include "game/cgameutil.h"
-
 extern "C" {
 CVec GetEventJObjWorldPosition(CJObj*, HSD_JObj*);
 extern GXColor gOXMenuMarkDiffuseColors[2];
