@@ -872,26 +872,12 @@ game/xobjflagsinit.cpp:
 	.ctors      start:0x801FD680 end:0x801FD684
 	.bss        start:0x8037DC70 end:0x8037E3E0
 
-game/xobjletickerdtor.cpp:
-	.text       start:0x800E25AC end:0x800E260C
-	.data       start:0x8022A088 end:0x8022A234
-	.sdata      start:0x8065A6D8 end:0x8065A700
-
 game/objb_leticker.cpp:
-	.text       start:0x800E260C end:0x800E4AAC
-
-game/xobjletickerview.cpp:
-	.text       start:0x800E4AAC end:0x800E54E0
-
-game/objb_leticker_tail.cpp:
-	.text       start:0x800E54E0 end:0x800E64A8
-
-game/ccameraactionleticker.cpp:
-	.text       start:0x800E64A8 end:0x800E6950
+	.text       start:0x800E25AC end:0x800E6950
+	.data       start:0x8022A088 end:0x8022A3A0
+	.sdata      start:0x8065A6D8 end:0x8065A728
 	.ctors      start:0x801FD684 end:0x801FD688
-	.data       start:0x8022A318 end:0x8022A3A0
 	.bss        start:0x8037E3E0 end:0x8037E454
-	.sdata      start:0x8065A710 end:0x8065A728
 
 game/objb_army.cpp:
 	.text       start:0x800E6950 end:0x800EA30C
