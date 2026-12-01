@@ -522,32 +522,11 @@ game/memcardinit.cpp:
 	.ctors      start:0x801FD67C end:0x801FD680
 	.bss        start:0x8036AC00 end:0x8036BF38
 
-game/cjanimarchive.cpp:
-	.text       start:0x8008A360 end:0x8008A530
-
-game/cjanim.cpp:
-	.text       start:0x8008A530 end:0x8008C7CC
-
 game/cjanim_vtable.cpp:
 	.data       start:0x80225914 end:0x80225930
 
-game/xobjfloor.cpp:
-	.text       start:0x8008C7CC end:0x8008C8A4
-
 game/obja.cpp:
-	.text       start:0x8008C8A4 end:0x800912B4
-
-game/xobjmaterial.cpp:
-	.text       start:0x800912B4 end:0x80091C44
-
-game/xobjwalk.cpp:
-	.text       start:0x80091C44 end:0x80091C80
-
-game/xobjinit.cpp:
-	.text       start:0x80091C80 end:0x800929C4
-
-game/xobjinitialize.cpp:
-	.text       start:0x800929C4 end:0x80092AA4
+	.text       start:0x8008A360 end:0x80092AA4
 
 game/xobjcameradtor.cpp:
 	.text       start:0x80092AA4 end:0x80092B80
