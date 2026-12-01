@@ -955,6 +955,9 @@ static s32 AXDriverStartVVoice(u32 sfx, u8 vol, u8 pan, u8 span, s16 pitch, u8 a
 
 	v->sound_id = sfx;
 	v->command = sSoundCommandStreams[command_index].commands;
+	if (vol > AXDRIVER_VOLUME_MAX) {
+		vol = AXDRIVER_VOLUME_MAX;
+	}
 	v->macro_volume       = AXDRIVER_VOLUME_MAX;
 	v->user_volume        = vol;
 	v->macro_volume_db    = 0;
@@ -1725,6 +1728,9 @@ static inline BOOL AXDriverSetSlotVolume(s32 slot, u8 vol, u16 frames)
 {
 	if (slot < 1 || slot > sAXStreamSlotCount) {
 		return FALSE;
+	}
+	if (vol > AXDRIVER_VOLUME_MAX) {
+		vol = AXDRIVER_VOLUME_MAX;
 	}
 	HSD_SynthSetVolFader(sStreamVoiceIds[slot], vol, frames, 1, 0);
 	return TRUE;
