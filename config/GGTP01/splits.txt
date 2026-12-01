@@ -976,6 +976,8 @@ game/xobjactor3init.cpp:
 game/xobjactortoy.cpp:
 	.text       start:0x80117D44 end:0x80125618
 	.data       start:0x802331E0 end:0x802339A4
+	.sdata2     start:0x80665468 end:0x8066564C
+	.sbss2      start:0x806673D8 end:0x806673E0
 
 game/xobjactorjenny.cpp:
 	.text       start:0x80125618 end:0x80128C28
