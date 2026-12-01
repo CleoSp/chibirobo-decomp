@@ -589,7 +589,6 @@ config.libs = [
             Object(Matching, "game/xactpoppershotdtor.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(Equivalent, "game/xobjplugdtor.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(Equivalent, "game/xobjattachmentdtor.cpp", cflags=with_hsd_headers(cflags_game)),
-            Object(Equivalent, "game/xobjlightdtor.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(Equivalent, "game/oxmenudtor.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(Equivalent, "game/xobjhboxdtor.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(Matching, "game/xobjplugcordpointdtor.cpp", cflags=with_hsd_headers(cflags_game)),
