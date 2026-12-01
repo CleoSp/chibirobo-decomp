@@ -614,7 +614,6 @@ config.libs = [
             Object(Equivalent, "game/xobjplugnode.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(Equivalent, "game/xobjchritem.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(Equivalent, "game/fbsubwindraw.cpp", cflags=with_hsd_headers(cflags_game)),
-            Object(MatchingFor(JP) or Equivalent, "game/msgdataformat.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(Equivalent, "game/memcardreadstate.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(Equivalent, "game/memcardwritestate.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(Equivalent, "game/xobjcurrentedge.cpp", cflags=with_hsd_headers(cflags_game)),

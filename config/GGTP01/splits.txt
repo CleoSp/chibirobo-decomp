@@ -459,15 +459,11 @@ game/evt.cpp:
 	.ctors      start:0x8020007C end:0x80200080
 
 game/msg.cpp:
-	.text       start:0x80081EC8 end:0x800888A8
+	.text       start:0x80081EC8 end:0x80088E80
 	.rodata     start:0x8020F810 end:0x8020FB48
-	.data       start:0x8022BE50 end:0x8022BFF8
+	.data       start:0x8022BE50 end:0x8022C05C
 	.sdata      start:0x806612B0 end:0x806612B8
 	.sdata2     start:0x80664148 end:0x80664270
-
-game/msgdataformat.cpp:
-	.text       start:0x800888A8 end:0x80088E80
-	.data       start:0x8022BFF8 end:0x8022C05C
 
 game/memcardcheck.cpp:
 	.text       start:0x80088E80 end:0x800890EC
