@@ -1113,6 +1113,9 @@ game/xobjactorpapa.cpp:
 
 game/xobjactortao.cpp:
 	.text       start:0x8012C858 end:0x8012F428
+	.data       start:0x8022DA60 end:0x8022DA78
+	.bss        start:0x8037FE98 end:0x8037FEB8
+	.sdata2     start:0x8065E740 end:0x8065E788
 
 game/xobjactordeca.cpp:
 	.text       start:0x8012F428 end:0x80131BE8
