@@ -914,6 +914,7 @@ game/objb_army.cpp:
 	.bss        start:0x8037E458 end:0x8037E47C
 	.sdata      start:0x8065A728 end:0x8065A750
 	.sbss       start:0x8065B2A0 end:0x8065B2B8
+	.sdata2     start:0x8065DC38 end:0x8065DD1C
 
 game/xobjspider.cpp:
 	.text       start:0x800EA30C end:0x800F49F0
