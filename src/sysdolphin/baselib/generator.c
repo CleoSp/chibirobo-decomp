@@ -213,12 +213,12 @@ void psInitGenerator(s32 num)
 
 	sActiveGenerators = NULL;
 	sFreeGenerators = NULL;
-	for (i = 0; i < num; ++i) {
+	for (i = num - 1; i >= 0; i--) {
 		gp = HSD_Alloc(sizeof(*gp));
-		if (gp == NULL) {
-			break;
-		}
 		memset(gp, 0, sizeof(*gp));
+		if (gp == NULL) {
+			return;
+		}
 		gp->next = sFreeGenerators;
 		sFreeGenerators = gp;
 	}
