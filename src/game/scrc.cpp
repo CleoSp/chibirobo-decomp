@@ -7,6 +7,7 @@
 #include "game/cpad.h"
 #include "game/cscrn.h"
 #include "game/xchr.h"
+#include "game/globals.h"
 #include "game/infoscrn.h"
 #include "game/stagedata.h"
 #include "game/ctpl.h"
@@ -22,7 +23,6 @@
 // from the stage table, see GetKind and GetObjFlags
 
 extern "C" {
-u16 GetItemFlagsMasked(s16 item, s32 kind);
 BOOL IsPlayerFlashingFromHit(XObj* obj);
 void HideScrapCounter(void* mgr);
 void ShowScrapCounter(void* mgr);
