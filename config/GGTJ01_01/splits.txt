@@ -431,18 +431,10 @@ game/menu_cleanup.cpp:
 	.text       start:0x80065480 end:0x80065CD0
 
 game/infoscrn.cpp:
-	.text       start:0x80065CD0 end:0x8006FF08
+	.text       start:0x80065CD0 end:0x8006FFDC
 	.bss        start:0x80345420 end:0x80345738
-	.data       start:0x80213BA0 end:0x80213C28
-	.sdata      start:0x806347A0 end:0x806347BC
-
-game/infopointdtor.cpp:
-	.text       start:0x8006FF94 end:0x8006FFDC
-	.data       start:0x80213C28 end:0x80213C38
-	.sdata      start:0x806347BC end:0x806347C4
-
-game/infopointinit.cpp:
-	.text       start:0x8006FF08 end:0x8006FF94
+	.data       start:0x80213BA0 end:0x80213C38
+	.sdata      start:0x806347A0 end:0x806347C4
 	.ctors      start:0x801FEF30 end:0x801FEF34
 
 game/stage_data.cpp:
