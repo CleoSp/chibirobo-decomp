@@ -21,6 +21,7 @@ public:
 	{
 		mCarMtx           = NULL;
 		mInterestOffset.x = mInterestOffset.y = mInterestOffset.z = 0.0f;
+		_50.x = _50.y = _50.z = 0.0f;
 	}
 	virtual ~CCameraActionCar() { }
 
@@ -33,7 +34,8 @@ public:
 
 	MtxPtr mCarMtx;      // _40, matrix of the car the camera follows, NULL stops it
 	Vec mInterestOffset; // _44, interest point in the car's space, set by SetOffset
-	u8 _50[0x18];        // _50
+	Vec _50;             // _50, zeroed in the constructor and set in StartCarCamera, never read
+	u8 _5C[0xC];         // _5C
 };
 
 class CarRoot {
@@ -742,8 +744,15 @@ extern "C" void StartCarCamera(void)
 {
 	gGame.GetPlayer()->LockControl();
 	gGame.mMotionControlCamera.ChangeAction(&carCamera);
-	const Vec offset = { 0.0f, 0.0f, 60.0f };
-	carCamera.SetOffset(offset);
+	Vec v;
+	v.x           = 0.0f;
+	v.y           = 30.0f;
+	v.z           = -120.0f;
+	carCamera._50 = v;
+	v.x           = 0.0f;
+	v.y           = 0.0f;
+	v.z           = 60.0f;
+	carCamera.SetOffset(v);
 	carCamera.mCarMtx = playerCar.mCarMtx;
 }
 
@@ -764,6 +773,7 @@ extern "C" void StartCars(void)
  */
 extern "C" void UpdateCars(u32 frames)
 {
+	CPad pad(0);
 	bool done;
 
 	if (!carsStarted) {
@@ -1085,6 +1095,7 @@ extern "C" void SetCarSoundCues(u8* data)
  */
 extern "C" s32 GetPlayerCarResult(void)
 {
+	CPad pad(0);
 	HSD_AObj* aobj;
 	f32 end;
 

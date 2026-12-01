@@ -941,6 +941,9 @@ static s32 AXDriverStartVVoice(u32 sfx, u8 vol, u8 pan, u8 span, s16 pitch, u8 a
 	if (group < 0 || sAXMaxGroupIndex < group) {
 		return -1;
 	}
+	if (track < 0 || track > AXDRIVER_TRACK_COUNT - 1) {
+		return -1;
+	}
 	if (sAXPausedTrackMask & AXDriverTrackBit(track)) {
 		return -1;
 	}
@@ -952,6 +955,9 @@ static s32 AXDriverStartVVoice(u32 sfx, u8 vol, u8 pan, u8 span, s16 pitch, u8 a
 
 	v->sound_id = sfx;
 	v->command = sSoundCommandStreams[command_index].commands;
+	if (vol > AXDRIVER_VOLUME_MAX) {
+		vol = AXDRIVER_VOLUME_MAX;
+	}
 	v->macro_volume       = AXDRIVER_VOLUME_MAX;
 	v->user_volume        = vol;
 	v->macro_volume_db    = 0;
@@ -999,10 +1005,6 @@ static s32 AXDriverStartVVoice(u32 sfx, u8 vol, u8 pan, u8 span, s16 pitch, u8 a
  */
 s32 HSD_AudioSFXStartParam(u32 sfx, u8 vol, u8 pan, s32 group, s32 track)
 {
-	// Check the track before indexing the auxiliary sends.
-	if ((u32)track >= AXDRIVER_TRACK_COUNT) {
-		return -1;
-	}
 	return AXDriverStartVVoice(sfx, vol, pan, 0, 0, sTrackAuxSends[0][track], sTrackAuxSends[1][track], group, track);
 }
 
@@ -1726,6 +1728,9 @@ static inline BOOL AXDriverSetSlotVolume(s32 slot, u8 vol, u16 frames)
 {
 	if (slot < 1 || slot > sAXStreamSlotCount) {
 		return FALSE;
+	}
+	if (vol > AXDRIVER_VOLUME_MAX) {
+		vol = AXDRIVER_VOLUME_MAX;
 	}
 	HSD_SynthSetVolFader(sStreamVoiceIds[slot], vol, frames, 1, 0);
 	return TRUE;

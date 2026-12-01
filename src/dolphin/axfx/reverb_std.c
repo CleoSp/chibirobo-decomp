@@ -70,8 +70,6 @@ static int ReverbSTDCreate(AXFX_REVSTD_WORK* rv, f32 coloration, f32 time, f32 m
         0x00000095,
     };
 
-    memset(rv, 0, sizeof(AXFX_REVSTD_WORK));
-
 	ASSERTMSGLINE(109, coloration >= 0.0f && coloration <= 1.0f &&
 				  time >= 0.01f && time <= 10.0f &&
 				  mix >= 0.0f && mix <= 1.0f &&
@@ -79,13 +77,15 @@ static int ReverbSTDCreate(AXFX_REVSTD_WORK* rv, f32 coloration, f32 time, f32 m
 				  predelay >= 0.0f && predelay <= 0.1f,
 				  "The value of specified parameter is out of range.");
 
-    if (!(coloration >= 0.0f && coloration <= 1.0f &&
-          time >= 0.01f && time <= 10.0f &&
-          mix >= 0.0f && mix <= 1.0f &&
-          damping >= 0.0f && damping <= 1.0f &&
-          predelay >= 0.0f && predelay <= 0.1f)) {
+    if ((coloration < 0.0f ) || (coloration > 1.0f )
+     || (time       < 0.01f) || (time       > 10.0f)
+     || (mix        < 0.0f ) || (mix        > 1.0f )
+     || (damping    < 0.0f ) || (damping    > 1.0f )
+     || (predelay   < 0.0f ) || (predelay   > 0.1f )) {
         return 0;
     }
+
+    memset(rv, 0, sizeof(AXFX_REVSTD_WORK));
 
     for (k = 0; k < 3; k++) {
         for (i = 0; i < 2; i++) {
@@ -115,8 +115,8 @@ static int ReverbSTDCreate(AXFX_REVSTD_WORK* rv, f32 coloration, f32 time, f32 m
     }
     rv->damping = (1.0f - (0.05f + (0.8f * rv->damping)));
 
-    rv->preDelayTime = (s32)(32000.0f * predelay);
-    if (rv->preDelayTime != 0) {
+    if (0.0f != predelay) {
+        rv->preDelayTime = (32000.0f * predelay);
         for (i = 0; i < 3; i++) {
             rv->preDelayLine[i] = __AXFXAlloc(rv->preDelayTime * 4);
             ASSERTMSGLINE(162, rv->preDelayLine[i], "Can't allocate the memory.");
@@ -127,6 +127,12 @@ static int ReverbSTDCreate(AXFX_REVSTD_WORK* rv, f32 coloration, f32 time, f32 m
 			
 			memset(rv->preDelayLine[i], 0, rv->preDelayTime * 4);
             rv->preDelayPtr[i] = rv->preDelayLine[i];
+        }
+    } else {
+        rv->preDelayTime = 0;
+        for (i = 0; i < 3; i++) {
+            rv->preDelayPtr[i] = 0;
+            rv->preDelayLine[i] = 0;
         }
     }
 

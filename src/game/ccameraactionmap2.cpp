@@ -911,6 +911,7 @@ extern "C" void ResetMapCameraTargetEye(CCameraActionMap* map)
 	map->mEyeInterp      = NULL;
 
 	map->mFlatDistance = FlatDistance(map->mTargetEye, map->mInterest);
+	FlatDistance(map->mTargetEye, map->mSpringTarget);
 }
 
 /**
