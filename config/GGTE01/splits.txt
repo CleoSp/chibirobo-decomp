@@ -392,7 +392,7 @@ game/sound.cpp:
 	.rodata     start:0x801FE3BC end:0x801FEE18
 	.data       start:0x802107A0 end:0x8021134C
 	.sdata      start:0x8065A1C0 end:0x8065A1D0
-	.sdata2     start:0x8065C08C end:0x8065C0C4
+	.sdata2     start:0x8065C080 end:0x8065C0C4
 
 game/gxa.cpp:
 	.text       start:0x8001CEFC end:0x8001D9B0
@@ -808,6 +808,7 @@ game/inventory.cpp:
 
 game/params.cpp:
 	.text       start:0x800DCD30 end:0x800DD32C
+	.sdata2     start:0x8065D9B8 end:0x8065D9C0
 
 game/xobjfreedtor.cpp:
 	.text       start:0x800DD5A0 end:0x800DD600
@@ -1008,6 +1009,8 @@ game/xobjactorevent.cpp:
 
 game/xobjactorlook.cpp:
 	.text       start:0x8010753C end:0x80107750
+	.rodata     start:0x8020B2F0 end:0x8020B2FC
+	.sdata2     start:0x8065E154 end:0x8065E164
 
 game/xobjactorjointupdate.cpp:
 	.text       start:0x80107750 end:0x80107DE0
@@ -1073,6 +1076,10 @@ game/xobjactortoyread.cpp:
 
 game/xobjactorjenny.cpp:
 	.text       start:0x80122E0C end:0x8012641C
+	.rodata     start:0x8020BBB8 end:0x8020BE08
+	.data       start:0x8022D370 end:0x8022D5C8
+	.sdata      start:0x8065A8B8 end:0x8065A8E8
+	.sdata2     start:0x8065E548 end:0x8065E5D8
 
 game/xobjactormama.cpp:
 	.text       start:0x8012641C end:0x80128210
@@ -1092,12 +1099,20 @@ game/mamareset.cpp:
 
 game/xobjactorpapa.cpp:
 	.text       start:0x8012931C end:0x8012C858
+	.rodata     start:0x8020BF88 end:0x8020C178
+	.data       start:0x8022D800 end:0x8022DA60
+	.sdata      start:0x8065A918 end:0x8065A948
+	.sdata2     start:0x8065E688 end:0x8065E728
 
 game/xobjactortao.cpp:
 	.text       start:0x8012C858 end:0x8012F428
 
 game/xobjactordeca.cpp:
 	.text       start:0x8012F428 end:0x80131BE8
+	.rodata     start:0x8020C2B8 end:0x8020C3F8
+	.data       start:0x8022DC88 end:0x8022DEF8
+	.sdata      start:0x8065A978 end:0x8065A9A8
+	.sdata2     start:0x8065E788 end:0x8065E820
 
 game/xobjreadanmdtor.cpp:
 	.text       start:0x80131BE8 end:0x80131C6C
@@ -1156,7 +1171,7 @@ game/ccameraactionmap2.cpp:
 	.bss        start:0x805C0190 end:0x805C3FB8
 	.sdata      start:0x8065AA78 end:0x8065AAB0
 	.sbss       start:0x8065B330 end:0x8065B360
-	.sdata2     start:0x8065E98C end:0x8065EA80
+	.sdata2     start:0x8065E988 end:0x8065EA80
 
 game/ccameraactionchase.cpp:
 	.text       start:0x80142438 end:0x80142DE8
