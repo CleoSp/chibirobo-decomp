@@ -425,10 +425,7 @@ game/titlestates.cpp:
 	.data       start:0x802123D8 end:0x80212648
 
 game/stg.cpp:
-	.text       start:0x80031180 end:0x80065480
-
-game/menu_cleanup.cpp:
-	.text       start:0x80065480 end:0x80065CD0
+	.text       start:0x80031180 end:0x80065CD0
 
 game/infoscrn.cpp:
 	.text       start:0x80065CD0 end:0x8006FFDC

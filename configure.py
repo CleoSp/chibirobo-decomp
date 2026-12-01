@@ -510,7 +510,6 @@ config.libs = [
             Object(Equivalent, "game/gxb.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(Equivalent, "game/titlescreen.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(NonMatching, "game/stg.cpp", cflags=with_hsd_headers(cflags_game)),
-            Object(Matching, "game/menu_cleanup.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(Equivalent, "game/infoscrn.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(Equivalent, "game/stage_data.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(Matching, "game/stage_defaults.cpp", cflags=with_hsd_headers(cflags_game)),
