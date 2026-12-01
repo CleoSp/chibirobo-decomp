@@ -13,6 +13,7 @@
 ###
 
 import argparse
+import shlex
 import sys
 from pathlib import Path
 from typing import Any, Dict, List
@@ -123,6 +124,12 @@ parser.add_argument(
     help="builds equivalent (but non-matching) or modded objects",
 )
 parser.add_argument(
+    "--text-dol",
+    metavar="DOL",
+    type=Path,
+    help="R24J01: read the displayed text from this main.dol, e.g. a translation's (needs --non-matching)",
+)
+parser.add_argument(
     "--warn",
     dest="warn",
     type=str,
@@ -141,6 +148,12 @@ config = ProjectConfig()
 config.version = str(args.version)
 version_num = VERSIONS.index(config.version)
 wii = config.version == "R24J01"
+if args.text_dol and not (wii and args.non_matching):
+    # the text then differs from retail, so nothing built with it can match
+    parser.error("--text-dol needs --version R24J01 and --non-matching")
+if args.text_dol and shlex.quote(args.text_dol.as_posix()) != args.text_dol.as_posix():
+    # ninja reruns configure.py with its arguments unquoted
+    parser.error("--text-dol: copy the file to a path without spaces or shell characters, such as orig/R24J01/text.dol")
 
 # Apply arguments
 config.build_dir = args.build_dir
@@ -2772,10 +2785,15 @@ def add_text_step(config: ProjectConfig) -> None:
     outputs = table_outputs(config.version, Path("."))
     if not outputs:
         return
+    dol = Path("orig") / config.version / "sys" / "main.dol"
+    command = f"$python tools/gentext.py {config.version}"
+    if args.text_dol:
+        dol = args.text_dol
+        command += f" --dol {dol.as_posix()}"
     config.custom_build_rules = (config.custom_build_rules or []) + [
         {
             "name": "gentext",
-            "command": f"$python tools/gentext.py {config.version}",
+            "command": command,
             "description": "GENTEXT $out",
             "restat": True,
         }
@@ -2786,7 +2804,7 @@ def add_text_step(config: ProjectConfig) -> None:
             "rule": "gentext",
             "outputs": outputs,
             "inputs": [
-                Path("orig") / config.version / "sys" / "main.dol",
+                dol,
                 Path("config") / config.version / "symbols.txt",
                 Path("tools/gentext.py"),
             ],

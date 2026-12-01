@@ -7,8 +7,10 @@ orig/<V>/sys/main.dol, follows the pointers of each table named in TABLES
 build/<V>/include/assets/text/<symbol>.inc, one '"...",' line per entry, which
 src/game/wii/stage_data.cpp includes inside the table's initializer braces.
 A file is only rewritten when its content changes, so ninja does not rebuild.
+--dol reads the text from another main.dol of the same release instead, such as
+a translation patch's (configure.py --text-dol).
 
-Usage: gentext.py <version> [--root <repo>]
+Usage: gentext.py <version> [--root <repo>] [--dol <main.dol>]
 """
 
 import argparse
@@ -120,8 +122,12 @@ def table_outputs(version: str, root: Path):
     return list(tables(version, root))
 
 
-def generate(version: str, root: Path):
-    dol = (root / "orig" / version / "sys" / "main.dol").read_bytes()
+def generate(version: str, root: Path, dol_path: Path = None):
+    retail = root / "orig" / version / "sys" / "main.dol"
+    dol = (dol_path or retail).read_bytes()
+    # the tables are found by retail's addresses, so the sections must be retail's
+    if dol_path and dol[:0x100] != retail.read_bytes()[:0x100]:
+        sys.exit(f"gentext: {dol_path} has other sections than {retail}: not the same release")
     at = reader(dol)
     written = []
     for out, (addr, size) in tables(version, root).items():
@@ -146,6 +152,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("version")
     p.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
+    p.add_argument("--dol", type=Path, help="read the text from this main.dol")
     args = p.parse_args()
-    for f in generate(args.version, args.root):
+    for f in generate(args.version, args.root, args.dol):
         print(f, file=sys.stderr)
