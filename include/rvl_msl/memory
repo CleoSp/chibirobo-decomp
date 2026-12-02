@@ -1,0 +1,30 @@
+#ifndef MSL_MEMORY_H
+#define MSL_MEMORY_H
+
+#include <cstddef>
+#include <new>
+
+namespace std {
+
+// The default allocator: plain operator new and delete, elements built in place.
+template <typename T>
+class allocator {
+public:
+	typedef T* pointer;
+	typedef size_t size_type;
+
+	allocator() { }
+	~allocator() { }
+
+	size_type max_size() const { return 0xFFFFFFFF / sizeof(T); }
+
+	pointer allocate(size_type count) { return static_cast<pointer>(operator new(count * sizeof(T))); }
+	void deallocate(pointer ptr, size_type) { operator delete(ptr); }
+
+	void construct(pointer ptr, const T& value) { new (ptr) T(value); }
+	void destroy(pointer ptr) { ptr->~T(); }
+};
+
+} // namespace std
+
+#endif
