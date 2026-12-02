@@ -229,6 +229,8 @@ extern "C" s32 CmdCloseDecaPanel(s32 cmd, s32 count, s32* args)
  * @note Address: stage03 .text 0x60
  * @note Size: 0x94
  */
+// NONMATCHING: retail's key table has 12-byte entries (x, y, character); DecaPanelKey is 20 bytes here, with the
+// texture offset and sound in it, so the index arithmetic differs.
 extern "C" s32 CmdOpenDecaPanel(s32 cmd, s32 count, s32* args)
 {
 	decaPanel.ResetInput();

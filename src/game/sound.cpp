@@ -1177,10 +1177,7 @@ extern "C" void UpdateGameSound(XSound* sound, s32 step)
 			sound->mMusicResumeDelay -= step;
 		}
 		if (sound->mMusicResumeDelay <= 0) {
-			if (sound->mPausedMusicId == sound->mCurrentMusicId) {
-				AXDriverResumeAllStreams();
-			}
-			sound->mPausedMusicId = 0;
+			ResumeGameSfx(sound, 0xFFFF0000);
 		}
 	}
 	if (sound->mCurrentMusicId == 0xFFFF0010 && !CanPlayNightStream()) {

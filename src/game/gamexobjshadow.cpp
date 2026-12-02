@@ -96,7 +96,7 @@ extern "C" void RenderSceneShadow(CGame* game)
 									alpha = 0.8f;
 								}
 							}
-							obj->DrawGroundShadowAt(&obj->mMoveTranslate, sin(PI * alpha * 0.5f)); // a half-sine falloff
+							obj->DrawGroundShadowAt(&obj->mMoveTranslate, sin(PI * alpha / 2.0f)); // a half-sine falloff
 						}
 					}
 					EndGsCamera(&game->mGs);

@@ -1,8 +1,16 @@
+#if defined(VERSION_R24J01)
+#include "game/wii/ctoon.h"
+extern "C" {
+#include "Dolphin/OS/OSCache.h"
+#include "Dolphin/GX/GXTexture.h"
+}
+#else
 #include "game/ctoon.h"
 extern "C" {
 #include <dolphin/os.h>
 #include <dolphin/gx/gx.h>
 }
+#endif
 
 /**
  * @note Address: 0x801A6580
