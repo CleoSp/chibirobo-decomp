@@ -1,0 +1,135 @@
+#ifndef MSL_VECTOR_H
+#define MSL_VECTOR_H
+
+#include <algorithm>
+#include <cstddef>
+#include <memory>
+#include <stdexcept>
+#include <msl/compressed_pair.h>
+
+namespace std {
+
+// What a vector and push_back's growth buffer have in common: the element array, the number of elements
+// built in it and its capacity, kept with the allocator. Freeing the array is this class's job.
+template <typename T, typename Allocator>
+struct __vec_storage {
+	typedef size_t size_type;
+
+	__vec_storage()
+	    : mData(NULL)
+	    , mSize(0)
+	    , mCapacity(0)
+	{
+	}
+	~__vec_storage()
+	{
+		if (mData != NULL) {
+			clear();
+			mCapacity.second().deallocate(mData, mCapacity.first());
+		}
+	}
+
+	size_type max_size() const { return mCapacity.second().max_size(); }
+
+	// destroys the elements from the last one down
+	void clear()
+	{
+		size_type n = mSize;
+		mSize -= n;
+		for (T* p = mData + n; n != 0; n--) {
+			mCapacity.second().destroy(--p);
+		}
+	}
+
+	// the capacity to grow to for n more elements: by three fifths while the vector is small, by half
+	// while it is mid-sized, then straight to the limit
+	size_type grown_capacity(size_type n) const
+	{
+		size_type cap = mCapacity.first();
+		if (max_size() - cap < n) {
+			throw length_error("vector length error");
+		}
+		if (cap < max_size() / 3) {
+			return cap + max((cap + 1) * 3 / 5, n);
+		}
+		if (cap < max_size() * 2 / 3) {
+			return cap + max((cap + 1) / 2, n);
+		}
+		return max_size();
+	}
+
+	T* mData;
+	size_type mSize;
+	detail::compressed_pair<size_type, Allocator> mCapacity;
+};
+
+// push_back's growth buffer. The name is inferred: retail's type records do not show it, but another game's
+// MSL map names the same destructor so, and symbols.txt labels 0x800C9D10 after it. What the third
+// argument selects is not known, only that it is 1. The destructor resets the count before the array is
+// freed, as retail's does (li r0, 0; stw r0, 0x4(r3) ahead of the storage's own part).
+template <typename T, typename Allocator, int N>
+struct __vec_constructor : __vec_storage<T, Allocator> {
+	~__vec_constructor() { this->mSize = 0; }
+};
+
+// Only what this game uses: an empty vector, push_back, clear and the element range.
+template <typename T, typename Allocator = allocator<T> >
+class vector : private __vec_storage<T, Allocator> {
+public:
+	typedef T* iterator;
+	typedef const T* const_iterator;
+	typedef size_t size_type;
+
+	vector() { }
+
+	iterator begin() { return this->mData; }
+	const_iterator begin() const { return this->mData; }
+	iterator end() { return this->mData + this->mSize; }
+	const_iterator end() const { return this->mData + this->mSize; }
+	T* data() { return this->mData; }
+	const T* data() const { return this->mData; }
+	size_type size() const { return this->mSize; }
+	size_type capacity() const { return this->mCapacity.first(); }
+
+	void clear() { __vec_storage<T, Allocator>::clear(); }
+
+	void push_back(const T& value)
+	{
+		if (this->mSize < this->mCapacity.first()) {
+			this->mCapacity.second().construct(this->mData + this->mSize, value);
+			this->mSize++;
+			return;
+		}
+
+		// full: build the elements in a bigger array, the new one first, the old ones from the back,
+		// then trade arrays with the buffer, which frees the old one. The first call only checks that one
+		// more element fits at all (retail throws there before it sets the buffer up)
+		this->grown_capacity(1);
+		Allocator alloc = this->mCapacity.second();
+		__vec_constructor<T, Allocator, 1> buffer;
+		size_type cap = this->grown_capacity(this->mSize + 1 - this->mCapacity.first());
+		if (cap > this->max_size()) {
+			throw length_error("vector length error");
+		}
+		buffer.mData             = alloc.allocate(cap);
+		buffer.mCapacity.first() = cap;
+		alloc.construct(buffer.mData + this->mSize, value);
+		buffer.mSize++;
+
+		T* from = this->mData + this->mSize;
+		T* to   = buffer.mData + this->mSize;
+		while (from > this->mData) {
+			alloc.construct(--to, *--from);
+			buffer.mSize++;
+		}
+
+		clear();
+		swap(this->mData, buffer.mData);
+		swap(this->mCapacity.first(), buffer.mCapacity.first());
+		swap(this->mSize, buffer.mSize);
+	}
+};
+
+} // namespace std
+
+#endif
