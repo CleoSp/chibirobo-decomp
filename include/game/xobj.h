@@ -11,6 +11,7 @@
 // and anything after mAnim, another CJArchive, 0x10 lower
 
 class CShadow;
+class XObjActor;
 
 struct CAnmQueueEntry {
 	s32 mId;    // _00, -1 when free
@@ -215,9 +216,9 @@ void fn_800F4350(XObj* object);
 void fn_8010660C(XObj* object);
 void fn_8010706C(void* object);
 s32 fn_801070A4(CXObj* object, s32 index, s32* out);
-void fn_801076B0(CXObj* object, s32 value, f32 rate);
+void SetActorLookAtPosition(XObjActor* actor, const Vec* target, f32 rate);
 void fn_801076DC(CXObj* object, f32 value, f32 rate);
-void fn_801076FC(CXObj* object, s32 value, f32 rate);
+void SetActorLookTarget(XObjActor* actor, const Vec* target, f32 rate);
 void fn_8010771C(CXObj* object, f32 rate);
 void fn_80107DE0(XObj* object, u32 frames);
 

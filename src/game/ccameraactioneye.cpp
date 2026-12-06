@@ -25,21 +25,13 @@ Vec fn_800A09BC(XObj* player);
  */
 void CCameraActionEye::vf14()
 {
-	mLook.x         = 0.0f;
-	mLook.y         = 0.0f;
-	mLook.z         = 0.0f;
-	mLook.mTarget.x = 0.0f;
-	mLook.mTarget.y = 0.0f;
-	mLook.mTarget.z = 0.0f;
-	mLook.mSpeed.x  = 0.0f;
-	mLook.mSpeed.y  = 0.0f;
-	mLook.mSpeed.z  = 0.0f;
-	mOverride.x     = 0.0f;
-	mOverride.y     = 0.0f;
-	mOverride.z     = 0.0f;
-	mLook.mSpeed.x  = 0.05f;
-	mLook.mSpeed.y  = 0.05f;
-	mLook.mSpeed.z  = 0.05f;
+	mLook.Reset(0.0f, 0.0f, 0.0f);
+	mOverride.x    = 0.0f;
+	mOverride.y    = 0.0f;
+	mOverride.z    = 0.0f;
+	mLook.mSpeed.x = 0.05f;
+	mLook.mSpeed.y = 0.05f;
+	mLook.mSpeed.z = 0.05f;
 
 	Vec angle = { 0.05235988f, EYE_PLAYER->mMoveRotate.y, 0.0f };
 	SetAngle(angle);

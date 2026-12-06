@@ -3,6 +3,7 @@
 #include "game/gmath.h"
 #include "game/evt.h"
 #include "game/xobjactor.h"
+#include "game/xchr.h"
 
 static inline CXObj* CommandTarget(s16 id)
 {
@@ -23,11 +24,11 @@ extern "C" s32 fn_8012305C(XObjActorJenny* object, s32 count, s32* command)
 			fn_8010771C(object, 0.08726646f);
 			break;
 		case 1:
-			fn_801076B0(object, (s32) & ((CXObj*)lbl_8025C400.mPlayer)->mMoveTranslate, 0.08726646f);
+			SetActorLookAtPosition(object, &lbl_8025C400.mPlayer->mMoveTranslate, 0.08726646f);
 			break;
 		case 2:
 			if (CommandTarget(command[2]) != NULL) {
-				fn_801076FC(object, (s32)&CommandTarget(command[2])->mMoveTranslate, DEG2RAD * (f32)command[3]);
+				SetActorLookTarget(object, &CommandTarget(command[2])->mMoveTranslate, DEG2RAD * (f32)command[3]);
 			}
 			break;
 		case 3:

@@ -241,12 +241,15 @@ void CCamera::SetScissor(GXRenderModeObj* rmode)
  */
 void CCamera::CalcEye()
 {
-	f32 y = HALF_PI + mAngle.y;
-	f32 x = mAngle.x;
+	const f32 yaw   = HALF_PI + mAngle.y;
+	const f32 pitch = mAngle.x;
 
-	mEye.x = mInterest.x + mDistance * (f32)cos(y) * (f32)cos(x);
-	mEye.z = mInterest.z + mDistance * -(f32)sin(y) * (f32)cos(x);
-	mEye.y = mInterest.y + mDistance * (f32)sin(x);
+	mEye.x             = mInterest.x + mDistance * (f32)cos(yaw) * (f32)cos(pitch);
+	const f32 cosPitch = (f32)cos(pitch);
+	const f32 sinYaw   = (f32)sin(yaw);
+	const f32 zOffset  = mDistance * -sinYaw;
+	mEye.z             = mInterest.z + zOffset * cosPitch;
+	mEye.y             = mInterest.y + mDistance * (f32)sin(pitch);
 }
 /*
     stwu     r1, -0x40(r1)
@@ -313,12 +316,15 @@ void CCamera::CalcEye()
  */
 void CCamera::CalcInterest()
 {
-	f32 y = HALF_PI + mAngle.y;
-	f32 x = PI + mAngle.x;
+	const f32 yaw   = HALF_PI + mAngle.y;
+	const f32 pitch = PI + mAngle.x;
 
-	mInterest.x = mEye.x + mDistance * (f32)cos(y) * (f32)cos(x);
-	mInterest.z = mEye.z + mDistance * -(f32)sin(y) * (f32)cos(x);
-	mInterest.y = mEye.y + mDistance * (f32)sin(x);
+	mInterest.x        = mEye.x + mDistance * (f32)cos(yaw) * (f32)cos(pitch);
+	const f32 cosPitch = (f32)cos(pitch);
+	const f32 sinYaw   = (f32)sin(yaw);
+	const f32 zOffset  = mDistance * -sinYaw;
+	mInterest.z        = mEye.z + zOffset * cosPitch;
+	mInterest.y        = mEye.y + mDistance * (f32)sin(pitch);
 }
 /*
     stwu     r1, -0x40(r1)

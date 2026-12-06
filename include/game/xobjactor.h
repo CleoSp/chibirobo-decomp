@@ -52,7 +52,7 @@ public:
 	f32 _AA0;                // _AA0
 	f32 mLookAngle;          // _AA4
 	f32 mLookRate;           // _AA8
-	s32 mLookTarget;         // _AAC, a Vec*
+	const Vec* mLookTarget;  // _AAC
 	f32 _AB0;                // _AB0
 	XObjActorPart mParts[8]; // _AB4
 	u8 _C74[0xC78 - 0xC74];

@@ -116,9 +116,8 @@ extern "C" f32 fn_801076A8(XObjActor* actor)
  * @note Size: 0x2C
  */
 // look at a Vec*
-extern "C" void fn_801076B0(CXObj* object, s32 target, f32 rate)
+extern "C" void SetActorLookAtPosition(XObjActor* actor, const Vec* target, f32 rate)
 {
-	XObjActor* actor = (XObjActor*)object;
 	actor->mActorStatus.mFlags |= 0x80;
 	actor->mLookMode   = 1;
 	actor->mLookRate   = rate;
@@ -143,9 +142,8 @@ extern "C" void fn_801076DC(CXObj* object, f32 angle, f32 rate)
  * @note Address: 0x801076FC
  * @note Size: 0x20
  */
-extern "C" void fn_801076FC(CXObj* object, s32 target, f32 rate)
+extern "C" void SetActorLookTarget(XObjActor* actor, const Vec* target, f32 rate)
 {
-	XObjActor* actor = (XObjActor*)object;
 	actor->mActorStatus.mFlags |= 0x80;
 	actor->mLookMode   = 1;
 	actor->mLookRate   = rate;
