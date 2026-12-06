@@ -34,7 +34,7 @@ static inline RingPosition GetSlotPosition(const OctaMenu& menu, RingPosition ce
 		return result;
 	}
 
-	const f32 radius = 60.0f + 20.0f * menu.mItems[index].mIconScale;
+	const f32 radius    = 60.0f + 20.0f * menu.mItems[index].mIconScale;
 	RingPosition result = {
 		center.x + menu.mVisibility * (radius * (scale * x)),
 		10.0f + (center.y + menu.mVisibility * (radius * (scale * y)) - (0.5f * itemWidth) * 0.5f),
@@ -53,38 +53,45 @@ static inline void DrawRingIcon(CGs* gs, CTexObj& texture, RingPosition position
 	fn_80197800(gs, &texture, color, color, color, color, position.x, position.y, 0.0f, width, height, 0.0f, 0.0f, 0.0f);
 }
 
-static inline void DrawCarouselFrame(CGs* gs, const OctaMenu& menu, RingPosition center, const f32* directionY, f32 scale, const f32* heights)
+static inline void DrawCarouselFrame(CGs* gs, const OctaMenu& menu, RingPosition center, const f32* directionY, f32 scale,
+                                     const f32* heights)
 {
-	const s32 first = menu.mScrollStart;
-	const s32 last  = (first + 6) % 7;
-	const f32 size  = menu.mItems[first].mIconScale * (f32)sin(HALF_PI * menu.mVisibility);
-	const f32 radius = 60.0f + 20.0f * size;
-	const f32 top = center.y + radius * (scale * directionY[first]);
-	const f32 bottom = center.y + radius * (scale * directionY[last]);
-	const f32 padding = 0.7f * (size * heights[first]);
-	const f32 left  = center.x + (-3.0f * scale) * radius - padding;
-	const f32 right = center.x + (3.0f * scale) * radius + padding;
+	const s32 first      = menu.mScrollStart;
+	const s32 last       = (first + 6) % 7;
+	const f32 size       = menu.mItems[first].mIconScale * (f32)sin(HALF_PI * menu.mVisibility);
+	const f32 radius     = 60.0f + 20.0f * size;
+	const f32 top        = center.y + radius * (scale * directionY[first]);
+	const f32 bottom     = center.y + radius * (scale * directionY[last]);
+	const f32 padding    = 0.7f * (size * heights[first]);
+	const f32 left       = center.x + (-3.0f * scale) * radius - padding;
+	const f32 right      = center.x + (3.0f * scale) * radius + padding;
 	const f32 outerLeft  = left - 2.0f * padding;
 	const f32 outerRight = right + 2.0f * padding;
-	const f32 upperY = top - padding;
-	const f32 lowerY = top + padding;
-	const u32 shade = (u32)(128.0f * menu.mVisibility);
+	const f32 upperY     = top - padding;
+	const f32 lowerY     = top + padding;
+	const u32 shade      = (u32)(128.0f * menu.mVisibility);
 
 	PrimVertex panels[3][4] = {
-		{ { { outerLeft, upperY, 0.0f }, 0 }, { { left, upperY, 0.0f }, shade },
-		  { { left, lowerY, 0.0f }, shade }, { { outerLeft, lowerY, 0.0f }, 0 } },
-		{ { { left, upperY, 0.0f }, shade }, { { right, upperY, 0.0f }, shade },
-		  { { right, lowerY, 0.0f }, shade }, { { left, lowerY, 0.0f }, shade } },
-		{ { { right, upperY, 0.0f }, shade }, { { outerRight, upperY, 0.0f }, 0 },
-		  { { outerRight, lowerY, 0.0f }, 0 }, { { right, lowerY, 0.0f }, shade } },
+		{ { { outerLeft, upperY, 0.0f }, 0 },
+		  { { left, upperY, 0.0f }, shade },
+		  { { left, lowerY, 0.0f }, shade },
+		  { { outerLeft, lowerY, 0.0f }, 0 } },
+		{ { { left, upperY, 0.0f }, shade },
+		  { { right, upperY, 0.0f }, shade },
+		  { { right, lowerY, 0.0f }, shade },
+		  { { left, lowerY, 0.0f }, shade } },
+		{ { { right, upperY, 0.0f }, shade },
+		  { { outerRight, upperY, 0.0f }, 0 },
+		  { { outerRight, lowerY, 0.0f }, 0 },
+		  { { right, lowerY, 0.0f }, shade } },
 	};
 
 	fn_801988EC(gs, GX_TRIANGLEFAN, gs->mCamera->mViewMtx, panels[0], 4);
 	fn_801988EC(gs, GX_TRIANGLEFAN, gs->mCamera->mViewMtx, panels[1], 4);
 	fn_801988EC(gs, GX_TRIANGLEFAN, gs->mCamera->mViewMtx, panels[2], 4);
 
-	const u32 bright = 0xFFFFFF00 | (u32)(255.0f * menu.mVisibility);
-	const u32 clear  = 0xFFFFFF00;
+	const u32 bright    = 0xFFFFFF00 | (u32)(255.0f * menu.mVisibility);
+	const u32 clear     = 0xFFFFFF00;
 	const f32 bottomTop = bottom - padding;
 	const f32 bottomEnd = bottom + padding;
 	fn_801992BC(gs, NULL, left, upperY, 0.0f, bright, right, bottomTop, 0.0f, bright);
@@ -105,8 +112,8 @@ extern "C" void fn_80099224(OctaMenu* menu)
 		return;
 
 	CGame& game = lbl_8025C400;
-	CGs* gs = (CGs*)game.mGs;
-	CTpl& tpl = *(CTpl*)game.mTpl;
+	CGs* gs     = (CGs*)game.mGs;
+	CTpl& tpl   = *(CTpl*)game.mTpl;
 	RingPosition center;
 	if (game.mStatus.mFlags & 0x100ULL) {
 		center.x = 320.0f;
@@ -143,11 +150,11 @@ extern "C" void fn_80099224(OctaMenu* menu)
 					item.mScrollPosition = -4.0f;
 				f32 step = item.mScrollTarget - item.mScrollPosition;
 				if (step > 1.0f) {
-					step = 1.0f;
+					step                 = 1.0f;
 					item.mScrollPosition = item.mScrollTarget - 1.0f;
 				}
 				if (step < -1.0f) {
-					step = -1.0f;
+					step                 = -1.0f;
 					item.mScrollPosition = item.mScrollTarget + 1.0f;
 				}
 				item.mScrollPosition += 0.4f * step;
@@ -166,29 +173,29 @@ extern "C" void fn_80099224(OctaMenu* menu)
 	} else {
 		for (s32 i = 0; i < 8; ++i) {
 			const f32 angle = (HALF_PI * 0.5f) * (f32)(i - 1);
-			directionX[i] = (f32)sin(angle);
-			directionY[i] = -1.0f * (f32)cos(angle);
+			directionX[i]   = (f32)sin(angle);
+			directionY[i]   = -1.0f * (f32)cos(angle);
 		}
 		scale = 1.35f;
 	}
 
 #if defined(VERSION_JP)
-	f32* const widths  = lbl_8035A824;
-	f32* const heights = lbl_8035A844;
+	f32* const widths         = lbl_8035A824;
+	f32* const heights        = lbl_8035A844;
 	const f32* const outlineX = lbl_80227134;
 	const f32* const outlineY = lbl_80227144;
 #else
-	f32* const widths  = lbl_8037C238;
-	f32* const heights = lbl_8037C258;
+	f32* const widths         = lbl_8037C238;
+	f32* const heights        = lbl_8037C258;
 	const f32* const outlineX = lbl_80227ACC;
 	const f32* const outlineY = lbl_80227ADC;
 #endif
 	for (s32 i = 0; i < 8; ++i) {
-		CTexObj texture = GetRingTexture(tpl, menu->GetItemIconTextureIndex(i));
-		const u16 width = GXGetTexObjWidth(&texture);
+		CTexObj texture  = GetRingTexture(tpl, menu->GetItemIconTextureIndex(i));
+		const u16 width  = GXGetTexObjWidth(&texture);
 		const u16 height = GXGetTexObjHeight(&texture);
-		widths[i] = 100.0f;
-		heights[i] = 100.0f * ((f32)height / (f32)width);
+		widths[i]        = 100.0f;
+		heights[i]       = 100.0f * ((f32)height / (f32)width);
 	}
 
 	const s32 itemCount = menu->mMenuType == 3 ? 7 : 8;
@@ -198,14 +205,14 @@ extern "C" void fn_80099224(OctaMenu* menu)
 	if (menu->mMenuType == 3)
 		DrawCarouselFrame(gs, *menu, center, directionY, scale, heights);
 
-	CTexObj iconFrame = GetRingTexture(tpl, menu->GetItemIconTextureIndex(-1));
-	const f32 circularOpen = (2.0f * RING_PI / 3.0f) * visibility;
-	const f32 carouselOpen = HALF_PI * visibility;
+	CTexObj iconFrame        = GetRingTexture(tpl, menu->GetItemIconTextureIndex(-1));
+	const f32 circularOpen   = (2.0f * RING_PI / 3.0f) * visibility;
+	const f32 carouselOpen   = HALF_PI * visibility;
 	const f32 edgeCopyOffset = 7.0f * scale;
 	for (s32 i = 0; i < itemCount; ++i) {
-		OctaMenuItem& item = menu->mItems[i];
-		CTexObj icon = GetRingTexture(tpl, menu->GetItemIconTextureIndex(i));
-		const f32 iconScale = 1.2f * (item.mIconScale * (f32)sin(menu->mMenuType == 3 ? carouselOpen : circularOpen));
+		OctaMenuItem& item    = menu->mItems[i];
+		CTexObj icon          = GetRingTexture(tpl, menu->GetItemIconTextureIndex(i));
+		const f32 iconScale   = 1.2f * (item.mIconScale * (f32)sin(menu->mMenuType == 3 ? carouselOpen : circularOpen));
 		RingPosition position = GetSlotPosition(*menu, center, directionX[i], directionY[i], scale, widths[i], i);
 		if (menu->mMenuType == 3) {
 			s32 slot = i - menu->mScrollStart;
@@ -216,25 +223,25 @@ extern "C" void fn_80099224(OctaMenu* menu)
 				menu->mSelectionMarkerX = menu->mVisibility < 1.0f ? position.x : 320.0f;
 			}
 		} else if (menu->mFocus != 0) {
-			const f32 slide = (f32)sin(RING_PI * menu->_0C);
+			const f32 slide    = (f32)sin(RING_PI * menu->_0C);
 			const f32 distance = menu->mMenuType == 0 ? 80.0f : 100.0f;
 			position.x += distance * (directionX[i] * slide);
 			position.y += distance * (directionY[i] * slide);
 		}
 
 		const f32 track = item.mScrollPosition;
-		f32 edgeFade = 1.0f;
+		f32 edgeFade    = 1.0f;
 		if (track >= 3.02f)
 			edgeFade = Abs(4.0f - track);
 		else if (track <= -3.02f)
 			edgeFade = Abs(4.0f + track);
 		menu->GetItemColor(i);
 		fn_8019B56C(gs->mCurRenderMode, 1, 4, 5, 15);
-		const f32 iconFade = menu->IsItemEquipped(i) ? 0.25f * edgeFade : edgeFade;
+		const f32 iconFade   = menu->IsItemEquipped(i) ? 0.25f * edgeFade : edgeFade;
 		const u32 frameColor = 0xFFFFFF00 | (u32)(255.0f * edgeFade);
-		const u32 iconColor = 0xFFFFFF00 | (u32)(255.0f * iconFade);
-		const f32 width = widths[i] * iconScale;
-		const f32 height = heights[i] * iconScale;
+		const u32 iconColor  = 0xFFFFFF00 | (u32)(255.0f * iconFade);
+		const f32 width      = widths[i] * iconScale;
+		const f32 height     = heights[i] * iconScale;
 		fn_8019B464(gs->mCurRenderMode, TRUE, 7, TRUE);
 		fn_8019B370(gs->mCurRenderMode, FALSE);
 		fn_8019AFA0(gs->mCurTevStage, 0);
@@ -292,17 +299,17 @@ extern "C" void fn_80099224(OctaMenu* menu)
 		const f32 labelY = position.y + 52.0f;
 #if defined(VERSION_JP)
 		const bool useJapanese = true;
-		const f32 spacing = 30.0f;
+		const f32 spacing      = 30.0f;
 #else
 		const bool useJapanese = game.mLanguage == 6;
-		const f32 spacing = 30.0f * 0.9f;
+		const f32 spacing      = 30.0f * 0.9f;
 #endif
 		fn_8019B464(gs->mCurRenderMode, TRUE, 7, TRUE);
 		fn_8019AFA0(gs->mCurTevStage, 0);
 		CTexObj labelFrame = GetRingTexture(tpl, menu->GetItemIconTextureIndex(-2));
 
 		menu->mLabelGlyphCount = 0;
-		const char* text = label;
+		const char* text       = label;
 		for (s32 n = 0; n < (s32)ARRAY_SIZE(menu->mLabelGlyphs) && *text != 0; ++n) {
 			menu->mLabelGlyphs[n].mText = text;
 			++menu->mLabelGlyphCount;
@@ -313,7 +320,7 @@ extern "C" void fn_80099224(OctaMenu* menu)
 
 		const f32 phasePi   = RING_PI * fade;
 		const f32 phaseHalf = HALF_PI * fade;
-		const u32 alpha = (u32)(255.0f * fade);
+		const u32 alpha     = (u32)(255.0f * fade);
 		for (s32 n = 0; n < menu->mLabelGlyphCount; ++n) {
 			const OctaMenuGlyph& glyph = menu->mLabelGlyphs[n];
 			if (!useJapanese && strncmp(glyph.mText, " ", 1) == 0)
@@ -322,26 +329,26 @@ extern "C" void fn_80099224(OctaMenu* menu)
 			CFont font;
 			s32 glyphWidth;
 			CTexObj glyphTexture = *fn_8019E8F4(&font, glyph.mText, &glyphWidth);
-			const f32 wobble = 2.0f * (f32)sin(glyph.mWobblePhase);
-			const f32 rotation = -((10.0f * (f32)sin(0.7f * glyph.mRotationPhase)) * DEG2RAD);
+			const f32 wobble     = 2.0f * (f32)sin(glyph.mWobblePhase);
+			const f32 rotation   = -((10.0f * (f32)sin(0.7f * glyph.mRotationPhase)) * DEG2RAD);
 			const f32 glyphScale = 0.2f * (f32)sin(phasePi) + (f32)sin(phaseHalf);
-			const f32 frameX = spacing * 0.5f + (position.x - ((f32)menu->mLabelGlyphCount * spacing) * 0.5f + (f32)n * spacing);
-			const f32 frameY = labelY + wobble;
+			const f32 frameX     = spacing * 0.5f + (position.x - ((f32)menu->mLabelGlyphCount * spacing) * 0.5f + (f32)n * spacing);
+			const f32 frameY     = labelY + wobble;
 			const u32 frameColor = 0xFFFFFF00 | alpha;
-			const f32 frameSize = 30.0f * glyphScale;
-			fn_80197800(gs, &labelFrame, frameColor, frameColor, frameColor, frameColor, frameX, frameY, 1.0f, frameSize, frameSize,
-			            0.0f, -0.0f, rotation);
+			const f32 frameSize  = 30.0f * glyphScale;
+			fn_80197800(gs, &labelFrame, frameColor, frameColor, frameColor, frameColor, frameX, frameY, 1.0f, frameSize, frameSize, 0.0f,
+			            -0.0f, rotation);
 
 			const f32 glyphSize = 30.0f * (0.8f * glyphScale);
-			const f32 adjust = glyphSize - ((f32)glyphWidth / 24.0f) * glyphSize;
+			const f32 adjust    = glyphSize - ((f32)glyphWidth / 24.0f) * glyphSize;
 			for (s32 outline = 0; outline < 4; ++outline) {
 				const f32 x = frameX + outlineX[outline] + adjust * 0.5f;
 				const f32 y = wobble + (labelY + outlineY[outline]);
 				fn_80197800(gs, &glyphTexture, alpha, alpha, alpha, alpha, x, y, 1.0f, glyphSize, glyphSize, 0.0f, -0.0f, rotation);
 			}
 			const u32 color = 0xFFFFFB00 | alpha;
-			fn_80197800(gs, &glyphTexture, color, color, color, color, frameX + adjust * 0.5f, frameY, 1.0f, glyphSize, glyphSize,
-			            0.0f, -0.0f, rotation);
+			fn_80197800(gs, &glyphTexture, color, color, color, color, frameX + adjust * 0.5f, frameY, 1.0f, glyphSize, glyphSize, 0.0f,
+			            -0.0f, rotation);
 		}
 		fn_8019AFA0(gs->mCurTevStage, 4);
 	}

@@ -12,14 +12,14 @@ void fn_80128230(XObjActorMama* mama);
 }
 
 namespace {
-const u64 DRAW_OBJECT = 0x10000ULL;
+const u64 DRAW_OBJECT        = 0x10000ULL;
 const u64 SCRIPTED_ANIMATION = 0x0008000000000000ULL;
-const u32 CARRY_CHIBI = 0x100U;
-const u32 CHIBI_CARRIED = 0x40000000U;
-const u32 CHIBI_ON_FOOT = 0x20000007U;
+const u32 CARRY_CHIBI        = 0x100U;
+const u32 CHIBI_CARRIED      = 0x40000000U;
+const u32 CHIBI_ON_FOOT      = 0x20000007U;
 
 // Byte offsets into Mama's retail model constants.
-const s32 CHIBI_RELEASE_PATH = 0x48 / sizeof(s32);
+const s32 CHIBI_RELEASE_PATH   = 0x48 / sizeof(s32);
 const s32 PARTICLE_ORIGIN_PATH = 0x60 / sizeof(s32);
 
 void SelectProp(XObjActorMama* mama, s32 kind)
@@ -59,9 +59,9 @@ void SelectProp(XObjActorMama* mama, s32 kind)
 	}
 
 	const XObjPool& pool = lbl_8025C400.mPools[kind == 0x40 ? 5 : 19];
-	s32 count = kind == 0x40 ? 64 : 288;
+	s32 count            = kind == 0x40 ? 64 : 288;
 	for (s32 i = 0; i < count; ++i) {
-		XObj* prop = reinterpret_cast<XObj*>(pool.mObjects + i * pool.mStride);
+		XObj* prop   = reinterpret_cast<XObj*>(pool.mObjects + i * pool.mStride);
 		s32 propKind = prop->GetKind();
 		if (kind == 0x1A1) {
 			if (propKind == 0x1A0) {
@@ -81,7 +81,7 @@ void SelectProp(XObjActorMama* mama, s32 kind)
 	if (kind == 0x1A1)
 		mama->_C8C.mFlags |= flag;
 }
-}
+} // namespace
 
 // XObjActorMama::vf158
 /**
@@ -90,7 +90,7 @@ void SelectProp(XObjActorMama* mama, s32 kind)
  */
 extern "C" void fn_801285BC(XObjActorMama* mama)
 {
-	CGame& game = lbl_8025C400;
+	CGame& game     = lbl_8025C400;
 	XObjChr* player = game.mPlayer;
 	if (mama->mActorStatus.mFlags & 0x400) {
 		mama->mActorStatus.mFlags &= ~0x400U;
@@ -110,7 +110,7 @@ extern "C" void fn_801285BC(XObjActorMama* mama)
 		if (argument == 1) {
 			mama->mActorStatus.mFlags |= CARRY_CHIBI;
 			player->_980.mFlags = CHIBI_CARRIED;
-			player->mPadReset = FALSE;
+			player->mPadReset   = FALSE;
 			player->SetAnim(1, FALSE, NULL, NULL, NULL, 0.0f, 1.0f, 0.0f, 10.0f);
 		} else {
 			mama->mActorStatus.mFlags &= ~CARRY_CHIBI;
@@ -121,17 +121,17 @@ extern "C" void fn_801285BC(XObjActorMama* mama)
 			position.y = mama->mMoveTranslate.y;
 			player->SetPos(position, 0);
 			player->_980.mFlags = CHIBI_ON_FOOT;
-			player->mPadReset = TRUE;
+			player->mPadReset   = TRUE;
 		}
 		break;
 	case 4:
-		fn_800242A8(reinterpret_cast<CScrnQuake*>(game.mQuake), mama->mCmd[1], mama->mCmd[2], mama->mCmd[3], 0.0f, 0.0f,
-		            0.0f, mama->mCmd[4] / 100.0f);
+		fn_800242A8(reinterpret_cast<CScrnQuake*>(game.mQuake), mama->mCmd[1], mama->mCmd[2], mama->mCmd[3], 0.0f, 0.0f, 0.0f,
+		            mama->mCmd[4] / 100.0f);
 		break;
 	case 5: {
-		HSD_AnimJoint* joint = mama->vfF0(argument);
+		HSD_AnimJoint* joint       = mama->vfF0(argument);
 		HSD_MatAnimJoint* material = mama->vfF4(mama->mCmd[2]);
-		HSD_ShapeAnimJoint* shape = mama->vfF8(argument);
+		HSD_ShapeAnimJoint* shape  = mama->vfF8(argument);
 		mama->SetAnim(0, TRUE, joint, material, shape, 0.0f, 1.0f, 1.0f, 10.0f);
 		mama->mStatus.mFlags |= SCRIPTED_ANIMATION;
 		break;
@@ -145,8 +145,8 @@ extern "C" void fn_801285BC(XObjActorMama* mama)
 		position.x += 8.0f * (f32)sin(yaw);
 		position.y += 1.0f;
 		position.z += 8.0f * (f32)cos(yaw);
-		const Vec scale = {1.0f, 1.0f, 1.0f};
-		const Vec rotation = {0.0f, yaw, 0.0f};
+		const Vec scale    = { 1.0f, 1.0f, 1.0f };
+		const Vec rotation = { 0.0f, yaw, 0.0f };
 		reinterpret_cast<CParticle*>(game.mParticle)->CreateSRT(0x82, 1, position, scale, rotation, TRUE);
 		break;
 	}

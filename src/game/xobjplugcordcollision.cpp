@@ -13,21 +13,21 @@ extern "C" void PSMTXRotRad(Mtx matrix, char axis, f32 angle);
 // Find the floor below the loose plug, including platforms that can support it.
 extern "C" f32 fn_800D9B10(XObjPlugCord* cord, Vec* position, f32 radius, f32 height)
 {
-	CGame& game = lbl_8025C400;
+	CGame& game  = lbl_8025C400;
 	XObjMap* map = reinterpret_cast<XObjMap*>(game.mPools[0].mObjects);
 	XObjMapHit mapHit;
 	if (!fn_800B2ABC(map, position, &mapHit, NULL)) {
 		mapHit.mTriangle = -1;
-		mapHit.mTrigon = -1;
-		mapHit.mHeight = position->y;
+		mapHit.mTrigon   = -1;
+		mapHit.mHeight   = position->y;
 	}
 	cord->mFloorTriangle = mapHit.mTriangle;
-	cord->mFloorTrigon = mapHit.mTrigon;
-	cord->mFloorHeight = mapHit.mHeight;
+	cord->mFloorTrigon   = mapHit.mTrigon;
+	cord->mFloorHeight   = mapHit.mHeight;
 
 	f32 highest = cord->mFloorHeight;
 	for (s32 i = 0; i < game.mObjectCount; ++i) {
-		XObj* object = game.mObjects[i];
+		XObj* object    = game.mObjects[i];
 		const u64 flags = object->mStatus.mFlags;
 		if (!(flags & 1) || !(flags & 0x10000) || (flags & 0x100000))
 			continue;
@@ -69,12 +69,12 @@ extern "C" BOOL fn_800D9F5C(Vec* position, XObj* object, f32 extraRadius)
 	for (const XObjFloor* floor = object->mFloors; floor->mId != -1; ++floor) {
 		if (floor->mId != 0 && floor->mId != 1)
 			continue;
-		const Vec center = { floor->_04[0] / 100.0f, floor->_04[1] / 100.0f, floor->_04[2] / 100.0f };
-		const Vec size = { floor->_14[0] / 100.0f, floor->_14[1] / 100.0f, floor->_14[2] / 100.0f };
-		const CVec offset = object->mMoveScale * center;
-		const CVec scale = object->mMoveScale * size;
+		const Vec center   = { floor->_04[0] / 100.0f, floor->_04[1] / 100.0f, floor->_04[2] / 100.0f };
+		const Vec size     = { floor->_14[0] / 100.0f, floor->_14[1] / 100.0f, floor->_14[2] / 100.0f };
+		const CVec offset  = object->mMoveScale * center;
+		const CVec scale   = object->mMoveScale * size;
 		const f32 floorYaw = DEG2RAD * floor->_10;
-		const f32 yaw = object->mMoveRotate.y + floorYaw;
+		const f32 yaw      = object->mMoveRotate.y + floorYaw;
 
 		Mtx translation, localOffset, rotation, shapeScale, transform;
 		PSMTXTrans(translation, object->mMoveTranslate.x, object->mMoveTranslate.y, object->mMoveTranslate.z);
@@ -88,8 +88,8 @@ extern "C" BOOL fn_800D9F5C(Vec* position, XObj* object, f32 extraRadius)
 		CVec flatCenter(0.0f, 0.0f, 0.0f);
 		PSMTXMultVec(transform, &flatCenter, &flatCenter);
 		const f32 centerY = flatCenter.y;
-		flatCenter.y = 0.0f;
-		const f32 radius = extraRadius + scale.x;
+		flatCenter.y      = 0.0f;
+		const f32 radius  = extraRadius + scale.x;
 		if (!(PSVECDistance(&flatCenter, &flatPoint) < radius))
 			continue;
 
@@ -99,7 +99,7 @@ extern "C" BOOL fn_800D9F5C(Vec* position, XObj* object, f32 extraRadius)
 		if (position->y <= 1.0f + (centerY + scale.y) && position->y >= (centerY - scale.y) - 1.0f) {
 			position->x = edge.x;
 			position->z = edge.z;
-			moved = TRUE;
+			moved       = TRUE;
 		}
 	}
 	return moved;

@@ -18,11 +18,11 @@ void XObjSpiderBoss::ReleasePlayer(XObjChr* player)
 {
 	mSpiderStatus.mFlags &= ~HOLD_PLAYER;
 	player->_980.mFlags = 0x20000007;
-	player->mPadReset = TRUE;
+	player->mPadReset   = TRUE;
 }
 
 namespace {
-const s32 MODEL_MOUNT_COMMAND = 100;
+const s32 MODEL_MOUNT_COMMAND   = 100;
 const s32 FIRST_NAMED_OBJECT_ID = 10000;
 
 bool HandleMountCommand(XObjSpiderBoss* spider, CGame& game, s32* args)
@@ -34,7 +34,7 @@ bool HandleMountCommand(XObjSpiderBoss* spider, CGame& game, s32* args)
 			if (mount.mObject != NULL) {
 				HSD_JObjClearMtxFlags(mount.mObject->mJObj);
 				mount.mObject = NULL;
-				mount.mJoint = NULL;
+				mount.mJoint  = NULL;
 			}
 		}
 		return true;
@@ -66,7 +66,7 @@ bool HandleMountCommand(XObjSpiderBoss* spider, CGame& game, s32* args)
 	// With all eight mounts in use, retail runs any pending ordinary command.
 	return false;
 }
-}
+} // namespace
 
 /**
  * @note Address: 0x8010535C
@@ -143,7 +143,7 @@ extern "C" s32 fn_8010535C(XObjSpiderBoss* spider, s32 count, s32* args)
 		if (command[1] == 1) {
 			spider->mSpiderStatus.mFlags |= XObjSpiderBoss::HOLD_PLAYER;
 			game.mPlayer->_980.mFlags = 0x40000000;
-			game.mPlayer->mPadReset = FALSE;
+			game.mPlayer->mPadReset   = FALSE;
 			game.mPlayer->SetAnim(1, FALSE, NULL, NULL, NULL, 0.0f, 1.0f, 0.0f, 10.0f);
 		} else {
 			spider->ReleasePlayer(game.mPlayer);

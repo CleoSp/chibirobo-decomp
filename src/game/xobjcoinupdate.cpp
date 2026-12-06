@@ -38,7 +38,7 @@ inline PickupType GetPickupType(s32 id)
 		return PICKUP_BATTERY;
 	return PICKUP_HAPPY_POINTS;
 }
-}
+} // namespace
 
 // XObjCoin::vf100
 /**
@@ -52,7 +52,7 @@ extern "C" s32 fn_800E1440(XObjCoin* coin, s32, s32 contact)
 	if (coin->mStatus.mFlags & IN_FLIGHT)
 		return 0;
 
-	CGame& game = lbl_8025C400;
+	CGame& game     = lbl_8025C400;
 	XObjChr* player = game.mPlayer;
 	player->vf12C(1, 0, 120, 120, 0.0f);
 	player->vf12C(1, 0, 0, 0, 0.2f);
@@ -61,7 +61,7 @@ extern "C" s32 fn_800E1440(XObjCoin* coin, s32, s32 contact)
 	coin->SetFlag();
 
 	const s32 id = coin->GetObjFlags();
-	s32 sound = -1;
+	s32 sound    = -1;
 	switch (GetPickupType(id)) {
 	case PICKUP_MONEY:
 		AdjustPlayerMoney(&player->mParams, GetPickupRewardValue(id));
@@ -80,10 +80,10 @@ extern "C" s32 fn_800E1440(XObjCoin* coin, s32, s32 contact)
 		break;
 	}
 	case PICKUP_BATTERY: {
-		Params& params = player->mParams;
-		const s32 reward = GetPickupRewardValue(id - 193);
+		Params& params    = player->mParams;
+		const s32 reward  = GetPickupRewardValue(id - 193);
 		const f32 battery = params.mBattery + reward;
-		params.mBattery = battery > 0.0f ? battery : 0.0f;
+		params.mBattery   = battery > 0.0f ? battery : 0.0f;
 		if (params.mBattery > params.mMaxBattery)
 			params.mBattery = params.mMaxBattery;
 		((CParticle*)game.mParticle)->CreateSRT(0x10014, 1, coin->mMoveTranslate, coin->mMoveScale, lbl_8020A930, FALSE);
@@ -111,12 +111,12 @@ extern "C" s32 fn_800E1440(XObjCoin* coin, s32, s32 contact)
 extern "C" void fn_800E1980(XObjCoin* coin, u32 frames)
 {
 	const PickupType type = GetPickupType(coin->GetObjFlags());
-	const bool forward = coin->mSpin >= 0.0f;
-	const f32 elapsed = frames;
+	const bool forward    = coin->mSpin >= 0.0f;
+	const f32 elapsed     = frames;
 	if (type == PICKUP_MONEY) {
 		coin->mSpin += forward ? 4.0f * DEG2RAD : -4.0f * DEG2RAD;
 		const f32 pulse = 1.5f + (f32)sin(coin->mSpin);
-		const f32 turn = (8.0f * DEG2RAD) * ((forward ? pulse : -pulse) * 0.5f);
+		const f32 turn  = (8.0f * DEG2RAD) * ((forward ? pulse : -pulse) * 0.5f);
 		coin->mMoveRotate.y += turn * elapsed;
 	} else if (type == PICKUP_SCRAP) {
 		if (forward)
@@ -128,7 +128,7 @@ extern "C" void fn_800E1980(XObjCoin* coin, u32 frames)
 	fn_80090ED4(coin, frames);
 	if (coin->mStatus.mFlags & PICKED_UP) {
 		if (GetPickupType(coin->GetObjFlags()) == PICKUP_MONEY) {
-			const s32 animation = coin->mAnimId;
+			const s32 animation  = coin->mAnimId;
 			const HSD_AObj* aobj = GetAObj(coin->mJObj);
 			if (animation == 0)
 				coin->SetAnim(2, TRUE, NULL, NULL, NULL, 0.0f, 1.0f, 0.0f, 10.0f);
@@ -145,11 +145,11 @@ extern "C" void fn_800E1980(XObjCoin* coin, u32 frames)
 	}
 
 	if (coin->mLaunchRequest == 1) {
-		coin->mState = 1;
-		coin->mFallFrames = 0;
+		coin->mState         = 1;
+		coin->mFallFrames    = 0;
 		coin->mLaunchRequest = 0;
-		coin->mHeading = DEG2RAD * coin->mLaunchAngle;
-		coin->mFallSpeed = coin->mLaunchSpeed / 100.0f;
+		coin->mHeading       = DEG2RAD * coin->mLaunchAngle;
+		coin->mFallSpeed     = coin->mLaunchSpeed / 100.0f;
 		coin->mStatus.mFlags |= IN_FLIGHT;
 	}
 	fn_800E11B8(coin, frames);

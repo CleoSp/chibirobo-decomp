@@ -44,8 +44,8 @@ public:
 	Vec _A40; // _A40
 	s16 _A4C; // _A4C, id of the attached object, -1 for none
 	u8 _A4E[0xA50 - 0xA4E];
-	XObj* _A50; // _A50, the attached object
-	Mtx mAttachedPropMtx; // _A54, authored mount before applying prop offsets
+	XObj* _A50;              // _A50, the attached object
+	Mtx mAttachedPropMtx;    // _A54, authored mount before applying prop offsets
 	XObj* _A84;              // _A84, held object
 	XObj* mSecondHeldObject; // _A88, used by Mama for the second part of a carried prop
 	AnimSfx mAnimSfx;        // _A8C, its events are the kind's table
@@ -89,30 +89,30 @@ public:
 
 	struct Attachment {
 		enum State {
-			EMPTY = 0,
+			EMPTY     = 0,
 			REQUESTED = 1,
-			LOADING = 2,
-			MOUNTED = 3,
+			LOADING   = 2,
+			MOUNTED   = 3,
 		};
 
 		s16 mPlacementIndex; // -1 when the slot has no stage object
-		s32 mState;           // Attachment::State
+		s32 mState;          // Attachment::State
 		XObj* mObject;
-		Mtx mMountMtx;       // joint matrix before applying the prop's transform
+		Mtx mMountMtx; // joint matrix before applying the prop's transform
 	};
 	STATIC_ASSERT(sizeof(Attachment) == 0x3C);
 
 	// _00-_C78 = XObjActor
-	StateFunc mState; // _C78, run every frame by RunStateHandler
-	CStatus _C84;     // _C84, kinds queued to hide
-	s32 mLoad;        // _C8C, which part vf9C is reading
-	XObj mFirst;      // _C90
-	XObj mSecond;     // _1610, _1600 in japan
-	s32 mShownPart;   // _1F90, _1F70 in Japan
+	StateFunc mState;           // _C78, run every frame by RunStateHandler
+	CStatus _C84;               // _C84, kinds queued to hide
+	s32 mLoad;                  // _C8C, which part vf9C is reading
+	XObj mFirst;                // _C90
+	XObj mSecond;               // _1610, _1600 in japan
+	s32 mShownPart;             // _1F90, _1F70 in Japan
 	CVec mPendingMotion;        // _1F94, consumed by the kind 0xF update
 	u32 _1FA4;                  // _1FA4, cleared on reset
 	Attachment mAttachments[4]; // _1FA8
-	CStatus _2098; // _2098, _2068 in japan
+	CStatus _2098;              // _2098, _2068 in japan
 
 	XObjActorToy();
 
@@ -125,7 +125,7 @@ public:
 	virtual void vfAC();                           // _AC
 	virtual void vfC8();                           // _C8
 	virtual s32 vf124(s32 count, s32* args);       // _124
-	virtual void vf130(Vec* movement);                          // _130
+	virtual void vf130(Vec* movement);             // _130
 	virtual void vf148(u32 frames);                // _148
 	virtual void RunStateHandler(u32 frames);      // _14C
 	virtual void ClearStateHandler();              // _150
@@ -217,10 +217,10 @@ public:
 	typedef void (XObjActorPapa::*StateFunc)(u32 frames);
 
 	// _00-_C78 = XObjActor
-	StateFunc mState; // _C78
-	f32 _C84;         // _C84
-	u32 _C88;         // _C88
-	CStatus _C8C;     // _C8C, kinds queued to hide
+	StateFunc mState;   // _C78
+	f32 _C84;           // _C84
+	u32 _C88;           // _C88
+	CStatus _C8C;       // _C8C, kinds queued to hide
 	u8 mShowModelJoint; // _C94, command 8 toggles this joint
 	u8 _C95[0xC98 - 0xC95];
 
@@ -260,10 +260,10 @@ public:
 	};
 
 	// _00-_C78 = XObjActor
-	StateFunc mState; // _C78
-	f32 _C84;         // _C84
-	u32 _C88;         // _C88
-	CStatus _C8C;     // _C8C, kinds queued to hide
+	StateFunc mState;          // _C78
+	f32 _C84;                  // _C84
+	u32 _C88;                  // _C88
+	CStatus _C8C;              // _C8C, kinds queued to hide
 	Mtx mPropMountMtx;         // _C94, scripted or carried prop's mount
 	Mtx mDefaultPropMountMtx;  // _CC4, mount for the default prop
 	s16 mDefaultPropPlacement; // _CF4
@@ -298,12 +298,12 @@ public:
 	typedef void (XObjActorDeca::*StateFunc)(u32 frames);
 
 	// _00-_C78 = XObjActor
-	StateFunc mState; // _C78
-	f32 _C84;         // _C84
-	f32 _C88;         // _C88
-	u32 _C8C;         // _C8C
-	CStatus _C90;     // _C90, 4 head joint
-	CStatus _C98;     // _C98
+	StateFunc mState;    // _C78
+	f32 _C84;            // _C84
+	f32 _C88;            // _C88
+	u32 _C8C;            // _C8C
+	CStatus _C90;        // _C90, 4 head joint
+	CStatus _C98;        // _C98
 	f32 mJointYaw;       // _CA0
 	f32 mTargetJointYaw; // _CA4
 

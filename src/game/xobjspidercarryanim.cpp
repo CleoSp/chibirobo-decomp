@@ -31,11 +31,11 @@ extern "C" void fn_800EAF18(CarryInfo* carry, u8 slot, u32 frames, s32)
 			carry->mPos.Set(GetJointPosition(joint.mJObj));
 		}
 
-		HSD_AObj* end = GetAObj(lbl_8037E5C0[slot]->mJObj);
-		const f32 endFrame = end != NULL ? HSD_AObjGetEndFrame(end) : 0.0f;
-		HSD_AObj* current = GetAObj(lbl_8037E5C0[slot]->mJObj);
+		HSD_AObj* end          = GetAObj(lbl_8037E5C0[slot]->mJObj);
+		const f32 endFrame     = end != NULL ? HSD_AObjGetEndFrame(end) : 0.0f;
+		HSD_AObj* current      = GetAObj(lbl_8037E5C0[slot]->mJObj);
 		const f32 currentFrame = current != NULL ? HSD_AObjGetCurrentFrame(current) : 0.0f;
-		const f32 lastFrame = endFrame - (f32)frames;
+		const f32 lastFrame    = endFrame - (f32)frames;
 		if (lastFrame <= currentFrame) {
 			lbl_8037E5C0[slot]->SetAnim(finishing ? 0 : 2, FALSE, NULL, NULL, NULL, 0.0f, 1.0f, 0.0f, 10.0f);
 			if (finishing) {

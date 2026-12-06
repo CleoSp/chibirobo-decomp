@@ -34,15 +34,15 @@ class OctaMenu {
 public:
 	s32 mOpen;              // _00, above 0 while open, below 0 while it closes
 	s32 mCursorIndex;       // _04
-	f32 mVisibility;       // _08, scales the ring and its opacity
+	f32 mVisibility;        // _08, scales the ring and its opacity
 	f32 _0C;                // _0C, glow, 1 when opened from the pad
 	u32 _10;                // _10
 	OctaMenuItem mItems[8]; // _14
-	f32 mPulsePhase;       // _154, wraps at 2
+	f32 mPulsePhase;        // _154, wraps at 2
 	f32 _158;               // _158, ring center on screen
 	f32 _15C;               // _15C
-	f32 mSelectionMarkerX; // _160
-	f32 mSelectionMarkerY; // _164
+	f32 mSelectionMarkerX;  // _160
+	f32 mSelectionMarkerY;  // _164
 	XObjChr* mChr;          // _168
 	f32 _16C;               // _16C, mChr's heading when it opened
 	s32 mLabelGlyphCount;   // _170
@@ -63,7 +63,7 @@ public:
 	virtual void ConfirmSelection();                // _1C
 	virtual s32 GetItemIconTextureIndex(s32 index); // _20
 	virtual const char* GetItemLabel(s32 index);    // _24
-	virtual u32 GetItemColor(s32 index);          // _28
+	virtual u32 GetItemColor(s32 index);            // _28
 	virtual u8 IsItemEquipped(s32 index);           // _2C
 
 	s32 mMenuType;         // _280, _268 in japan
@@ -87,7 +87,7 @@ public:
 	virtual void ConfirmSelection();                // _1C
 	virtual s32 GetItemIconTextureIndex(s32 index); // _20
 	virtual const char* GetItemLabel(s32 index);    // _24
-	virtual u32 GetItemColor(s32 index);          // _28
+	virtual u32 GetItemColor(s32 index);            // _28
 	virtual u8 IsItemEquipped(s32 index);           // _2C
 };
 
@@ -99,7 +99,7 @@ public:
 	virtual void ConfirmSelection();                // _1C
 	virtual s32 GetItemIconTextureIndex(s32 index); // _20
 	virtual const char* GetItemLabel(s32 index);    // _24
-	virtual u32 GetItemColor(s32 index);          // _28
+	virtual u32 GetItemColor(s32 index);            // _28
 	virtual u8 IsItemEquipped(s32 index);           // _2C
 };
 

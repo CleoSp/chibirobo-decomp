@@ -38,13 +38,13 @@ extern s32 lbl_80660150, lbl_80660154;
 }
 
 namespace {
-const u64 CARRIED = 0x0400000000000000ULL;
+const u64 CARRIED            = 0x0400000000000000ULL;
 const u64 CLEAR_CARRY_EFFECT = 0x00800000ULL;
-const u32 ANIMATION_DONE = AOBJ_NO_ANIM | AOBJ_REWINDED;
-const s32 ITEM_POOL = 8;
-const s32 PLUG_POOL = 24;
-const s32 MUG_ITEM = 22;
-const s32 SQUIRTER_ITEM = 56;
+const u32 ANIMATION_DONE     = AOBJ_NO_ANIM | AOBJ_REWINDED;
+const s32 ITEM_POOL          = 8;
+const s32 PLUG_POOL          = 24;
+const s32 MUG_ITEM           = 22;
+const s32 SQUIRTER_ITEM      = 56;
 
 HSD_JObj* FindHandJoint(const XObjChr* player, s32 first, s32 second)
 {
@@ -63,7 +63,7 @@ void ScaleFromHandJoint(XActLift* action, XObj* target, s32 first, s32 second)
 void CopyHandMatrix(XActLift* action, XObj* target, s32 first, s32 second)
 {
 	HSD_JObj* targetJoint = target->mJObj;
-	HSD_JObj* handJoint = FindHandJoint(action->mOwner, first, second);
+	HSD_JObj* handJoint   = FindHandJoint(action->mOwner, first, second);
 	fn_800D0E8C(targetJoint, HSD_JObjGetMtxPtr(handJoint));
 }
 
@@ -81,14 +81,25 @@ s32 GetCarriedToolAnimation(XActLift* action)
 {
 	s32 animId = action->mOwner->mAnimId;
 	switch (animId) {
-	case 0x895: return 1;
-	case 0x8AE: return 2;
-	case 0x8AF: return 3;
-	case 0x8B7: return 5;
-	case 0x8C0: case 0x8C1: case 0x8C2: case 0x8C3: case 0x8C4: case 0x8C5:
+	case 0x895:
+		return 1;
+	case 0x8AE:
+		return 2;
+	case 0x8AF:
+		return 3;
+	case 0x8B7:
+		return 5;
+	case 0x8C0:
+	case 0x8C1:
+	case 0x8C2:
+	case 0x8C3:
+	case 0x8C4:
+	case 0x8C5:
 		return animId - 0x8C0 + 9;
-	case 0x8D2: return 17;
-	case 0x8D3: return 18;
+	case 0x8D2:
+		return 17;
+	case 0x8D3:
+		return 18;
 	default:
 		if (fn_800D4F0C(action)) {
 			return animId == 0xCA ? 3 : 0;
@@ -106,15 +117,18 @@ s32 GetCarriedMugAnimation(const XActLift* action)
 		return 4;
 	}
 	switch (action->mOwner->mAnimId) {
-	case 12: return 8;
-	case 13: return 10;
-	case 0x88: return 9;
-	default: return 1;
+	case 12:
+		return 8;
+	case 13:
+		return 10;
+	case 0x88:
+		return 9;
+	default:
+		return 1;
 	}
 }
 
-void FollowPlugJoint(XActLift* action, XObjPlug* plug, s32 handFirst, s32 handSecond, s32 plugIndex, bool copyZ,
-                     CarryMode mode)
+void FollowPlugJoint(XActLift* action, XObjPlug* plug, s32 handFirst, s32 handSecond, s32 plugIndex, bool copyZ, CarryMode mode)
 {
 	CJObj handJoint(FindHandJoint(action->mOwner, handFirst, handSecond));
 	CJObj plugJoint(fn_800B2764(plug, 1, &plugIndex));
@@ -128,8 +142,8 @@ void FollowPlugJoint(XActLift* action, XObjPlug* plug, s32 handFirst, s32 handSe
 	}
 
 	HSD_AObj* animation = GetAObj(action->mOwner->mJObj);
-	const bool done = (animation->flags & ANIMATION_DONE) != 0;
-	const f32 frame = HSD_AObjGetCurrentFrame(animation);
+	const bool done     = (animation->flags & ANIMATION_DONE) != 0;
+	const f32 frame     = HSD_AObjGetCurrentFrame(animation);
 	switch (mode) {
 	case CARRY_CONNECT_PLUG:
 		if (done) {
@@ -183,14 +197,14 @@ void FollowPlugJoint(XActLift* action, XObjPlug* plug, s32 handFirst, s32 handSe
 void FinishPuttingDown(XActLift* action, XObj* target)
 {
 	target->SetTranslateY(action->mOwner->mMoveTranslate.y, 0);
-	const f32 radius = fn_800D0DCC(action->mOwner);
-	const f32 height = action->mOwner->vf114();
+	const f32 radius  = fn_800D0DCC(action->mOwner);
+	const f32 height  = action->mOwner->vf114();
 	const Vec* origin = &action->mOwner->mMoveTranslate;
 	CVec push;
 	CVec contact;
 	if (target->vfFC(origin, origin, radius, height, &push, &contact, NULL, 0) & 1) {
 		const f32 distance = PSVECDistance(&action->mOwner->mMoveTranslate, &contact);
-		const f32 sinYaw = sin(action->mOwner->mMoveRotate.y);
+		const f32 sinYaw   = sin(action->mOwner->mMoveRotate.y);
 		target->SetTranslateX(distance * sinYaw + target->mMoveTranslate.x, 0);
 		const f32 cosYaw = cos(action->mOwner->mMoveRotate.y);
 		target->SetTranslateZ(distance * cosYaw + target->mMoveTranslate.z, 0);
@@ -217,7 +231,7 @@ extern "C" void fn_800CECFC(XActLift* action, s32)
 	if (action->_24 == CARRY_IDLE || target == NULL || !(target->mStatus.mFlags & 1)) {
 		return;
 	}
-	const f32 frame = fn_800A2D88(action->mOwner);
+	const f32 frame    = fn_800A2D88(action->mOwner);
 	const f32 endFrame = fn_800A2CE4(action->mOwner);
 	switch (action->_24) {
 	case CARRY_START_PICKUP: {

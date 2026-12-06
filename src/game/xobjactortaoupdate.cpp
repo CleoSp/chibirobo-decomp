@@ -10,14 +10,14 @@ CVec fn_800621E0(XObj* object);
 }
 
 namespace {
-const u64 DRAW_OBJECT = 0x10000ULL;
+const u64 DRAW_OBJECT        = 0x10000ULL;
 const u64 MODEL_READ_PENDING = 0x0040000000000000ULL;
-const u64 USE_OBJECT_FLOORS = 0x0200000000000000ULL;
+const u64 USE_OBJECT_FLOORS  = 0x0200000000000000ULL;
 
 // The joint paths occupy the second half of Tao's retail model constants.
-const s32 CARRY_MOUNT_PATH = 0x48 / sizeof(s32);
-const s32 PROP_2A3_PATH = 0x60 / sizeof(s32);
-const s32 PROP_46F_PATH = 0x74 / sizeof(s32);
+const s32 CARRY_MOUNT_PATH  = 0x48 / sizeof(s32);
+const s32 PROP_2A3_PATH     = 0x60 / sizeof(s32);
+const s32 PROP_46F_PATH     = 0x74 / sizeof(s32);
 const s32 DEFAULT_PROP_PATH = 0x80 / sizeof(s32);
 
 inline XObj* GetPoolObject(const XObjPool& pool, s32 index)
@@ -52,7 +52,7 @@ void SetOffsetPropMount(XObjActorTao* tao, HSD_JObj* joint, XObj* prop, f32 offs
 	PSMTXConcat(pose, offset, pose);
 	HSD_JObjCopyMtx(prop->mJObj, pose);
 }
-}
+} // namespace
 
 // XObjActorTao::vf148
 /**
@@ -63,7 +63,7 @@ extern "C" void fn_8012D870(XObjActorTao* tao, u32 frames)
 {
 	fn_80107750(tao, frames);
 
-	CGame& game = lbl_8025C400;
+	CGame& game    = lbl_8025C400;
 	u32 carryFlags = tao->_C8C.mFlags;
 	if (carryFlags & 0x2F) {
 		HSD_JObj* mount = FindJointByPath(tao->mJObj, lbl_8020C178 + CARRY_MOUNT_PATH, 6);
@@ -92,7 +92,7 @@ extern "C" void fn_8012D870(XObjActorTao* tao, u32 frames)
 			}
 		} else if (carryFlags & 4) {
 			const XObjPool& pool = game.mPools[13];
-			s32 occurrence = 0;
+			s32 occurrence       = 0;
 			for (s32 i = 0; i < 21; ++i) {
 				XObj* prop = GetPoolObject(pool, i);
 				if (prop->GetKind() == 0xF8 && occurrence++ == tao->mCmd[2]) {
@@ -104,10 +104,10 @@ extern "C" void fn_8012D870(XObjActorTao* tao, u32 frames)
 		} else {
 			s32 kind;
 			if (carryFlags & 8) {
-				kind = 0x2A3;
+				kind  = 0x2A3;
 				mount = FindJointByPath(tao->mJObj, lbl_8020C178 + PROP_2A3_PATH, 5);
 			} else {
-				kind = 0x46F;
+				kind  = 0x46F;
 				mount = FindJointByPath(tao->mJObj, lbl_8020C178 + PROP_46F_PATH, 3);
 			}
 			JOBJ_H_ASSERT_TEXT(996, mount, "jobj");
@@ -130,7 +130,7 @@ extern "C" void fn_8012D870(XObjActorTao* tao, u32 frames)
 			tao->mDefaultProp = NULL;
 		} else {
 			CoordInfo placement(fn_8006EDB4(tao->mDefaultPropPlacement));
-			tao->mDefaultProp = fn_80132698(reinterpret_cast<UnkXObjList*>(game._9694), &placement, 0, TRUE);
+			tao->mDefaultProp      = fn_80132698(reinterpret_cast<UnkXObjList*>(game._9694), &placement, 0, TRUE);
 			tao->mDefaultPropState = XObjActorTao::DEFAULT_PROP_WAIT_FOR_MODEL;
 		}
 		break;

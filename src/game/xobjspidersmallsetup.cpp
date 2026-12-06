@@ -18,7 +18,7 @@ inline bool IsCurrentStage(const char* name)
 	const s32 stage = lbl_8025C400.mStage;
 	return stage == FindStageIndexByName(name);
 }
-}
+} // namespace
 
 /**
  * @note Address: 0x800FF168
@@ -28,15 +28,15 @@ extern "C" void fn_800FF168(XObjSpiderSmall* spider)
 {
 	spider->vf12C(1, 0, 0, 0, 0.0f);
 	const UnkStageObj& placement = *spider->mCoord._00;
-	const Vec position = {
-		placement.mPos[0] / 100.0f,
-		placement.mPos[1] / 100.0f,
-		placement.mPos[2] / 100.0f,
+	const Vec position           = {
+        placement.mPos[0] / 100.0f,
+        placement.mPos[1] / 100.0f,
+        placement.mPos[2] / 100.0f,
 	};
 	spider->mMoveTranslate.Set(position);
-	spider->mHome = position;
+	spider->mHome    = position;
 	spider->mHeading = DEG2RAD * placement._10[1];
-	spider->mRadius = 16.0f * (placement.mScale[0] / 100.0f);
+	spider->mRadius  = 16.0f * (placement.mScale[0] / 100.0f);
 
 	switch (spider->_25C) {
 	case 0:
@@ -57,11 +57,11 @@ extern "C" void fn_800FF168(XObjSpiderSmall* spider)
 		return;
 	}
 
-	spider->mRadius = 4.0f / 3.0f;
+	spider->mRadius           = 4.0f / 3.0f;
 	spider->mInitialHitPoints = 3;
-	spider->mHitPoints = spider->mInitialHitPoints;
-	spider->mTargetRadius = 96.0f;
-	spider->mTargetPos = spider->mHome;
+	spider->mHitPoints        = spider->mInitialHitPoints;
+	spider->mTargetRadius     = 96.0f;
+	spider->mTargetPos        = spider->mHome;
 
 	if (spider->_25C == 0) {
 		if (IsCurrentStage("stage07")) {

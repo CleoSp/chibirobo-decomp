@@ -9,12 +9,12 @@ void fn_800EA554(Vec* position, Vec* target, s32 animation);
 }
 
 namespace {
-const u64 VISIBLE = 0x10000;
-const u64 SUPPRESS_QUAKE = 0x100;
-const u32 DEFEAT_COMPLETE = 0x80000;
+const u64 VISIBLE              = 0x10000;
+const u64 SUPPRESS_QUAKE       = 0x100;
+const u32 DEFEAT_COMPLETE      = 0x80000;
 const u32 BLOCK_NEARBY_SPIDORS = 0x100000;
-const u8 NO_MODEL_SLOT = 255;
-}
+const u8 NO_MODEL_SLOT         = 255;
+} // namespace
 
 /**
  * @note Address: 0x800EF958
@@ -35,8 +35,8 @@ extern "C" void fn_800EF958(XObjSpider* spider, u32 frames)
 				spider->mSlotCarry.mObject->mStatus.mFlags &= ~VISIBLE;
 			}
 			lbl_8037E600[spider->mSlot] = -1;
-			spider->mSlotCarry.mObject = NULL;
-			spider->mSlot = NO_MODEL_SLOT;
+			spider->mSlotCarry.mObject  = NULL;
+			spider->mSlot               = NO_MODEL_SLOT;
 		}
 		spider->mDefeatTicks = 44;
 		++spider->mPhase;
@@ -54,18 +54,18 @@ extern "C" void fn_800EF958(XObjSpider* spider, u32 frames)
 		break;
 	case 2: {
 		HSD_AObj* animation = GetAObj(spider->mJObj);
-		const f32 end = animation != NULL ? HSD_AObjGetEndFrame(animation) : 0.0f;
-		animation = GetAObj(spider->mJObj);
-		const f32 current = animation != NULL ? HSD_AObjGetCurrentFrame(animation) : 0.0f;
+		const f32 end       = animation != NULL ? HSD_AObjGetEndFrame(animation) : 0.0f;
+		animation           = GetAObj(spider->mJObj);
+		const f32 current   = animation != NULL ? HSD_AObjGetCurrentFrame(animation) : 0.0f;
 		if (end - (f32)frames <= current) {
 			++spider->mPhase;
 			spider->mCounter = 0;
 			spider->mStatus.mFlags &= ~VISIBLE;
 			spider->mFlags.mFlags |= DEFEAT_COMPLETE;
 			spider->mFlags.mFlags &= ~BLOCK_NEARBY_SPIDORS;
-			Vec position = spider->mMoveTranslate;
+			Vec position     = spider->mMoveTranslate;
 			const s32 bounce = rand() % 2 > 0 ? 2 : (rand() % 4 > 1 ? 1 : 0);
-			Vec target = { spider->mHome.x, 0.0f, spider->mHome.z };
+			Vec target       = { spider->mHome.x, 0.0f, spider->mHome.z };
 			fn_800EA554(&position, &target, bounce);
 		}
 		break;

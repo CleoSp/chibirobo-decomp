@@ -4,8 +4,8 @@
 
 namespace {
 const u8 NO_EFFECT_SLOT = 255;
-const u64 MENU_PAUSED = 0x400;
-}
+const u64 MENU_PAUSED   = 0x400;
+} // namespace
 
 /**
  * @note Address: 0x800F4F48
@@ -35,9 +35,9 @@ extern "C" void fn_800F4F48(XObjSpiderSmallFx* effect, u8 slot, u32 frames, s32 
 	case XObjSpiderSmallFx::WAIT_FOR_TRANSFER:
 	case XObjSpiderSmallFx::WAIT_FOR_DEFEAT: {
 		HSD_AObj* animation = GetAObj(model->mJObj);
-		const f32 end = animation != NULL ? HSD_AObjGetEndFrame(animation) : 0.0f;
-		animation = GetAObj(model->mJObj);
-		const f32 current = animation != NULL ? HSD_AObjGetCurrentFrame(animation) : 0.0f;
+		const f32 end       = animation != NULL ? HSD_AObjGetEndFrame(animation) : 0.0f;
+		animation           = GetAObj(model->mJObj);
+		const f32 current   = animation != NULL ? HSD_AObjGetCurrentFrame(animation) : 0.0f;
 		if (!(end - (f32)frames <= current))
 			break;
 		// Fall through and restore the pooled model's default animation.

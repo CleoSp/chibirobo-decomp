@@ -12,10 +12,10 @@ CVec fn_800621E0(XObj* object);
 }
 
 namespace {
-const f32 ATTACK_REACH = 72.0f;
-const f32 ATTACK_STEP = 0.06f;
+const f32 ATTACK_REACH        = 72.0f;
+const f32 ATTACK_STEP         = 0.06f;
 const u64 OBJECT_READ_PENDING = 0x0040000000000000ULL;
-const u64 USE_OBJECT_FLOORS = 0x0200000000000000ULL;
+const u64 USE_OBJECT_FLOORS   = 0x0200000000000000ULL;
 
 enum EffectPhase {
 	LOAD_EFFECT = 1,
@@ -30,7 +30,7 @@ Vec GetAttackOrigin(XObjSpider* spider)
 	joint.Attach(FindJointByPath(spider->mJObj, path, ARRAY_SIZE(path)));
 	return GetJointPosition(joint.mJObj);
 }
-}
+} // namespace
 
 /**
  * @note Address: 0x800F0090
@@ -42,8 +42,8 @@ extern "C" void fn_800F0090(XObjSpider* spider, u32)
 		return;
 	}
 
-	const Vec origin = GetAttackOrigin(spider);
-	spider->mAttackReach = ATTACK_REACH;
+	const Vec origin      = GetAttackOrigin(spider);
+	spider->mAttackReach  = ATTACK_REACH;
 	spider->mAttackOrigin = origin;
 	spider->mAttackProgress += ATTACK_STEP;
 	if (spider->mAttackProgress >= 1.0f) {
@@ -51,36 +51,36 @@ extern "C" void fn_800F0090(XObjSpider* spider, u32)
 	}
 
 	const Vec& target = spider->mAttackTarget;
-	const f32 dx = target.x - origin.x;
-	const f32 dz = target.z - origin.z;
-	Vec& contact = spider->mContactPoint;
+	const f32 dx      = target.x - origin.x;
+	const f32 dz      = target.z - origin.z;
+	Vec& contact      = spider->mContactPoint;
 	if (spider->mCarryMode == 3) {
-		const f32 dy = target.y - origin.y;
-		const f32 horizontal = sqrtf(dx * dx + dz * dz);
-		const f32 vertical = sqrtf(dy * dy);
+		const f32 dy          = target.y - origin.y;
+		const f32 horizontal  = sqrtf(dx * dx + dz * dz);
+		const f32 vertical    = sqrtf(dy * dy);
 		const f32 inclination = (f32)atan2(horizontal, vertical);
-		const f32 angle = dx > 0.0f ? inclination - HALF_PI : -(HALF_PI + inclination);
-		const f32 reachX = spider->mAttackReach * (f32)cos(angle);
-		const f32 reachY = spider->mAttackReach * (f32)sin(angle);
-		contact.x = spider->mAttackProgress * reachX + origin.x;
-		contact.y = spider->mAttackProgress * reachY + origin.y;
-		contact.z = origin.z;
+		const f32 angle       = dx > 0.0f ? inclination - HALF_PI : -(HALF_PI + inclination);
+		const f32 reachX      = spider->mAttackReach * (f32)cos(angle);
+		const f32 reachY      = spider->mAttackReach * (f32)sin(angle);
+		contact.x             = spider->mAttackProgress * reachX + origin.x;
+		contact.y             = spider->mAttackProgress * reachY + origin.y;
+		contact.z             = origin.z;
 		spider->mCarry.mPos.Set(origin);
 		spider->mCarry.mAngle = (f32)atan2(contact.y - origin.y, contact.x - origin.x);
 	} else {
-		const f32 angle = (f32)atan2(dx, dz);
+		const f32 angle  = (f32)atan2(dx, dz);
 		const f32 reachX = spider->mAttackReach * (f32)sin(angle);
 		const f32 reachZ = spider->mAttackReach * (f32)cos(angle);
-		contact.x = spider->mAttackProgress * reachX + origin.x;
-		contact.y = 8.0f;
-		contact.z = spider->mAttackProgress * reachZ + origin.z;
+		contact.x        = spider->mAttackProgress * reachX + origin.x;
+		contact.y        = 8.0f;
+		contact.z        = spider->mAttackProgress * reachZ + origin.z;
 		spider->mCarry.mPos.Set(origin);
 		spider->mCarry.mAngle = (f32)atan2(contact.x - origin.x, contact.z - origin.z);
 	}
 
 	spider->mFlags.mFlags |= XObjSpider::CAN_HIT_PLAYER;
 	if (spider->mAttackProgress >= 1.0f) {
-		spider->mAttackActive = 0;
+		spider->mAttackActive   = 0;
 		spider->mAttackProgress = 0.0f;
 		spider->mFlags.mFlags &= ~XObjSpider::CAN_HIT_PLAYER;
 	}
@@ -92,9 +92,9 @@ extern "C" void fn_800F0090(XObjSpider* spider, u32)
  */
 extern "C" void fn_800F0B7C(XObjSpider* spider)
 {
-	CGame& game = lbl_8025C400;
+	CGame& game      = lbl_8025C400;
 	const Vec origin = GetAttackOrigin(spider);
-	Vec& target = spider->mAttackTarget;
+	Vec& target      = spider->mAttackTarget;
 	switch (spider->_25C) {
 	case 0:
 		target.x = origin.x + ATTACK_REACH * (f32)sin(spider->mHeading);
@@ -104,9 +104,9 @@ extern "C" void fn_800F0B7C(XObjSpider* spider)
 	case 12:
 	case 13: {
 		const f32 angle = HALF_PI + spider->mHeading;
-		target.x = origin.x + ATTACK_REACH * (f32)sin(angle);
-		target.y = origin.y + ATTACK_REACH * (f32)cos(angle);
-		target.z = origin.z;
+		target.x        = origin.x + ATTACK_REACH * (f32)sin(angle);
+		target.y        = origin.y + ATTACK_REACH * (f32)cos(angle);
+		target.z        = origin.z;
 		break;
 	}
 	default:
@@ -115,14 +115,14 @@ extern "C" void fn_800F0B7C(XObjSpider* spider)
 	}
 
 	spider->mAttackActive = 1;
-	spider->_A48 = 10;
+	spider->_A48          = 10;
 	spider->mCarry.mFlags.mFlags |= CarryInfo::DRAW_MODEL;
 	spider->mCarry.mPos.Set(origin);
-	const XObjPool& pool = game.mPools[14];
-	XObj* model = (XObj*)(pool.mObjects + spider->_258 * pool.mStride);
-	spider->mCarry.mAngle = (f32)atan2(target.y - origin.y, target.x - origin.x);
+	const XObjPool& pool   = game.mPools[14];
+	XObj* model            = (XObj*)(pool.mObjects + spider->_258 * pool.mStride);
+	spider->mCarry.mAngle  = (f32)atan2(target.y - origin.y, target.x - origin.x);
 	spider->mCarry.mObject = model;
-	spider->mCarry.mPhase = CarryInfo::START;
+	spider->mCarry.mPhase  = CarryInfo::START;
 	fn_8001E904((CSound*)&game.mSound, 0x12A, 255);
 }
 

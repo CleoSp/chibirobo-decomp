@@ -10,8 +10,8 @@ extern XObjFloor* lbl_8065A6D0[2];  // Extended and resting stack crank floors.
 }
 
 namespace {
-const u64 CRANK_FLOOR = 0x0800000000000000ULL;
-const s32 TURN_LEVEL_SFX = 172;
+const u64 CRANK_FLOOR     = 0x0800000000000000ULL;
+const s32 TURN_LEVEL_SFX  = 172;
 const s32 STACK_LEVEL_SFX = 168;
 
 inline f32 CurrentFrame(XObj* object)
@@ -44,7 +44,7 @@ inline void SetFloorList(XObj* object, XObjFloor* floors)
 	object->_250[0] = 0;
 }
 
-}
+} // namespace
 
 /**
  * @note Address: 0x800E5688
@@ -52,7 +52,7 @@ inline void SetFloorList(XObj* object, XObjFloor* floors)
  */
 extern "C" void fn_800E5688(XObjLeticker* leticker)
 {
-	CGame& game = lbl_8025C400;
+	CGame& game     = lbl_8025C400;
 	s32 targetLevel = (s32)leticker->mTravel / XObjLeticker::TRAVEL_PER_LEVEL;
 	if (targetLevel > leticker->mLevel) {
 		targetLevel = 10;
@@ -93,9 +93,9 @@ extern "C" void fn_800E5688(XObjLeticker* leticker)
  */
 extern "C" void fn_800E5A98(XObjLeticker* leticker)
 {
-	CGame& game = lbl_8025C400;
+	CGame& game    = lbl_8025C400;
 	XObj* platform = game.GetObject(leticker->mLinked[0]);
-	XObj* stack = game.GetObject(leticker->mLinked[1]);
+	XObj* stack    = game.GetObject(leticker->mLinked[1]);
 	if (platform == NULL || stack == NULL) {
 		return;
 	}
@@ -125,7 +125,7 @@ extern "C" void fn_800E5A98(XObjLeticker* leticker)
 			fn_8001E904(sound, STACK_LEVEL_SFX, 255);
 		}
 		HSD_AudioSFXSetPitchByID(STACK_LEVEL_SFX, leticker->GetCrankSoundPitch());
-		leticker->mCurrentLevel = level;
+		leticker->mCurrentLevel  = level;
 		leticker->mStackAtHeight = 0;
 	}
 
@@ -135,18 +135,18 @@ extern "C" void fn_800E5A98(XObjLeticker* leticker)
 
 	if (leticker->mStatus.mFlags & CRANK_FLOOR) {
 		// Extend the crank's sloped floor to the height of the stack.
-		const f32 rise = leticker->mHeight < 10.0f ? 19.0f : 5.0f + (9.0f + leticker->mHeight) - 2.0f;
+		const f32 rise   = leticker->mHeight < 10.0f ? 19.0f : 5.0f + (9.0f + leticker->mHeight) - 2.0f;
 		XObjFloor* floor = lbl_8065A6D0[0];
-		floor->_14[1] = (s32)rise * 100;
-		floor->_04[1] = (s32)(rise / sqrtf(3.0f)) * 100;
+		floor->_14[1]    = (s32)rise * 100;
+		floor->_04[1]    = (s32)(rise / sqrtf(3.0f)) * 100;
 		SetFloorList(leticker, floor);
 		fn_8008D220(leticker);
 		fn_8008C8A4(leticker);
 	} else {
 		const s32 floorLevel = (s32)((leticker->mHeight - 12.5f) * 0.25f);
-		XObjFloor& floor = leticker->mStackFloors[0];
-		floor._04[1] = 1620 + 169 * floorLevel;
-		floor._14[1] = 1000 + 400 * floorLevel;
+		XObjFloor& floor     = leticker->mStackFloors[0];
+		floor._04[1]         = 1620 + 169 * floorLevel;
+		floor._14[1]         = 1000 + 400 * floorLevel;
 		SetFloorList(platform, leticker->mStackFloors);
 		fn_8008C8A4(platform);
 		SetFloorList(leticker, lbl_8065A6D0[1]);
@@ -176,16 +176,16 @@ extern "C" void fn_800E5E78(XObjLeticker* leticker, u32 frames)
 	}
 
 	// The handle joint turns towards the player relative to the crank's root.
-	s32 path[2] = { 0, 0 };
-	HSD_JObj* handle = GetJointByPath(leticker->mJObj, path, 2);
-	CGame& game = lbl_8025C400;
-	const f32 x = game.mPlayer->mMoveTranslate.x - leticker->mMoveTranslate.x;
-	const f32 z = game.mPlayer->mMoveTranslate.z - leticker->mMoveTranslate.z;
+	s32 path[2]       = { 0, 0 };
+	HSD_JObj* handle  = GetJointByPath(leticker->mJObj, path, 2);
+	CGame& game       = lbl_8025C400;
+	const f32 x       = game.mPlayer->mMoveTranslate.x - leticker->mMoveTranslate.x;
+	const f32 z       = game.mPlayer->mMoveTranslate.z - leticker->mMoveTranslate.z;
 	const f32 heading = (f32)atan2(x, z) - HSD_JObjGetRotationY(leticker->mJObj);
 	HSD_JObjSetRotationY(handle, heading);
 
 	const s32 animation = leticker->mAnimId;
-	const f32 frame = CurrentFrame(leticker);
-	const u8 volume = fn_8001DF00((CSound*)&game.mSound, &leticker->mMoveTranslate, 0);
+	const f32 frame     = CurrentFrame(leticker);
+	const u8 volume     = fn_8001DF00((CSound*)&game.mSound, &leticker->mMoveTranslate, 0);
 	leticker->mSfx.Update(animation, frame, volume);
 }

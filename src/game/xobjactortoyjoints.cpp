@@ -15,22 +15,22 @@ CVec fn_800621E0(XObj* object);
 }
 
 namespace {
-const u64 DRAW_OBJECT = 0x10000ULL;
+const u64 DRAW_OBJECT        = 0x10000ULL;
 const u64 MODEL_READ_PENDING = 0x0040000000000000ULL;
-const u64 USE_OBJECT_FLOORS = 0x0200000000000000ULL;
-const u64 OBJECT_LOADED = 0x1000ULL;
+const u64 USE_OBJECT_FLOORS  = 0x0200000000000000ULL;
+const u64 OBJECT_LOADED      = 0x1000ULL;
 
 // Byte offsets within the retail toy model data.
-const s32 HELD_PROP_PATH = 0x154 / sizeof(s32);
-const s32 SCALED_PROP_PATH = 0x178 / sizeof(s32);
-const s32 LOADED_PROP_PATH = 0x194 / sizeof(s32);
-const s32 JOINT_6F_HIDDEN_PATH = 0x1B0 / sizeof(s32);
-const s32 JOINT_6F_VISIBLE_PATH = 0x1C8 / sizeof(s32);
-const s32 JOINT_6F_ROTATE_PATH = 0x1E0 / sizeof(s32);
+const s32 HELD_PROP_PATH         = 0x154 / sizeof(s32);
+const s32 SCALED_PROP_PATH       = 0x178 / sizeof(s32);
+const s32 LOADED_PROP_PATH       = 0x194 / sizeof(s32);
+const s32 JOINT_6F_HIDDEN_PATH   = 0x1B0 / sizeof(s32);
+const s32 JOINT_6F_VISIBLE_PATH  = 0x1C8 / sizeof(s32);
+const s32 JOINT_6F_ROTATE_PATH   = 0x1E0 / sizeof(s32);
 const s32 JOINT_117_VISIBLE_PATH = 0x1F0 / sizeof(s32);
-const s32 JOINT_117_HIDDEN_PATH = 0x1FC / sizeof(s32);
-const s32 FIRST_SCALE_1FB_PATH = 0x208 / sizeof(s32);
-const s32 SECOND_SCALE_1FB_PATH = 0x224 / sizeof(s32);
+const s32 JOINT_117_HIDDEN_PATH  = 0x1FC / sizeof(s32);
+const s32 FIRST_SCALE_1FB_PATH   = 0x208 / sizeof(s32);
+const s32 SECOND_SCALE_1FB_PATH  = 0x224 / sizeof(s32);
 
 void SetJointScale(HSD_JObj* root, const s32* path, s32 depth, f32 scale)
 {
@@ -122,7 +122,7 @@ void UpdateHeldProp(XObjActorToy* toy, const XObjPool& pool)
 		InheritVisibility(toy, prop);
 	}
 }
-}
+} // namespace
 
 // Model scale for toy kind 0x1FB.
 extern "C" void fn_8011B7EC(XObjActorToy* toy, u32)
@@ -134,8 +134,8 @@ extern "C" void fn_8011B7EC(XObjActorToy* toy, u32)
 // Model scale for toy kind 0x159.
 extern "C" void fn_8011BE44(XObjActorToy* toy, u32)
 {
-	const s32 first[] = {0, 2};
-	const s32 second[] = {0, 7};
+	const s32 first[]  = { 0, 2 };
+	const s32 second[] = { 0, 7 };
 	SetJointScale(toy->mJObj, first, ARRAY_SIZE(first), toy->_9A8);
 	SetJointScale(toy->mJObj, second, ARRAY_SIZE(second), toy->_9A8);
 }
@@ -144,7 +144,7 @@ extern "C" void fn_8011BE44(XObjActorToy* toy, u32)
 extern "C" void fn_8011C44C(XObjActorToy* toy, u32)
 {
 	const bool visible = (toy->_2098.mFlags & 8) != 0;
-	const s32 path = visible ? JOINT_117_VISIBLE_PATH : JOINT_117_HIDDEN_PATH;
+	const s32 path     = visible ? JOINT_117_VISIBLE_PATH : JOINT_117_HIDDEN_PATH;
 	CJObj joint;
 	joint.Attach(FindJointByPath(toy->mJObj, lbl_8020B6C8 + path, 3));
 	if (visible)
@@ -157,7 +157,7 @@ extern "C" void fn_8011C44C(XObjActorToy* toy, u32)
 extern "C" void fn_8011C834(XObjActorToy* toy, u32)
 {
 	const bool hidden = (toy->_2098.mFlags & 1) != 0;
-	const s32 path = hidden ? JOINT_6F_HIDDEN_PATH : JOINT_6F_VISIBLE_PATH;
+	const s32 path    = hidden ? JOINT_6F_HIDDEN_PATH : JOINT_6F_VISIBLE_PATH;
 	CJObj joint;
 	joint.Attach(FindJointByPath(toy->mJObj, lbl_8020B6C8 + path, 6));
 	if (hidden)
@@ -173,7 +173,7 @@ extern "C" void fn_8011C834(XObjActorToy* toy, u32)
 		joint.Attach(FindJointByPath(toy->mJObj, lbl_8020B6C8 + JOINT_6F_ROTATE_PATH, 4));
 		lbl_8065B2F8 += 0.4f;
 		if (lbl_8065B2F8 >= TWO_PI) {
-			toy->_990 = 0;
+			toy->_990    = 0;
 			lbl_8065B2F8 = 0.0f;
 		}
 		joint.SetRotationZ(lbl_8065B2F8, 0);
@@ -186,7 +186,7 @@ extern "C" void fn_8011CF94(XObjActorToy* toy, u32 frames)
 	CGame& game = lbl_8025C400;
 	if (toy->_2098.mFlags & 1) {
 		const Vec& player = game.mPlayer->mMoveTranslate;
-		toy->_988 = atan2(player.x - toy->mMoveTranslate.x, player.z - toy->mMoveTranslate.z);
+		toy->_988         = atan2(player.x - toy->mMoveTranslate.x, player.z - toy->mMoveTranslate.z);
 		toy->SetRotateY(toy->_988, 0.0f);
 	}
 

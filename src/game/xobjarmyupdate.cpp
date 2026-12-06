@@ -20,7 +20,7 @@ inline void RefreshFloor(XObjArmy* army, ArmyFloors floor)
 	fn_8008D220(army);
 	fn_8008C8A4(army);
 }
-}
+} // namespace
 
 /**
  * @note Address: 0x800E9B7C

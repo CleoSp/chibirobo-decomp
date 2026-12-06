@@ -13,31 +13,30 @@ void fn_800E7530(XObjArmy* army);
 
 namespace {
 enum PatrolStep {
-	CHOOSE_DESTINATION = 0,
+	CHOOSE_DESTINATION    = 0,
 	PATROL_TO_DESTINATION = 1,
-	BEGIN_SIDESTEP = 2,
-	FINISH_SIDESTEP = 3,
-	APPROACH_PLAYER = 10,
-	FINISH_APPROACH = 11,
-	READY_TO_FIRE = 12,
-	AIM_AND_FIRE = 13,
-	FINISH_SHOT = 14,
+	BEGIN_SIDESTEP        = 2,
+	FINISH_SIDESTEP       = 3,
+	APPROACH_PLAYER       = 10,
+	FINISH_APPROACH       = 11,
+	READY_TO_FIRE         = 12,
+	AIM_AND_FIRE          = 13,
+	FINISH_SHOT           = 14,
 };
 
-const s32 ARMY_POOL_INDEX = 16 - 3;
-const s32 SOLDIER_COUNT = 21;
-const f32 ATTACK_DISTANCE = 40.0f;
-const f32 PATROL_SPEED = 0.4f;
-const f32 AIM_TURN_RATE = 0.05f;
+const s32 ARMY_POOL_INDEX    = 16 - 3;
+const s32 SOLDIER_COUNT      = 21;
+const f32 ATTACK_DISTANCE    = 40.0f;
+const f32 PATROL_SPEED       = 0.4f;
+const f32 AIM_TURN_RATE      = 0.05f;
 const f32 APPROACH_ALIGNMENT = 20.0f * DEG2RAD;
 // These two angles are passed to cos directly in the retail patrol.
-const f64 READY_ALIGNMENT = 20.0;
+const f64 READY_ALIGNMENT  = 20.0;
 const f64 REPEAT_ALIGNMENT = 45.0;
 
 inline bool IsOutsidePatrolBounds(const Vec& position)
 {
-	return position.x < lbl_8037E458.x || lbl_8037E464.x < position.x ||
-	       position.z < lbl_8037E458.z || lbl_8037E464.z < position.z;
+	return position.x < lbl_8037E458.x || lbl_8037E464.x < position.x || position.z < lbl_8037E458.z || lbl_8037E464.z < position.z;
 }
 
 inline bool FacesPlayer(const XObjArmy* army, f32 heading, f64 tolerance)
@@ -64,7 +63,7 @@ inline bool SoldierInPath(const XObjArmy* army, Vec& point)
 	}
 	return false;
 }
-}
+} // namespace
 
 /**
  * @note Address: 0x800E86F8
@@ -72,9 +71,9 @@ inline bool SoldierInPath(const XObjArmy* army, Vec& point)
  */
 extern "C" void fn_800E86F8(XObjArmy* army)
 {
-	XObjChr* player = lbl_8025C400.mPlayer;
-	const f32 playerHeading = XObjArmy::FacingAngle(army->mMoveTranslate, player->mMoveTranslate);
-	const f32 playerDistance = PSVECDistance(&army->mMoveTranslate, &player->mMoveTranslate);
+	XObjChr* player                  = lbl_8025C400.mPlayer;
+	const f32 playerHeading          = XObjArmy::FacingAngle(army->mMoveTranslate, player->mMoveTranslate);
+	const f32 playerDistance         = PSVECDistance(&army->mMoveTranslate, &player->mMoveTranslate);
 	const f32 playerHeightDifference = player->mMoveTranslate.y - army->mMoveTranslate.y;
 	const CVec playerOnArmyPlane(player->mMoveTranslate.x, army->mMoveTranslate.y, player->mMoveTranslate.z);
 
@@ -108,7 +107,7 @@ extern "C" void fn_800E86F8(XObjArmy* army)
 	case BEGIN_SIDESTEP: {
 		army->SetAnim(5, FALSE, NULL, NULL, NULL, 0.0f, 1.0f, 0.0f, 10.0f);
 		CVec destination = army->mMoveTranslate;
-		const f32 side = HSD_JObjGetRotationY(army->mJObj) + HALF_PI;
+		const f32 side   = HSD_JObjGetRotationY(army->mJObj) + HALF_PI;
 		destination.x += 50.0f * (f32)sin(side);
 		destination.z += 50.0f * (f32)cos(side);
 		army->SetMoveDir(destination, PATROL_SPEED);
@@ -117,10 +116,10 @@ extern "C" void fn_800E86F8(XObjArmy* army)
 	}
 	case FINISH_SIDESTEP:
 	case FINISH_APPROACH: {
-		CVec ahead = army->mMoveTranslate;
-		const f32 yaw = HSD_JObjGetRotationY(army->mJObj);
+		CVec ahead             = army->mMoveTranslate;
+		const f32 yaw          = HSD_JObjGetRotationY(army->mJObj);
 		const bool approaching = army->mStep == FINISH_APPROACH;
-		const f32 direction = approaching ? yaw : yaw + HALF_PI;
+		const f32 direction    = approaching ? yaw : yaw + HALF_PI;
 		ahead.x += 5.0f * (f32)sin(direction);
 		ahead.z += 5.0f * (f32)cos(direction);
 		if (SoldierInPath(army, ahead)) {
@@ -128,8 +127,8 @@ extern "C" void fn_800E86F8(XObjArmy* army)
 		}
 		const f32 end = army->EndFrame();
 		if (end <= army->CurrentFrame()) {
-			if (approaching && !(lbl_8065B2B0.mFlags & XObjArmy::SKIP_ANIM_7) &&
-			    FacesPlayer(army, playerHeading, READY_ALIGNMENT) && HSD_Randi(100) < 30) {
+			if (approaching && !(lbl_8065B2B0.mFlags & XObjArmy::SKIP_ANIM_7) && FacesPlayer(army, playerHeading, READY_ALIGNMENT)
+			    && HSD_Randi(100) < 30) {
 				army->SetAnim(7, FALSE, NULL, NULL, NULL, 0.0f, 1.0f, 0.0f, 10.0f);
 				army->SetMoveDir(army->mMoveTranslate, 1.0f);
 				++army->mStep;

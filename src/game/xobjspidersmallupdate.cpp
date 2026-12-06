@@ -21,17 +21,17 @@ enum MusicState {
 	MUSIC_WAITING_FOR_AREA_EXIT,
 };
 
-const s32 SPYDOR_TRACK = (s32)0xFFFF000C;
+const s32 SPYDOR_TRACK         = (s32)0xFFFF000C;
 const s16 SPYDOR_MUSIC_ITEM_ID = 0x9E;
-const u32 SMALL_SPIDER_POOL = 15;
-const s32 SMALL_SPIDER_LIMIT = 16;
+const u32 SMALL_SPIDER_POOL    = 15;
+const s32 SMALL_SPIDER_LIMIT   = 16;
 
-const u64 PAUSE_OBJECTS = 0x400;
-const u64 OBJECT_ACTIVE = 0x1;
+const u64 PAUSE_OBJECTS  = 0x400;
+const u64 OBJECT_ACTIVE  = 0x1;
 const u64 OBJECT_VISIBLE = 0x10000;
-const u32 STEP_HEIGHT = 0x8;
-const u32 VERTICAL_ONLY = 0x100;
-const u32 DEFEATED = 0x80000;
+const u32 STEP_HEIGHT    = 0x8;
+const u32 VERTICAL_ONLY  = 0x100;
+const u32 DEFEATED       = 0x80000;
 const u32 PAUSE_MOVEMENT = 0x2000000;
 
 inline bool IsCurrentStage(const char* name)
@@ -43,13 +43,13 @@ inline bool IsCurrentStage(const char* name)
 inline bool IsPlayerInSpydorMusicArea(const CGame& game)
 {
 	const f32 maxHeightDifference = 20.0f;
-	const f32 margin = 1.5f;
-	const Vec playerPos = game.mPlayer->mMoveTranslate;
-	const XObjPool& pool = game.mPools[SMALL_SPIDER_POOL];
+	const f32 margin              = 1.5f;
+	const Vec playerPos           = game.mPlayer->mMoveTranslate;
+	const XObjPool& pool          = game.mPools[SMALL_SPIDER_POOL];
 	for (s32 i = 0; i < SMALL_SPIDER_LIMIT; ++i) {
 		const XObjSpiderSmall* spider = reinterpret_cast<const XObjSpiderSmall*>(pool.mObjects + i * pool.mStride);
-		if (!(spider->mStatus.mFlags & OBJECT_ACTIVE) || spider->mSpiderStatus.Check(DEFEATED)
-		    || !(spider->mStatus.mFlags & OBJECT_VISIBLE) || spider->mSpiderStatus.Check(PAUSE_MOVEMENT)) {
+		if (!(spider->mStatus.mFlags & OBJECT_ACTIVE) || spider->mSpiderStatus.Check(DEFEATED) || !(spider->mStatus.mFlags & OBJECT_VISIBLE)
+		    || spider->mSpiderStatus.Check(PAUSE_MOVEMENT)) {
 			continue;
 		}
 		if (playerPos.y < HSD_JObjGetTranslationY(spider->mJObj) - maxHeightDifference
@@ -73,7 +73,7 @@ inline void UpdateMusic(XObjSpiderSmall* spider, CGame& game)
 		if (IsPlayerInSpydorMusicArea(game) && game._5D080 == NULL) {
 			const s32 track = game.mSound._2C4 > 0 ? 0 : game.mSound._2B4;
 			if (track != SPYDOR_TRACK) {
-				spider->mPreviousTrack = track;
+				spider->mPreviousTrack       = track;
 				spider->mPreviousTrackVolume = game.mSound._2CC;
 				fn_8001E904(sound, SPYDOR_TRACK, 255);
 				++spider->mMusicState;
@@ -103,7 +103,7 @@ inline void UpdateMusic(XObjSpiderSmall* spider, CGame& game)
 		break;
 	}
 }
-}
+} // namespace
 
 /**
  * @note Address: 0x800FE17C
@@ -111,7 +111,7 @@ inline void UpdateMusic(XObjSpiderSmall* spider, CGame& game)
  */
 extern "C" void fn_800FE17C(XObjSpiderSmall* spider, u32 frames)
 {
-	CGame& game = lbl_8025C400;
+	CGame& game                      = lbl_8025C400;
 	const bool stagePlaysSpydorMusic = !IsCurrentStage("stage00") && !IsCurrentStage("stage19");
 	if (spider->_258 == 0 && stagePlaysSpydorMusic && !IsCurrentStage("stage07"))
 		UpdateMusic(spider, game);

@@ -26,17 +26,17 @@ extern CCameraActionLeticker lbl_8037E3EC;
 
 namespace {
 enum LetickerCommand {
-	LETICKER_SET_LINKS = 0,
-	LETICKER_SET_POSE = 1,
+	LETICKER_SET_LINKS    = 0,
+	LETICKER_SET_POSE     = 1,
 	LETICKER_SET_PARTICLE = 2,
-	LETICKER_QUERY = 3,
-	LETICKER_CONFIGURE = 4,
+	LETICKER_QUERY        = 3,
+	LETICKER_CONFIGURE    = 4,
 	LETICKER_RIDE_COMMAND = 5,
 };
 
-const u64 DRAW_OBJECT = 0x10000ULL;
+const u64 DRAW_OBJECT       = 0x10000ULL;
 const u32 LETICKER_PARTICLE = 165;
-const f32 SCRIPT_SCALE = 100.0f;
+const f32 SCRIPT_SCALE      = 100.0f;
 
 inline s32 GetFacingQuadrant(f32 heading)
 {
@@ -56,7 +56,7 @@ inline void PlayAnimation(XObj* object, s32 id)
 
 inline void SetCameraTargetFromPosition(XObjLeticker* leticker)
 {
-	const CObjVec& position = leticker->mMoveTranslate;
+	const CObjVec& position   = leticker->mMoveTranslate;
 	leticker->mCameraTarget.x = position.x;
 	leticker->mCameraTarget.y = position.y;
 	leticker->mCameraTarget.z = position.z;
@@ -71,10 +71,10 @@ inline void StartCrankCamera(XObjLeticker* leticker)
 		return;
 	}
 	camera.mBounded = true;
-	camera.mMinX = leticker->mCameraMinX;
-	camera.mMaxX = leticker->mCameraMaxX;
-	camera.mMinZ = leticker->mCameraMinZ;
-	camera.mMaxZ = leticker->mCameraMaxZ;
+	camera.mMinX    = leticker->mCameraMinX;
+	camera.mMaxX    = leticker->mCameraMaxX;
+	camera.mMinZ    = leticker->mCameraMinZ;
+	camera.mMaxZ    = leticker->mCameraMaxZ;
 	for (s32 i = 0; i < 4; ++i) {
 		if (!camera.mBounded) {
 			break;
@@ -98,7 +98,7 @@ inline void StartCrankCamera(XObjLeticker* leticker)
 
 inline void PlayStackStop(XObjLeticker* leticker)
 {
-	CGame& game = lbl_8025C400;
+	CGame& game  = lbl_8025C400;
 	XObj* linked = game.GetObject(leticker->mLinked[1]);
 	fn_8001E904((CSound*)&game.mSound, 401, 255);
 	leticker->vf12C(1, 255, 0, 0, 0.5f);
@@ -106,9 +106,9 @@ inline void PlayStackStop(XObjLeticker* leticker)
 	PlayAnimation(linked, 1);
 	linked->mAnmQueue.Add(0, 0, 100);
 	leticker->mTurnFrames = 30;
-	leticker->mStackStop = 1;
+	leticker->mStackStop  = 1;
 }
-}
+} // namespace
 
 /**
  * @note Address: 0x800E322C
@@ -122,9 +122,9 @@ extern "C" BOOL fn_800E322C(XObjLeticker* leticker, f32 power)
 	}
 
 	CPad pad(0);
-	const f32 x = game.mPlayer->mMoveTranslate.x - leticker->mMoveTranslate.x;
-	const f32 z = game.mPlayer->mMoveTranslate.z - leticker->mMoveTranslate.z;
-	f32 heading = (f32)atan2(x, z) - HSD_JObjGetRotationY(leticker->mJObj);
+	const f32 x        = game.mPlayer->mMoveTranslate.x - leticker->mMoveTranslate.x;
+	const f32 z        = game.mPlayer->mMoveTranslate.z - leticker->mMoveTranslate.z;
+	f32 heading        = (f32)atan2(x, z) - HSD_JObjGetRotationY(leticker->mJObj);
 	const s32 quadrant = GetFacingQuadrant(heading);
 	switch (quadrant) {
 	case 0:
@@ -143,7 +143,7 @@ extern "C" BOOL fn_800E322C(XObjLeticker* leticker, f32 power)
 
 	if (!leticker->mCrankActive) {
 		leticker->mCrankActive = 1;
-		leticker->mStackStop = 0;
+		leticker->mStackStop   = 0;
 		if (leticker->mState == XObjLeticker::LETICKER_RIDE) {
 			game.GetObject(leticker->mLinked[0])->mStatus.mFlags &= ~DRAW_OBJECT;
 			PlayAnimation(game.GetObject(leticker->mLinked[0]), 0);
@@ -151,7 +151,7 @@ extern "C" BOOL fn_800E322C(XObjLeticker* leticker, f32 power)
 			StartCrankCamera(leticker);
 		}
 		if (leticker->mState == XObjLeticker::LETICKER_TURN) {
-			leticker->mLevel = leticker->mLevelTable[quadrant];
+			leticker->mLevel       = leticker->mLevelTable[quadrant];
 			leticker->mTravelLimit = XObjLeticker::TRAVEL_PER_LEVEL * leticker->mLevel;
 		}
 		if (leticker->mPtcl) {
@@ -167,7 +167,7 @@ extern "C" BOOL fn_800E322C(XObjLeticker* leticker, f32 power)
 		leticker->mStackStop = 0;
 	}
 	++leticker->mTurnFrames;
-	const f32 travelStep = power * leticker->mPowerScale;
+	const f32 travelStep         = power * leticker->mPowerScale;
 	const BOOL withinTurnTimeout = leticker->mTurnFrames < 40;
 
 	switch (leticker->mState) {
@@ -235,9 +235,9 @@ extern "C" void fn_800E3AF0(XObjLeticker*, const Vec&, f32)
 namespace {
 inline void SetLinkedObjects(XObjLeticker* leticker, s32 count, const s32* args)
 {
-	CGame& game = lbl_8025C400;
+	CGame& game            = lbl_8025C400;
 	leticker->mLinkedCount = 0;
-	leticker->mLevel = args[1];
+	leticker->mLevel       = args[1];
 	for (s32 i = 0; i < 4; ++i) {
 		leticker->mLevelTable[i] = leticker->mLevel;
 	}
@@ -251,32 +251,32 @@ inline void SetLinkedObjects(XObjLeticker* leticker, s32 count, const s32* args)
 		switch (linked->mCoord._00->_00) {
 		case 0xEE: {
 			leticker->mState = XObjLeticker::LETICKER_STACK;
-			leticker->mFunc = lbl_8022A034.mStackUpdate;
+			leticker->mFunc  = lbl_8022A034.mStackUpdate;
 			if (leticker->mLevel > 30) {
 				leticker->mLevel = 30;
 			}
 			XObjFloor& floor = leticker->mStackFloors[0];
-			floor.mId = 2;
-			floor._04[0] = 0;
-			floor._04[1] = 1620;
-			floor._04[2] = 0;
-			floor._10 = 0;
-			floor._14[0] = 400;
-			floor._14[1] = 1000;
-			floor._14[2] = 200;
+			floor.mId        = 2;
+			floor._04[0]     = 0;
+			floor._04[1]     = 1620;
+			floor._04[2]     = 0;
+			floor._10        = 0;
+			floor._14[0]     = 400;
+			floor._14[1]     = 1000;
+			floor._14[2]     = 200;
 			HSD_JObjSetFlagsAll(GetJointByPath(linked->mJObj, &lbl_80660260, 1), 0x10);
 			break;
 		}
 		case 0x114:
 			leticker->mState = XObjLeticker::LETICKER_TURN;
-			leticker->mFunc = lbl_8022A034.mTurnUpdate;
+			leticker->mFunc  = lbl_8022A034.mTurnUpdate;
 			if (leticker->mLevel > 10) {
 				leticker->mLevel = 10;
 			}
 			break;
 		case 0x266:
 			leticker->mState = XObjLeticker::LETICKER_RIDE;
-			leticker->mFunc = NULL;
+			leticker->mFunc  = NULL;
 			for (s32 i = 0; leticker->mFloors[i].mId != -1; ++i) {
 				leticker->_250[0] |= 1U << i;
 			}
@@ -284,18 +284,18 @@ inline void SetLinkedObjects(XObjLeticker* leticker, s32 count, const s32* args)
 			break;
 		}
 	}
-	leticker->mTravelLimit = XObjLeticker::TRAVEL_PER_LEVEL * leticker->mLevel;
-	leticker->mHeight = 0.0f;
+	leticker->mTravelLimit   = XObjLeticker::TRAVEL_PER_LEVEL * leticker->mLevel;
+	leticker->mHeight        = 0.0f;
 	leticker->mStackAtHeight = 0;
 	leticker->mCameraBounded = 0;
-	leticker->mCurrentLevel = 0;
+	leticker->mCurrentLevel  = 0;
 }
 
 inline void SetCrankPose(XObjLeticker* leticker, s32 count, const s32* args)
 {
-	CGame& game = lbl_8025C400;
-	leticker->mTravel = count >= 2 ? XObjLeticker::TRAVEL_PER_LEVEL * args[1] : 0.0f;
-	leticker->mHeading = count >= 3 ? DEG2RAD * args[2] : 0.0f;
+	CGame& game                  = lbl_8025C400;
+	leticker->mTravel            = count >= 2 ? XObjLeticker::TRAVEL_PER_LEVEL * args[1] : 0.0f;
+	leticker->mHeading           = count >= 3 ? DEG2RAD * args[2] : 0.0f;
 	const bool updateStackHeight = count >= 4 && args[3] != 0;
 	if (leticker->mLinkedCount == 0) {
 #if !defined(VERSION_PAL)
@@ -306,10 +306,10 @@ inline void SetCrankPose(XObjLeticker* leticker, s32 count, const s32* args)
 
 	switch (leticker->mState) {
 	case XObjLeticker::LETICKER_STACK: {
-		XObj* first = game.GetObject(leticker->mLinked[0]);
+		XObj* first  = game.GetObject(leticker->mLinked[0]);
 		XObj* second = game.GetObject(leticker->mLinked[1]);
 		if (updateStackHeight) {
-			leticker->mHeight = leticker->GetStackHeight();
+			leticker->mHeight       = leticker->GetStackHeight();
 			leticker->mCurrentLevel = (s32)(leticker->mHeight * 0.25f);
 		}
 		first->SetRotateY(leticker->mHeading + HSD_JObjGetRotationY(leticker->mJObj), 0.1f);
@@ -317,7 +317,7 @@ inline void SetCrankPose(XObjLeticker* leticker, s32 count, const s32* args)
 		break;
 	}
 	case XObjLeticker::LETICKER_TURN: {
-		XObj* linked = game.GetObject(leticker->mLinked[0]);
+		XObj* linked            = game.GetObject(leticker->mLinked[0]);
 		leticker->mCurrentLevel = 0;
 		PlayAnimation(linked, 0);
 		linked->SetRotateY(leticker->mHeading + HSD_JObjGetRotationY(leticker->mJObj), 0.1f);
@@ -326,7 +326,7 @@ inline void SetCrankPose(XObjLeticker* leticker, s32 count, const s32* args)
 	case XObjLeticker::LETICKER_RIDE:
 		PlayAnimation(leticker, 0);
 		leticker->mTravel = 0.0f;
-		leticker->mMode = 0;
+		leticker->mMode   = 0;
 		break;
 	}
 }
@@ -367,10 +367,10 @@ inline void ConfigureCrank(XObjLeticker* leticker, const s32* args)
 		break;
 	case 2:
 		leticker->mCameraBounded = 1;
-		leticker->mCameraMinX = (f32)args[2] / SCRIPT_SCALE;
-		leticker->mCameraMaxX = (f32)args[3] / SCRIPT_SCALE;
-		leticker->mCameraMinZ = (f32)args[4] / SCRIPT_SCALE;
-		leticker->mCameraMaxZ = (f32)args[5] / SCRIPT_SCALE;
+		leticker->mCameraMinX    = (f32)args[2] / SCRIPT_SCALE;
+		leticker->mCameraMaxX    = (f32)args[3] / SCRIPT_SCALE;
+		leticker->mCameraMinZ    = (f32)args[4] / SCRIPT_SCALE;
+		leticker->mCameraMaxZ    = (f32)args[5] / SCRIPT_SCALE;
 		break;
 	}
 }
@@ -380,7 +380,7 @@ inline void RunRideCommand(XObjLeticker* leticker, XObjChr* player, s32 count, c
 	if (leticker->mState != XObjLeticker::LETICKER_RIDE) {
 		return;
 	}
-	CGame& game = lbl_8025C400;
+	CGame& game  = lbl_8025C400;
 	XObj* linked = game.GetObject(leticker->mLinked[0]);
 	switch (args[1]) {
 	case 0:
@@ -421,7 +421,7 @@ inline void RunRideCommand(XObjLeticker* leticker, XObjChr* player, s32 count, c
 	}
 	leticker->mFunc = lbl_8022A034.mRideUpdate;
 }
-}
+} // namespace
 
 /**
  * @note Address: 0x800E3AF4

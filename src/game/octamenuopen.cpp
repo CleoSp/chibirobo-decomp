@@ -63,14 +63,14 @@ extern "C" void fn_8009BF14(OctaMenu* menu, s32 focus)
 	Vec offset = { 0.0f, 8.8f, 0.0f };
 	menu->mChr->vf10C(&offset, &menu->_158, &menu->_15C, NULL, 0);
 	for (s32 i = 0; i < 8; ++i) {
-		menu->mItems[i]._08 = DEG2RAD * (f32)(rand() % 360);
-		menu->mItems[i]._0C = DEG2RAD * (f32)(rand() % 360);
+		menu->mItems[i]._08        = DEG2RAD * (f32)(rand() % 360);
+		menu->mItems[i]._0C        = DEG2RAD * (f32)(rand() % 360);
 		menu->mItems[i].mIconScale = menu->mFocus != 0 ? 0.3f : 0.5f;
 	}
 	menu->mCursorIndex     = -1;
 	menu->mLabelGlyphCount = 0;
 	for (s32 i = 0; i < (s32)ARRAY_SIZE(menu->mLabelGlyphs); ++i) {
-		menu->mLabelGlyphs[i].mWobblePhase = DEG2RAD * (f32)(rand() % 360);
+		menu->mLabelGlyphs[i].mWobblePhase   = DEG2RAD * (f32)(rand() % 360);
 		menu->mLabelGlyphs[i].mRotationPhase = DEG2RAD * (f32)(rand() % 360);
 	}
 	menu->mChr->SetAnim(17, FALSE, NULL, NULL, NULL, 0.0f, 1.0f, 0.0f, 10.0f);

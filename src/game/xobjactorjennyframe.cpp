@@ -8,27 +8,27 @@
 extern "C" const s32 lbl_8020BBB8[];
 
 namespace {
-const u64 DRAW_OBJECT = 0x10000ULL;
+const u64 DRAW_OBJECT             = 0x10000ULL;
 const u32 CARRY_CHIBI_WITH_OFFSET = 0x200U;
-const u32 CARRY_CHIBI = 0x100U;
-const u32 CHIBI_CARRIED = 0x40000000U;
+const u32 CARRY_CHIBI             = 0x100U;
+const u32 CHIBI_CARRIED           = 0x40000000U;
 
 // Byte offsets into Jenny's retail model constants.
-const s32 PROP_PATH = 0xF0 / sizeof(s32);
-const s32 OFFSET_CARRY_PATH = 0x168 / sizeof(s32);
+const s32 PROP_PATH          = 0xF0 / sizeof(s32);
+const s32 OFFSET_CARRY_PATH  = 0x168 / sizeof(s32);
 const s32 OFFSET_FACING_PATH = 0x180 / sizeof(s32);
-const s32 CARRY_PATH = 0x190 / sizeof(s32);
-const s32 FACING_PATH = 0x1A8 / sizeof(s32);
+const s32 CARRY_PATH         = 0x190 / sizeof(s32);
+const s32 FACING_PATH        = 0x1A8 / sizeof(s32);
 
 inline void FaceChibiTowardJoint(XObjActorJenny* jenny, XObjChr* player, s32 path)
 {
 	CJObj joint;
 	joint.Attach(FindJointByPath(jenny->mJObj, lbl_8020BBB8 + path, 4));
 	const Vec facing = GetJointPosition(joint.mJObj);
-	const f32 yaw = atan2(facing.x - player->mMoveTranslate.x, facing.z - player->mMoveTranslate.z);
+	const f32 yaw    = atan2(facing.x - player->mMoveTranslate.x, facing.z - player->mMoveTranslate.z);
 	player->SetRotateY(yaw, 0.0f);
 }
-}
+} // namespace
 
 // The carry offset is rounded before adding it to the joint's position.
 #pragma push
@@ -44,8 +44,8 @@ extern "C" void fn_801232AC(XObjActorJenny* jenny, u32 frames)
 	fn_80107750(jenny, frames);
 
 	const CGame& game = lbl_8025C400;
-	XObjChr* player = game.mPlayer;
-	const u32 flags = jenny->_C98.mFlags;
+	XObjChr* player   = game.mPlayer;
+	const u32 flags   = jenny->_C98.mFlags;
 	if (flags & 0x1F) {
 		s32 kind, slot;
 		if (flags & 1) {
@@ -71,7 +71,7 @@ extern "C" void fn_801232AC(XObjActorJenny* jenny, u32 frames)
 		HSD_JObjGetMtxPtr(joint.mJObj);
 
 		const XObjPool& pool = game.mPools[kind == 0x401 ? 19 : 5];
-		const s32 count = kind == 0x401 ? 288 : 64;
+		const s32 count      = kind == 0x401 ? 288 : 64;
 		for (s32 i = 0; i < count; ++i) {
 			XObj* prop = reinterpret_cast<XObj*>(pool.mObjects + i * pool.mStride);
 			if (prop->GetKind() != kind)
@@ -108,9 +108,9 @@ extern "C" void fn_801232AC(XObjActorJenny* jenny, u32 frames)
 	if ((jenny->mActorStatus.mFlags & CARRY_CHIBI_WITH_OFFSET) && (player->_980.mFlags & CHIBI_CARRIED)) {
 		CJObj joint;
 		joint.Attach(FindJointByPath(jenny->mJObj, lbl_8020BBB8 + OFFSET_CARRY_PATH, 6));
-		Vec position = GetJointPosition(joint.mJObj);
+		Vec position      = GetJointPosition(joint.mJObj);
 		const f32 heading = atan2(position.x - jenny->mMoveTranslate.x, position.z - jenny->mMoveTranslate.z);
-		const f32 yaw = heading - HALF_PI;
+		const f32 yaw     = heading - HALF_PI;
 		position.x += 3.0f * (f32)sin(yaw);
 		position.y += 2.0f;
 		position.z += 3.0f * (f32)cos(yaw);

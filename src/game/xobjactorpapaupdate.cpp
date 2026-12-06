@@ -11,15 +11,15 @@ void fn_8011B6C8(CJObj* pose, HSD_JObj* joint);
 }
 
 namespace {
-const u64 DRAW_OBJECT = 0x10000ULL;
-const u32 CARRY_CHIBI = 0x100U;
+const u64 DRAW_OBJECT   = 0x10000ULL;
+const u32 CARRY_CHIBI   = 0x100U;
 const u32 CHIBI_CARRIED = 0x40000000U;
 
 // Byte offsets into Papa's retail joint paths.
-const s32 CHIBI_MOUNT_PATH = 0xA8 / sizeof(s32);
+const s32 CHIBI_MOUNT_PATH  = 0xA8 / sizeof(s32);
 const s32 CHIBI_FACING_PATH = 0xC0 / sizeof(s32);
-const s32 HIDE_JOINT_PATH = 0xD0 / sizeof(s32);
-const s32 SHOW_JOINT_PATH = 0xE4 / sizeof(s32);
+const s32 HIDE_JOINT_PATH   = 0xD0 / sizeof(s32);
+const s32 SHOW_JOINT_PATH   = 0xE4 / sizeof(s32);
 
 void PlaceProp(HSD_JObj* joint, MtxPtr mount, s32 kind)
 {
@@ -66,7 +66,7 @@ void PlaceProp(HSD_JObj* joint, MtxPtr mount, s32 kind)
 	PSMTXConcat(pose, transform, pose);
 	HSD_JObjCopyMtx(joint, pose);
 }
-}
+} // namespace
 
 // XObjActorPapa::vf148
 /**
@@ -77,42 +77,42 @@ extern "C" void fn_80129EDC(XObjActorPapa* papa, u32 frames)
 {
 	fn_80107750(papa, frames);
 
-	CGame& game = lbl_8025C400;
+	CGame& game     = lbl_8025C400;
 	XObjChr* player = game.mPlayer;
 	CJObj joint;
 	if (papa->_C8C.mFlags & 0x3F) {
 		s32 kind, poolIndex, count, path;
 		// The first set bit chooses the prop and its mount for this frame.
 		if (papa->_C8C.mFlags & 1) {
-			kind = 0x1F4;
+			kind      = 0x1F4;
 			poolIndex = 19;
-			count = 288;
-			path = 0x18;
+			count     = 288;
+			path      = 0x18;
 		} else if (papa->_C8C.mFlags & 2) {
-			kind = 0x360;
+			kind      = 0x360;
 			poolIndex = 19;
-			count = 288;
-			path = 0x30;
+			count     = 288;
+			path      = 0x30;
 		} else if (papa->_C8C.mFlags & 4) {
-			kind = 0x1D3;
+			kind      = 0x1D3;
 			poolIndex = 7;
-			count = 15;
-			path = 0x48;
+			count     = 15;
+			path      = 0x48;
 		} else if (papa->_C8C.mFlags & 8) {
-			kind = 0x375;
+			kind      = 0x375;
 			poolIndex = 5;
-			count = 64;
-			path = 0x60;
+			count     = 64;
+			path      = 0x60;
 		} else if (papa->_C8C.mFlags & 0x10) {
-			kind = 0x3FA;
+			kind      = 0x3FA;
 			poolIndex = 19;
-			count = 288;
-			path = 0x78;
+			count     = 288;
+			path      = 0x78;
 		} else {
-			kind = 0x401;
+			kind      = 0x401;
 			poolIndex = 19;
-			count = 288;
-			path = 0x90;
+			count     = 288;
+			path      = 0x90;
 		}
 		fn_8011B6C8(&joint, FindJointByPath(papa->mJObj, lbl_8020BFD0 + path / sizeof(s32), 6));
 		HSD_JObjGetMtxPtr(joint.mJObj);

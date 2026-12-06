@@ -13,18 +13,18 @@ static inline bool OverlapsToolProbe(XObj* object, const Vec& position, f32 radi
  * @note Size: 0x5B0
  */
 extern "C" BOOL fn_800CE354(const XActLift* action, const Vec* position, f32 radius, f32 height, BOOL useTool, BOOL contactEvent,
-                           BOOL checkOtherObjects, Vec* contactPoint)
+                            BOOL checkOtherObjects, Vec* contactPoint)
 {
 	const s32 tool = action->mTarget->GetObjFlags();
-	CGame& game = lbl_8025C400;
-	BOOL hit = FALSE;
+	CGame& game    = lbl_8025C400;
+	BOOL hit       = FALSE;
 	for (s32 i = 0; i < game.mObjectCount; ++i) {
 		XObj* object = game.GetObject(i);
 		if ((object->mStatus.mFlags & 0x10001ULL) != 0x10001ULL)
 			continue;
 
-		const f32 dx = object->mMoveTranslate.x - position->x;
-		const f32 dz = object->mMoveTranslate.z - position->z;
+		const f32 dx       = object->mMoveTranslate.x - position->x;
+		const f32 dz       = object->mMoveTranslate.z - position->z;
 		const f32 distance = sqrtf(dx * dx + dz * dz);
 		if (distance > 100.0f + (radius + object->_6F8))
 			continue;

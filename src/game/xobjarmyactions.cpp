@@ -19,17 +19,17 @@ inline void FireAtTarget(XObjArmy* army)
 			continue;
 		}
 
-		const Vec position = army->mMoveTranslate;
+		const Vec position  = army->mMoveTranslate;
 		const CVec velocity = army->mShotTarget - position;
-		const bool quiet = (army->mFlags.mFlags & XObjArmy::QUIET_SHOTS) != 0;
-		shot.mActive = 1;
-		shot.mLife = 120;
-		shot.mPos.x = position.x;
-		shot.mPos.y = position.y + 6.0f;
-		shot.mPos.z = position.z;
-		shot.mVel.x = velocity.x;
-		shot.mVel.y = velocity.y;
-		shot.mVel.z = velocity.z;
+		const bool quiet    = (army->mFlags.mFlags & XObjArmy::QUIET_SHOTS) != 0;
+		shot.mActive        = 1;
+		shot.mLife          = 120;
+		shot.mPos.x         = position.x;
+		shot.mPos.y         = position.y + 6.0f;
+		shot.mPos.z         = position.z;
+		shot.mVel.x         = velocity.x;
+		shot.mVel.y         = velocity.y;
+		shot.mVel.z         = velocity.z;
 		PSVECNormalize(&shot.mVel, &shot.mVel);
 		shot.mSpeed = 3.0f;
 		shot.mPhase = 0;
@@ -49,13 +49,13 @@ inline void BeginDefeatAnimation(XObjArmy* army, s32 animation, f32 speed)
 {
 	army->mFlags.mFlags |= XObjArmy::IGNORE_HITS;
 	++lbl_8065B2A8;
-	const f32 heading = XObjArmy::FacingAngle(lbl_8025C400.mPlayer->mMoveTranslate, army->mMoveTranslate) - 2.0f * HALF_PI;
+	const f32 heading   = XObjArmy::FacingAngle(lbl_8025C400.mPlayer->mMoveTranslate, army->mMoveTranslate) - 2.0f * HALF_PI;
 	const CVec position = army->mMoveTranslate;
 	army->SetAnim(animation, FALSE, NULL, NULL, NULL, 0.0f, 1.0f, 0.0f, 10.0f);
 	army->SetRotateY(heading, 1.0f);
 	army->SetMoveDir(position, speed);
 }
-}
+} // namespace
 
 /**
  * @note Address: 0x800E77F4

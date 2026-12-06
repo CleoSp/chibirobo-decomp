@@ -75,9 +75,9 @@ static inline f32 HangFloorHeading(const Vec& position, const Vec& anchor)
 
 static inline void RememberHangFloor(XActHang* action)
 {
-	CVec position = PlanarPosition(action->mOwner->mMoveTranslate);
-	CVec anchor = PlanarPosition(fn_800D5190(action));
-	action->mFloorAnchor = anchor;
+	CVec position          = PlanarPosition(action->mOwner->mMoveTranslate);
+	CVec anchor            = PlanarPosition(fn_800D5190(action));
+	action->mFloorAnchor   = anchor;
 	action->mFloorDistance = PSVECDistance(&position, &anchor);
 }
 
@@ -121,7 +121,7 @@ extern "C" void fn_800CBDCC(XActHang* action, s32 anim, HSD_AObj* animation, u32
 
 		if (HangAnimationFinished(animation)) {
 			SetHangAnimation(player, 0x14, 1.0f);
-			action->mState = XActHang::HANGING;
+			action->mState         = XActHang::HANGING;
 			action->mMoveDirection = 0;
 			if (action->mTarget != NULL) {
 				if (IsRoundHangFloor(action)) {
@@ -133,17 +133,17 @@ extern "C" void fn_800CBDCC(XActHang* action, s32 anim, HSD_AObj* animation, u32
 		} else if (action->mTarget != NULL) {
 			if (IsRoundHangFloor(action)) {
 				const f32 radius = player->mMoveScale.x * fn_800CDAB4(action).x;
-				CVec position = PlanarPosition(player->mMoveTranslate);
-				CVec anchor = PlanarPosition(fn_800D5190(action));
+				CVec position    = PlanarPosition(player->mMoveTranslate);
+				CVec anchor      = PlanarPosition(fn_800D5190(action));
 				if (PSVECDistance(&position, &anchor) < radius + 4.0f) {
 					const f32 yaw = player->mMoveRotate.y;
-					const f32 x = (f32)sin(yaw);
+					const f32 x   = (f32)sin(yaw);
 					player->SetTranslateX(player->mMoveTranslate.x - 0.2f * x, 0);
 					const f32 z = (f32)cos(yaw);
 					player->SetTranslateZ(player->mMoveTranslate.z - 0.2f * z, 0);
 				}
 			} else {
-				const CVec destination = edge - normal * 4.0f;
+				const CVec destination  = edge - normal * 4.0f;
 				const CVec displacement = destination - start;
 				player->SetPos(destination - displacement * (1.0f - frame / endFrame), 0);
 			}
@@ -166,11 +166,11 @@ extern "C" void fn_800CBDCC(XActHang* action, s32 anim, HSD_AObj* animation, u32
 			SetHangAnimation(player, 0x14, 1.0f);
 			player->UpdateAnim(0);
 
-			const CVec joint = fn_8007E7C8(player, 1, &root);
+			const CVec joint      = fn_8007E7C8(player, 1, &root);
 			const CVec correction = player->mMoveTranslate - joint;
 			player->SetPos(player->mMoveTranslate + correction, 1);
 			fn_800C9C34(player);
-			action->mState = XActHang::HANGING;
+			action->mState         = XActHang::HANGING;
 			action->mMoveDirection = 0;
 		}
 		return;
@@ -179,10 +179,9 @@ extern "C" void fn_800CBDCC(XActHang* action, s32 anim, HSD_AObj* animation, u32
 		if (anim != 0x7A && anim != 0xCA) {
 			if (action->mTarget != NULL) {
 				RefreshHangFloor(action);
-				const f32 heading = IsRoundHangFloor(action)
-				    ? HangFloorHeading(player->mMoveTranslate, fn_800D5190(action))
-				    : fn_800B1EC0(action->mTarget, &player->mMoveTranslate, action->mTargetFloor);
-				const f32 back = PI + WrapAngle(PI + heading);
+				const f32 heading     = IsRoundHangFloor(action) ? HangFloorHeading(player->mMoveTranslate, fn_800D5190(action))
+				                                                 : fn_800B1EC0(action->mTarget, &player->mMoveTranslate, action->mTargetFloor);
+				const f32 back        = PI + WrapAngle(PI + heading);
 				action->mTargetOffset = player->mMoveTranslate - action->mTarget->mMoveTranslate;
 
 				CVec position(player->mMoveTranslate);
@@ -241,7 +240,7 @@ extern "C" void fn_800CBDCC(XActHang* action, s32 anim, HSD_AObj* animation, u32
 		s32 root = 0;
 		if (anim == 0x76) {
 			if (HangAnimationFinished(animation)) {
-				HSD_JObj* joint = fn_800B2764(player, 1, &root);
+				HSD_JObj* joint    = fn_800B2764(player, 1, &root);
 				const f32 childYaw = HSD_JObjGetRotationY(joint);
 				player->SetRotationY(HSD_JObjGetRotationY(player->mJObj) + childYaw, 0);
 				fn_800C9B74(joint, 0.0f);
@@ -256,7 +255,7 @@ extern "C" void fn_800CBDCC(XActHang* action, s32 anim, HSD_AObj* animation, u32
 				fn_8007E7C8(player, 1, &root);
 				fn_800C7810(player, 1, &root, jointPosition);
 				SetHangAnimation(player, 0x14, 1.0f);
-				action->mState = XActHang::HANGING;
+				action->mState         = XActHang::HANGING;
 				action->mMoveDirection = 0;
 				if (action->mTarget != NULL && IsRoundHangFloor(action))
 					RememberHangFloor(action);
@@ -287,10 +286,10 @@ extern "C" void fn_800CBDCC(XActHang* action, s32 anim, HSD_AObj* animation, u32
 			SetHangAnimation(player, 0x13, 1.0f, TRUE, end);
 			player->UpdateAnim(0);
 
-			CVec jointPosition = fn_800BAD80(player, 1, &root);
+			CVec jointPosition    = fn_800BAD80(player, 1, &root);
 			const CVec worldJoint = fn_8007E7C8(player, 1, &root);
-			CVec offset = worldJoint - player->mMoveTranslate;
-			offset.y = -offset.y;
+			CVec offset           = worldJoint - player->mMoveTranslate;
+			offset.y              = -offset.y;
 			player->SetPos(player->mMoveTranslate + offset, 0);
 			fn_800C9C34(player);
 
@@ -302,10 +301,10 @@ extern "C" void fn_800CBDCC(XActHang* action, s32 anim, HSD_AObj* animation, u32
 			CVec position(player->mMoveTranslate);
 			f32 clearance = 1.0f;
 			if (IsRoundHangFloor(action)) {
-				CVec from = PlanarPosition(player->mMoveTranslate);
-				CVec anchor = PlanarPosition(fn_800D5190(action));
-				yaw = PI + HangFloorHeading(from, anchor);
-				const f32 distance = PSVECDistance(&from, &anchor);
+				CVec from            = PlanarPosition(player->mMoveTranslate);
+				CVec anchor          = PlanarPosition(fn_800D5190(action));
+				yaw                  = PI + HangFloorHeading(from, anchor);
+				const f32 distance   = PSVECDistance(&from, &anchor);
 				const f32 floorScale = fn_800CDAB4(action).x;
 				clearance += distance - player->mMoveScale.x * floorScale;
 			} else {
@@ -313,7 +312,7 @@ extern "C" void fn_800CBDCC(XActHang* action, s32 anim, HSD_AObj* animation, u32
 				position.z = edge.z;
 			}
 
-			yaw = WrapAngle(yaw);
+			yaw            = WrapAngle(yaw);
 			const f32 away = PI + yaw;
 			position.x += clearance * (f32)sin(away);
 			position.z += clearance * (f32)cos(away);
@@ -364,7 +363,7 @@ extern "C" void fn_800CBDCC(XActHang* action, s32 anim, HSD_AObj* animation, u32
 		if (!HangAnimationFinished(animation))
 			return;
 		SetHangAnimation(player, 0x1A, 1.0f);
-		action->mState = XActHang::FALLING;
+		action->mState  = XActHang::FALLING;
 		action->mTarget = NULL;
 		// Fall through.
 
@@ -384,7 +383,7 @@ extern "C" void fn_800CBDCC(XActHang* action, s32 anim, HSD_AObj* animation, u32
 				action->mState = XActHang::LANDING;
 			}
 		} else if (player->GetAttachment() == 1) {
-			action->mState = XActHang::IDLE;
+			action->mState         = XActHang::IDLE;
 			player->mCopter.mState = XActCopter::DESCEND_ANIM_1A;
 		}
 		return;
@@ -393,7 +392,7 @@ extern "C" void fn_800CBDCC(XActHang* action, s32 anim, HSD_AObj* animation, u32
 	case XActHang::LANDING:
 		if (HangAnimationFinished(animation)) {
 			SetHangAnimation(player, 0x11, 1.0f);
-			player->_A2C = 3;
+			player->_A2C   = 3;
 			action->mState = XActHang::IDLE;
 		}
 		return;
@@ -406,9 +405,9 @@ extern "C" void fn_800CBDCC(XActHang* action, s32 anim, HSD_AObj* animation, u32
  */
 extern "C" CVec fn_800CDAB4(const XActHang* action)
 {
-	const XObj* target = action->mTarget;
+	const XObj* target     = action->mTarget;
 	const XObjFloor& floor = target->mFloors[action->mTargetFloor];
-	const Vec dimensions = { floor._14[0] / 100.0f, floor._14[1] / 100.0f, floor._14[2] / 100.0f };
+	const Vec dimensions   = { floor._14[0] / 100.0f, floor._14[1] / 100.0f, floor._14[2] / 100.0f };
 	return target->mMoveScale * dimensions;
 }
 
@@ -418,7 +417,7 @@ extern "C" CVec fn_800CDAB4(const XActHang* action)
  */
 extern "C" void fn_800CDBA8(XActHang* action)
 {
-	XObjChr* player       = action->mOwner;
+	XObjChr* player        = action->mOwner;
 	const XObjFloor& floor = player->mFloors[0];
 	const f32 scale        = player->mMoveScale.x;
 	const f32 radius       = scale * (floor._14[0] / 100.0f);

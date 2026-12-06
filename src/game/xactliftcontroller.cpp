@@ -28,8 +28,8 @@ void fn_800B504C(CGame* game, const void* script, void* context, u32 first, u32 
 void fn_800C9C34(XObj* object);
 void fn_80025EDC(CXObj* object, f32 value, s32 force);
 void fn_8002608C(CXObj* object, f32 value, s32 force);
-BOOL fn_800CE354(const XActLift* action, const Vec* point, f32 radius, f32 height, BOOL useTool, BOOL contactEvent,
-                BOOL tryOtherObjects, Vec* outContact);
+BOOL fn_800CE354(const XActLift* action, const Vec* point, f32 radius, f32 height, BOOL useTool, BOOL contactEvent, BOOL tryOtherObjects,
+                 Vec* outContact);
 HSD_Generator* fn_800D3A5C(CGame* game, u32 bank, u32 id, s32 status, const Vec& position, BOOL keep);
 Vec fn_800D3AF0(void* object, HSD_JObj* joint);
 HSD_Generator* fn_800D3BA4(CGame* game, u32 bank, u32 id, s32 status, const Vec& position, const Vec& scale, BOOL keep);
@@ -64,52 +64,52 @@ extern HSD_PSUserFunc lbl_80228270;
 
 namespace {
 enum LiftState {
-	LIFT_IDLE = 0,
-	LIFT_REACH = 1,
-	LIFT_HOLD_STILL = 2,
-	LIFT_RAISE = 3,
-	LIFT_CARRY = 4,
-	LIFT_WAIT_FOR_PICKUP_SCRIPT = 5,
-	LIFT_PUT_DOWN = 6,
-	LIFT_CONNECT_PLUG = 7,
-	LIFT_CONNECT_PLUG_FOR_POWER = 8,
-	LIFT_CONNECT_PLUG_0400 = 9,
-	LIFT_CONNECT_ANIMATION = 10,
-	LIFT_UNPLUG = 11,
-	LIFT_WAIT_FOR_POWER = 12,
-	LIFT_USE_POWER = 13,
-	LIFT_STOP_POWER = 14,
-	LIFT_POWER_0400 = 15,
-	LIFT_POWER_0400_ANIMATION = 16,
-	LIFT_UNPLUG_0400 = 17,
-	LIFT_STOP_POWER_0400 = 18,
-	LIFT_COLLECT_ITEM = 19,
-	LIFT_LOAD_ATTACHMENT = 20,
-	LIFT_WAIT_FOR_ATTACHMENT = 21,
-	LIFT_EQUIP_ATTACHMENT = 22,
-	LIFT_PUT_AWAY_ATTACHMENT = 23,
-	LIFT_LOAD_ATTACHMENT_ALT = 24,
+	LIFT_IDLE                    = 0,
+	LIFT_REACH                   = 1,
+	LIFT_HOLD_STILL              = 2,
+	LIFT_RAISE                   = 3,
+	LIFT_CARRY                   = 4,
+	LIFT_WAIT_FOR_PICKUP_SCRIPT  = 5,
+	LIFT_PUT_DOWN                = 6,
+	LIFT_CONNECT_PLUG            = 7,
+	LIFT_CONNECT_PLUG_FOR_POWER  = 8,
+	LIFT_CONNECT_PLUG_0400       = 9,
+	LIFT_CONNECT_ANIMATION       = 10,
+	LIFT_UNPLUG                  = 11,
+	LIFT_WAIT_FOR_POWER          = 12,
+	LIFT_USE_POWER               = 13,
+	LIFT_STOP_POWER              = 14,
+	LIFT_POWER_0400              = 15,
+	LIFT_POWER_0400_ANIMATION    = 16,
+	LIFT_UNPLUG_0400             = 17,
+	LIFT_STOP_POWER_0400         = 18,
+	LIFT_COLLECT_ITEM            = 19,
+	LIFT_LOAD_ATTACHMENT         = 20,
+	LIFT_WAIT_FOR_ATTACHMENT     = 21,
+	LIFT_EQUIP_ATTACHMENT        = 22,
+	LIFT_PUT_AWAY_ATTACHMENT     = 23,
+	LIFT_LOAD_ATTACHMENT_ALT     = 24,
 	LIFT_WAIT_FOR_ATTACHMENT_ALT = 25,
-	LIFT_EQUIP_ATTACHMENT_ALT = 26,
-	LIFT_BRUSH_START = 27,
-	LIFT_BRUSH_FIRST_CONTACT = 28,
-	LIFT_SPOON_START = 29,
-	LIFT_SPOON_STRIKE = 30,
-	LIFT_MUG_USE = 31,
-	LIFT_MUG_WAIT = 32,
-	LIFT_MUG_FINISH = 33,
-	LIFT_COLLECT_ATTACHMENT = 34,
-	LIFT_SQUIRTER_START = 35,
-	LIFT_SQUIRTER_ACTIVE = 36,
+	LIFT_EQUIP_ATTACHMENT_ALT    = 26,
+	LIFT_BRUSH_START             = 27,
+	LIFT_BRUSH_FIRST_CONTACT     = 28,
+	LIFT_SPOON_START             = 29,
+	LIFT_SPOON_STRIKE            = 30,
+	LIFT_MUG_USE                 = 31,
+	LIFT_MUG_WAIT                = 32,
+	LIFT_MUG_FINISH              = 33,
+	LIFT_COLLECT_ATTACHMENT      = 34,
+	LIFT_SQUIRTER_START          = 35,
+	LIFT_SQUIRTER_ACTIVE         = 36,
 };
 
-const u64 CARRIED_FLAG = 0x0400000000000000ULL;
+const u64 CARRIED_FLAG         = 0x0400000000000000ULL;
 const u64 ATTACHMENT_ITEM_FLAG = 0x0000400000000000ULL;
-const u64 PICKUP_SCRIPT_FLAG = 0x0000010000000000ULL;
-const s32 ITEM_POOL = 8;
-const s32 SQUIRTER_ITEM = 56;
-const s32 CARRY_ANIM = 8;
-const s32 STAND_ANIM = 17;
+const u64 PICKUP_SCRIPT_FLAG   = 0x0000010000000000ULL;
+const s32 ITEM_POOL            = 8;
+const s32 SQUIRTER_ITEM        = 56;
+const s32 CARRY_ANIM           = 8;
+const s32 STAND_ANIM           = 17;
 
 inline bool AnimationEnded(const HSD_AObj* animation)
 {
@@ -133,7 +133,7 @@ inline void PlayLiftSound(s32 effect)
 
 bool HasRoomForLiftItem(XObj* object)
 {
-	const s16 id = GetObjectItemId(object);
+	const s16 id   = GetObjectItemId(object);
 	Params* player = GetPlayerParamsByIndex(&lbl_8025C400, 0);
 	const s32 slot = fn_800DCD30(player->mInventory.mItems, id);
 	return slot < 0 || (s16)GetInventoryCountByIndex(GetPlayerParamsByIndex(&lbl_8025C400, 0), slot) < 10;
@@ -168,7 +168,7 @@ void UpdateRaiseAnimation(XActLift* action, s32 anim, const HSD_AObj* animation,
 	}
 	target = action->mTarget;
 	if (target != NULL && target->vf128() != NULL && (action->mTarget->mStatus.mFlags & PICKUP_SCRIPT_FLAG)) {
-		target = action->mTarget;
+		target       = action->mTarget;
 		XObj* placed = fn_800B3154(&lbl_8025C400, placement);
 		fn_800B504C(&lbl_8025C400, placed->vf128(), target, -1, -1);
 	}
@@ -176,7 +176,7 @@ void UpdateRaiseAnimation(XActLift* action, s32 anim, const HSD_AObj* animation,
 
 bool TryBrushContact(XActLift* action, const s32* jointPath)
 {
-	s32 path[5] = { jointPath[0], jointPath[1], jointPath[2], jointPath[3], jointPath[4] };
+	s32 path[5]     = { jointPath[0], jointPath[1], jointPath[2], jointPath[3], jointPath[4] };
 	const Vec point = fn_8007E7F4(action->mTarget, 5, path);
 	return fn_800CE354(action, &point, 3.0f, 1.0f, TRUE, FALSE, FALSE, NULL) != 0;
 }
@@ -209,9 +209,9 @@ void UpdateCarryAnimation(XActLift* action, s32 anim, const HSD_AObj* animation,
 			}
 			if (action->mBrushEffect == NULL) {
 				action->mBrushEffectId = 0x1d;
-				s32 path[5] = { lbl_8020A5E8[16], lbl_8020A5E8[17], lbl_8020A5E8[18], lbl_8020A5E8[19], lbl_8020A5E8[20] };
-				HSD_JObj* joint = fn_800B2764(action->mTarget, 5, path);
-				action->mBrushEffect = CreateParticleByBankAndId(&lbl_8025C400, 1, action->mBrushEffectId, 0, joint, TRUE);
+				s32 path[5]            = { lbl_8020A5E8[16], lbl_8020A5E8[17], lbl_8020A5E8[18], lbl_8020A5E8[19], lbl_8020A5E8[20] };
+				HSD_JObj* joint        = fn_800B2764(action->mTarget, 5, path);
+				action->mBrushEffect   = CreateParticleByBankAndId(&lbl_8025C400, 1, action->mBrushEffectId, 0, joint, TRUE);
 			}
 		}
 	} else if ((anim == 0x8AE || anim == 0x8AF) && AnimationEnded(animation)) {
@@ -235,7 +235,7 @@ void PickUpPlugForConnection(XActLift* action)
 	action->mCarryYawOffset = 0.0f;
 	plug->SetRotationY(fn_800D4250(action->mOwner), 0);
 	plug->SetRotationX(0.0f, 0);
-	s32 path = lbl_806600A0;
+	s32 path        = lbl_806600A0;
 	HSD_JObj* joint = fn_800B2764(plug, 1, &path);
 	// The existing joint constructor takes the storage for the temporary CXObj.
 	union {
@@ -286,10 +286,10 @@ void ShowChargingCamera(XActLift* action)
 	s32 path = lbl_806600AC;
 	CJObj joint(fn_800B2764(&action->mOwner->mPlug, 1, &path));
 	const CVec& playerPosition = action->mOwner->mMoveTranslate;
-	const CVec offset = action->mPlugEventObject->mMoveTranslate - playerPosition;
-	Vec position = playerPosition + offset * 0.3f;
-	const f32 groundY = action->mOwner->mMoveTranslate.y;
-	position.y = 0.8f * (fn_800D3DF8(&joint).y - groundY) + groundY;
+	const CVec offset          = action->mPlugEventObject->mMoveTranslate - playerPosition;
+	Vec position               = playerPosition + offset * 0.3f;
+	const f32 groundY          = action->mOwner->mMoveTranslate.y;
+	position.y                 = 0.8f * (fn_800D3DF8(&joint).y - groundY) + groundY;
 	fn_800D3DD4(&game, &position, action->mOwner->mMoveRotate.y - 45.0f * DEG2RAD, 24.0f * DEG2RAD, 100.0f, 8.0f);
 	fn_800D3DB4(&game, 0);
 }
@@ -307,10 +307,10 @@ void EquipLoadedItem(XActLift* action, bool alternate)
 	action->mPendingItem->SetScale(0.0f, 0);
 	fn_800B1B70(action, action->mPendingItem);
 	if (!alternate) {
-		const s16 id = GetObjectItemId(action->mTarget);
-		Params* player = GetPlayerParamsByIndex(&lbl_8025C400, 0);
+		const s16 id         = GetObjectItemId(action->mTarget);
+		Params* player       = GetPlayerParamsByIndex(&lbl_8025C400, 0);
 		const s16 collection = fn_800D3CB8(player, id, 1);
-		const s16 index = collection - (s16)GetStageCollectionFlagBase(STAGE_COLLECTION_ITEMS);
+		const s16 index      = collection - (s16)GetStageCollectionFlagBase(STAGE_COLLECTION_ITEMS);
 		if (index > 0) {
 			action->mPendingItem->mPlacementParam1 = index;
 		}
@@ -330,11 +330,11 @@ inline void OffsetAhead(Vec& position, f32 yaw, f32 distance)
 void StartSquirterAnimation(XActLift* action, u32 frames)
 {
 	XObjChr* owner = action->mOwner;
-	const f32 yaw = owner->mMoveRotate.y;
-	Vec point = owner->mMoveTranslate;
+	const f32 yaw  = owner->mMoveRotate.y;
+	Vec point      = owner->mMoveTranslate;
 	OffsetAhead(point, yaw, 2.0f);
 	if (fn_800CE354(action, &point, 2.0f, 1.0f, TRUE, FALSE, FALSE, NULL)) {
-		action->mOwner->_158A8 = 0;
+		action->mOwner->_158A8        = 0;
 		action->mOwner->mItemTintWord = -1;
 		PlayLiftAnimation(action->mOwner, 0x8D2);
 		PlayLiftAnimation(action->mTarget, 17);
@@ -342,7 +342,7 @@ void StartSquirterAnimation(XActLift* action, u32 frames)
 		OffsetAhead(point, yaw, 2.0f);
 		point.y += 7.0f;
 		if (fn_800CE354(action, &point, 2.0f, 3.0f, TRUE, FALSE, FALSE, NULL)) {
-			action->mOwner->_158A8 = 0;
+			action->mOwner->_158A8        = 0;
 			action->mOwner->mItemTintWord = -1;
 			PlayLiftAnimation(action->mOwner, 0x8C1);
 			PlayLiftAnimation(action->mTarget, 10);
@@ -352,12 +352,12 @@ void StartSquirterAnimation(XActLift* action, u32 frames)
 	const s32 selected = action->mOwner->mAnimId;
 	if (selected != 0x8D2 && selected != 0x8C1) {
 		const s16 amount = fn_800DCE70(&action->mOwner->mParams, SQUIRTER_ITEM);
-		const s32 pose = lbl_8020A5E8[amount];
+		const s32 pose   = lbl_8020A5E8[amount];
 		if (pose >= 1 && pose <= 3) {
 			PlayLiftAnimation(action->mOwner, 0x8C5 - pose);
 			PlayLiftAnimation(action->mTarget, 14 - pose, TRUE, 1.0f);
 		} else if (amount < 2) {
-			action->mOwner->_158A8 = 0;
+			action->mOwner->_158A8        = 0;
 			action->mOwner->mItemTintWord = -1;
 			PlayLiftAnimation(action->mOwner, 0x8C5);
 			PlayLiftAnimation(action->mTarget, 14);
@@ -377,12 +377,12 @@ void UpdateSquirterContact(XActLift* action, s32 anim, f32 frame)
 	if (!action->mSprayContactPending) {
 		return;
 	}
-	s32 sprayPath[2] = { lbl_806600B8, lbl_806600BC };
+	s32 sprayPath[2]     = { lbl_806600B8, lbl_806600BC };
 	HSD_JObj* sprayJoint = fn_800B2764(action->mTarget, 2, sprayPath);
-	s32 emptyPath[2] = { lbl_8065D6A0, lbl_8065D6A4 };
+	s32 emptyPath[2]     = { lbl_8065D6A0, lbl_8065D6A4 };
 	HSD_JObj* emptyJoint = fn_800B2764(action->mTarget, 2, emptyPath);
-	const CVec point = fn_800A2C48(fn_800B4F68(action->mTarget, sprayJoint));
-	CVec travel = point - fn_800B4F68(action->mTarget, emptyJoint);
+	const CVec point     = fn_800A2C48(fn_800B4F68(action->mTarget, sprayJoint));
+	CVec travel          = point - fn_800B4F68(action->mTarget, emptyJoint);
 	if (!(PSVECMag(&travel) > 0.1f)) {
 		return;
 	}
@@ -396,13 +396,13 @@ void UpdateSquirterContact(XActLift* action, s32 anim, f32 frame)
 		fn_800D3A5C(&lbl_8025C400, 1, 0x5A, 1, contact, FALSE);
 	}
 	if (action->mSprayContactPending && action->mSprayEffect == NULL) {
-		action->mSprayEffectId = -1;
+		action->mSprayEffectId  = -1;
 		HSD_JObj* particleJoint = sprayJoint;
 		if (anim != 0x8C5) {
 			action->mSprayEffectId = 0x3C;
 		} else if (frame > 10.0f) {
 			action->mSprayEffectId = 0x42;
-			particleJoint = emptyJoint;
+			particleJoint          = emptyJoint;
 		}
 		if (action->mSprayEffectId >= 0) {
 			action->mSprayEffect = CreateParticleByBankAndId(&lbl_8025C400, 1, action->mSprayEffectId, 0, particleJoint, TRUE);
@@ -415,9 +415,9 @@ void UpdateSquirterContact(XActLift* action, s32 anim, f32 frame)
 
 void FinishSquirterAnimation(XActLift* action, s32 anim, u32 frames)
 {
-	const s16 amount = fn_800DCE70(&action->mOwner->mParams, SQUIRTER_ITEM);
+	const s16 amount    = fn_800DCE70(&action->mOwner->mParams, SQUIRTER_ITEM);
 	const s16 remaining = amount - 1;
-	bool finished = false;
+	bool finished       = false;
 	switch (anim) {
 	case 0x8C2:
 	case 0x8C3:
@@ -464,8 +464,8 @@ void FinishSquirterAnimation(XActLift* action, s32 anim, u32 frames)
  */
 extern "C" void fn_800D0F4C(XActLift* action, s32 anim, HSD_AObj* animation, u32 frames, f32 frame, f32)
 {
-	CGame& game = lbl_8025C400;
-	const s32 placement = action->mTarget != NULL ? action->mTarget->mCoord._00 - GetStagePlacementByIndex(0) : -1;
+	CGame& game             = lbl_8025C400;
+	const s32 placement     = action->mTarget != NULL ? action->mTarget->mCoord._00 - GetStagePlacementByIndex(0) : -1;
 	action->mPlugChargeStep = 0.0f;
 	switch (action->mState) {
 	case LIFT_REACH:
@@ -473,7 +473,7 @@ extern "C" void fn_800D0F4C(XActLift* action, s32 anim, HSD_AObj* animation, u32
 			PlayLiftAnimation(action->mOwner, 5);
 			if (action->mTarget != NULL) {
 				const CVec target = fn_8008C274(action->mTarget, action->mTargetFloor, NULL);
-				const f32 yaw = fn_800B20CC(&action->mOwner->mMoveTranslate, &target);
+				const f32 yaw     = fn_800B20CC(&action->mOwner->mMoveTranslate, &target);
 				action->mOwner->SetRotateY(yaw, 12.0f * DEG2RAD);
 			}
 			if (placement < 0 && PSVECDistance(&action->mOwner->mMoveTranslate, &action->mTarget->mMoveTranslate) >= 3.0f) {
@@ -492,7 +492,7 @@ extern "C" void fn_800D0F4C(XActLift* action, s32 anim, HSD_AObj* animation, u32
 			PlayLiftSound(0x3A);
 		} else if ((s16)fn_800B24DC(action->mTarget) == ITEM_POOL) {
 			const s16 holdTime = GetItemPickupHoldTime((s16)GetObjectItemId(action->mTarget));
-			action->_2C = FRAME_RATE * (holdTime / 100.0f);
+			action->_2C        = FRAME_RATE * (holdTime / 100.0f);
 		} else {
 			action->_2C = 0.5f * FRAME_RATE;
 		}
@@ -552,7 +552,7 @@ extern "C" void fn_800D0F4C(XActLift* action, s32 anim, HSD_AObj* animation, u32
 			fn_800B503C(action, CARRY_DISCONNECT_PLUG);
 			action->mCarryYawOffset = 0.0f;
 		} else if (AnimationEnded(animation)) {
-			s32 bodyPath = lbl_806600A4;
+			s32 bodyPath             = lbl_806600A4;
 			const CVec jointPosition = fn_8007E7C8(action->mOwner, 1, &bodyPath);
 			action->mOwner->SetPos(jointPosition, 0);
 			fn_800C9C34(action->mOwner);
@@ -579,14 +579,14 @@ extern "C" void fn_800D0F4C(XActLift* action, s32 anim, HSD_AObj* animation, u32
 		}
 		break;
 	case LIFT_USE_POWER: {
-		const Params& stats = action->mOwner->mParams;
+		const Params& stats  = action->mOwner->mParams;
 		const s32 chargeAnim = (stats.mBattery > 0.0f && stats.mBattery / stats.mMaxBattery > 0.2f) ? 0xAB : 0xAE;
 		if (anim != chargeAnim) {
 			PlayLiftAnimation(action->mOwner, chargeAnim);
 		}
 		if (action->mPlugEventObject != NULL) {
 			const f32 chargePerSecond = (s32)GetPlayerActionParameter(9) / 100.0f;
-			action->mPlugChargeStep = frames * (chargePerSecond / FRAME_RATE);
+			action->mPlugChargeStep   = frames * (chargePerSecond / FRAME_RATE);
 			if (!action->mPlugEventObject->vf134(action->mPlugChargeStep)) {
 				action->mPlugChargeStep = 0.0f;
 				fn_800B5044(action, LIFT_STOP_POWER);
@@ -663,7 +663,7 @@ extern "C" void fn_800D0F4C(XActLift* action, s32 anim, HSD_AObj* animation, u32
 			fn_800B503C(action, CARRY_COLLECT_ITEM);
 			fn_800D4294(action->mOwner, STAND_ANIM, 0.0f);
 			if (action->mTarget != NULL && (s16)fn_800B24DC(action->mTarget) == ITEM_POOL) {
-				const s16 id = GetObjectItemId(action->mTarget);
+				const s16 id   = GetObjectItemId(action->mTarget);
 				const s8 sound = GetItemSoundIndex(id, 1);
 				if (sound >= 0) {
 					PlayLiftSound(GetItemReleaseSoundId(sound));
@@ -749,13 +749,13 @@ extern "C" void fn_800D0F4C(XActLift* action, s32 anim, HSD_AObj* animation, u32
 			PlayLiftAnimation(action->mOwner, 0x8AE, TRUE);
 			fn_800B5044(action, LIFT_CARRY);
 			const f32 yaw = action->mOwner->mMoveRotate.y;
-			Vec point = action->mOwner->mMoveTranslate;
+			Vec point     = action->mOwner->mMoveTranslate;
 			OffsetAhead(point, yaw, 3.0f);
 			if (!fn_800CE354(action, &point, 1.0f, 1.0f, TRUE, FALSE, FALSE, NULL)) {
 				PlayLiftAnimation(action->mOwner, 0x8AF, TRUE);
 				PlayLiftSound(0x110);
-				s32 path[2] = { lbl_806600B0, lbl_806600B4 };
-				const CVec end = fn_8007E7F4(action->mTarget, 2, path);
+				s32 path[2]     = { lbl_806600B0, lbl_806600B4 };
+				const CVec end  = fn_8007E7F4(action->mTarget, 2, path);
 				const Vec scale = fn_800D3C00(action->mTarget);
 				fn_800D3BA4(&game, 1, 0x2E, 1, end, scale, FALSE);
 			}
@@ -772,7 +772,7 @@ extern "C" void fn_800D0F4C(XActLift* action, s32 anim, HSD_AObj* animation, u32
 			fn_800B5044(action, LIFT_MUG_WAIT);
 		} else if (fn_800A2D88(action->mOwner) > 10.0f && action->mMugEffect == NULL) {
 			action->mMugEffectId = 0x2F;
-			action->mMugEffect = CreateParticleByBankAndId(&game, 1, action->mMugEffectId, 1, action->mOwner->mJObj, FALSE);
+			action->mMugEffect   = CreateParticleByBankAndId(&game, 1, action->mMugEffectId, 1, action->mOwner->mJObj, FALSE);
 		}
 		break;
 	case LIFT_MUG_FINISH:

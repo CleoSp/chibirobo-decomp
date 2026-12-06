@@ -57,15 +57,15 @@ static inline void RotateRopeOffset(Vec& offset, f32 yaw)
 static inline void RememberRopeApproach(XActRope* action, bool fromBelow)
 {
 	const XObjChr* player = action->mOwner;
-	const XObj* target = action->mTarget;
-	CVec position = player->mMoveTranslate;
-	CVec anchor = target->mMoveTranslate;
-	position.y = 0.0f;
-	anchor.y = 0.0f;
+	const XObj* target    = action->mTarget;
+	CVec position         = player->mMoveTranslate;
+	CVec anchor           = target->mMoveTranslate;
+	position.y            = 0.0f;
+	anchor.y              = 0.0f;
 
 	if (fromBelow) {
 		CVec grip = action->_10;
-		grip.y = 0.0f;
+		grip.y    = 0.0f;
 		RotateRopeOffset(grip, player->mMoveRotate.y);
 		PSVECSubtract(&anchor, &grip, &anchor);
 	} else {
@@ -74,14 +74,14 @@ static inline void RememberRopeApproach(XActRope* action, bool fromBelow)
 		PSVECAdd(&anchor, &ledgeOffset, &anchor);
 	}
 
-	action->mApproachAnchor = anchor;
+	action->mApproachAnchor   = anchor;
 	action->mApproachDistance = PSVECDistance(&anchor, &position);
-	action->mApproachYaw = (f32)atan2(position.x - anchor.x, position.z - anchor.z);
+	action->mApproachYaw      = (f32)atan2(position.x - anchor.x, position.z - anchor.z);
 }
 
 static inline void TrackRopeAnchor(XActRope* action)
 {
-	const XObj* target = action->mTarget;
+	const XObj* target  = action->mTarget;
 	const CVec movement = target->mMoveTranslate - target->_264;
 	action->mApproachAnchor.x += movement.x;
 	action->mApproachAnchor.z += movement.z;
@@ -112,7 +112,7 @@ static inline void StandAfterRope(XActRope* action)
 {
 	XObjChr* player = action->mOwner;
 	SetRopeAnimation(player, 0x11, 0.0f);
-	player->_A2C = 3;
+	player->_A2C   = 3;
 	action->mState = XActRope::IDLE;
 }
 
@@ -157,9 +157,9 @@ extern "C" void fn_800C5B98(XActRope* action, s32 anim, HSD_AObj* animation, u32
 				RememberRopeApproach(action, false);
 			}
 		} else if (RopeAnimationFinished(animation)) {
-			s32 gripPath = lbl_806601E8;
+			s32 gripPath    = lbl_806601E8;
 			const CVec grip = fn_8007E7C8(player, 1, &gripPath);
-			CVec offset = action->_10;
+			CVec offset     = action->_10;
 			RotateRopeOffset(offset, action->mTarget->mMoveRotate.y);
 			player->SetPos(grip.x + offset.x, grip.y - offset.y, grip.z + offset.z, 0);
 			fn_800C9C34(player);
@@ -191,8 +191,8 @@ extern "C" void fn_800C5B98(XActRope* action, s32 anim, HSD_AObj* animation, u32
 				// Keep the joint lookup and its missing-joint assertion.
 				s32 posePath = lbl_806601F4;
 				fn_800BAD80(player, 1, &posePath);
-				s32 gripPath = lbl_806601F8;
-				const CVec grip = fn_8007E7C8(player, 1, &gripPath);
+				s32 gripPath      = lbl_806601F8;
+				const CVec grip   = fn_8007E7C8(player, 1, &gripPath);
 				const CVec offset = grip - player->mMoveTranslate;
 				player->SetTranslateY(-offset.y + player->mMoveTranslate.y, 0);
 
@@ -201,15 +201,15 @@ extern "C" void fn_800C5B98(XActRope* action, s32 anim, HSD_AObj* animation, u32
 			}
 			ResetPlugForRope(player, true);
 		} else if (RopeAnimationFinished(animation)) {
-			s32 turnPath = lbl_806601FC;
-			HSD_JObj* joint = GetJointByPath(player->mJObj, &turnPath, 1);
+			s32 turnPath       = lbl_806601FC;
+			HSD_JObj* joint    = GetJointByPath(player->mJObj, &turnPath, 1);
 			const f32 jointYaw = HSD_JObjGetRotationY(joint);
 			player->SetRotationY(HSD_JObjGetRotationY(player->mJObj) + jointYaw, 0);
 			HSD_JObjSetRotationY(joint, 0.0f);
 
-			s32 gripPath = lbl_80660200;
+			s32 gripPath    = lbl_80660200;
 			CVec gripOffset = fn_8007E7C8(player, 1, &gripPath) - player->mMoveTranslate;
-			gripOffset.y = 0.0f;
+			gripOffset.y    = 0.0f;
 			CVec ropeOffset = action->_10;
 			RotateRopeOffset(ropeOffset, HSD_JObjGetRotationY(player->mJObj));
 			ropeOffset.y = 0.0f;
@@ -266,7 +266,7 @@ extern "C" void fn_800C5B98(XActRope* action, s32 anim, HSD_AObj* animation, u32
 			if (action->mTarget != NULL) {
 				s32 handPath[2] = { lbl_80660208, lbl_8066020C };
 				const CVec hand = fn_8007E7C8(player, 2, handPath);
-				const f32 top = action->mTarget->_6FC[0];
+				const f32 top   = action->mTarget->_6FC[0];
 				if (hand.y >= top) {
 					player->SetTranslateY(top - action->_10.y, 0);
 					SetRopeAnimation(player, 0x24, 0.0f);
@@ -322,7 +322,7 @@ extern "C" void fn_800C5B98(XActRope* action, s32 anim, HSD_AObj* animation, u32
 			SetRopeAnimation(player, 0x25, 0.0f);
 		} else if (RopeAnimationFinished(animation)) {
 			if (player->GetAttachment() == ATTACHMENT_COPTER) {
-				action->mState = XActRope::IDLE;
+				action->mState         = XActRope::IDLE;
 				player->mCopter.mState = XActCopter::DESCEND_ANIM_38;
 			} else {
 				SetRopeAnimation(player, 0x38, 0.0f);
@@ -366,7 +366,7 @@ extern "C" void fn_800C5B98(XActRope* action, s32 anim, HSD_AObj* animation, u32
 	}
 
 	if (action->mState == XActRope::CLIMBING) {
-		s32 gripPath = lbl_80660218;
+		s32 gripPath   = lbl_80660218;
 		HSD_JObj* grip = GetJointByPath(player->mJObj, &gripPath, 1);
 		if (grip != NULL)
 			player->Push(grip, 2, action->_10.y);

@@ -14,7 +14,7 @@ public:
 	f32 mRate;                 // _984
 	s32 mEffect;               // _988, -1 when off
 	HSD_Generator* mGenerator; // _98C
-	s32 mLoosePlugEffect;     // _990, 0 for the trailing plug effect
+	s32 mLoosePlugEffect;      // _990, 0 for the trailing plug effect
 	s32 mLoosePlugEffectTimer; // _994, frames until the next puff
 
 	XObjWireEff();
@@ -59,49 +59,49 @@ struct XObjPlugCordNodes {
 	XObjPlugCordNode mNode[10]; // _00
 	u32 mColor;                 // _2F8
 	u32 mCount;                 // _2FC
-	s32 mMode;                 // _300, direction handed to each new node
+	s32 mMode;                  // _300, direction handed to each new node
 	BOOL mEnabled;              // _304, 2 updates sparks without drawing them
 };
 STATIC_ASSERT(sizeof(XObjPlugCordNodes) == 0x308);
 
 struct XObjPlugCord {
-	s32 mCount;                 // _00
-	XObjPlugCordPoint* mPoints; // _04, one shared buffer of 128
-	f32 mSegmentLength;        // _08, rest length for the segments before the plug
-	Vec mEnd[3];                // _0C, the plug end first, then the last point
-	const Vec* mEndSource[3];   // _30, followed every frame when set
-	f32 _3C;                    // _3C
-	f32 _40;                    // _40
-	u32 _44;                    // _44
+	s32 mCount;                     // _00
+	XObjPlugCordPoint* mPoints;     // _04, one shared buffer of 128
+	f32 mSegmentLength;             // _08, rest length for the segments before the plug
+	Vec mEnd[3];                    // _0C, the plug end first, then the last point
+	const Vec* mEndSource[3];       // _30, followed every frame when set
+	f32 _3C;                        // _3C
+	f32 _40;                        // _40
+	u32 _44;                        // _44
 	const f32* mEndHeightSource[3]; // _48, height-only anchors
-	u8 _54;                     // _54
-	u8 _55[0x58 - 0x55];        // _55
-	f32 mWidth;                 // _58
-	u32 mColor;                 // _5C
-	u32 _60;                    // _60
-	u8 mAlpha;                  // _64
-	u8 _65[0x68 - 0x65];        // _65
-	u32 mFlags;                 // _68
-	CVec mPlayerPull;           // _6C, correction at the player end
-	s32 mFloorTriangle;         // _7C, map triangle below the plug
-	s32 mFloorTrigon;           // _80, map collision group
-	f32 mFloorHeight;           // _84, raised when a nearby object supports the plug
-	u32 mMode;                  // _88
-	XObjPlugCordNodes mNodes;   // _8C
+	u8 _54;                         // _54
+	u8 _55[0x58 - 0x55];            // _55
+	f32 mWidth;                     // _58
+	u32 mColor;                     // _5C
+	u32 _60;                        // _60
+	u8 mAlpha;                      // _64
+	u8 _65[0x68 - 0x65];            // _65
+	u32 mFlags;                     // _68
+	CVec mPlayerPull;               // _6C, correction at the player end
+	s32 mFloorTriangle;             // _7C, map triangle below the plug
+	s32 mFloorTrigon;               // _80, map collision group
+	f32 mFloorHeight;               // _84, raised when a nearby object supports the plug
+	u32 mMode;                      // _88
+	XObjPlugCordNodes mNodes;       // _8C
 };
 STATIC_ASSERT(sizeof(XObjPlugCord) == 0x394);
 
 class XObjPlug : public XObj {
 public:
-	XObjPlugCord mCord;  // _980
-	Vec mPlayerAnchor;  // _D14
-	Vec mPlugAnchor;    // _D20
-	Vec mPlugTip;       // _D2C
+	XObjPlugCord mCord;   // _980
+	Vec mPlayerAnchor;    // _D14
+	Vec mPlugAnchor;      // _D20
+	Vec mPlugTip;         // _D2C
 	BOOL mUsePlugAnchors; // _D38, cord endpoints 1 and 2 follow the plug joint
-	u32 _D3C;           // _D3C, XActLift's _54 with 0x10000 set
-	s32 mLoadState;     // _D40
-	u32 _D44;           // _D44
-	XObjWireEff mWire;  // _D48
+	u32 _D3C;             // _D3C, XActLift's _54 with 0x10000 set
+	s32 mLoadState;       // _D40
+	u32 _D44;             // _D44
+	XObjWireEff mWire;    // _D48
 
 	XObjPlug();
 

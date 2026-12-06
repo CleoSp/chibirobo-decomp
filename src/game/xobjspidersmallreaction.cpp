@@ -18,15 +18,15 @@ void fn_800A0014(XObjChr* player, BOOL start, BOOL cancel, f32 value);
 }
 
 namespace {
-const u64 OBJECT_VISIBLE = 0x10000;
-const u64 SCRIPTED_OBJECT_FLAG = 0x4000000000000ULL;
-const u64 SUPPRESS_QUAKE = 0x100;
-const u32 PENDING_HIT = 2;
-const u32 HIT_REACTION_ACTIVE = 0x10;
-const u32 GRABBING_PLAYER = 0x800000;
-const u32 OWNS_DRAIN_FLASH = 0x1000000;
-const u32 DEFEATED = 0x80000;
-const u8 NO_EFFECT_SLOT = 255;
+const u64 OBJECT_VISIBLE         = 0x10000;
+const u64 SCRIPTED_OBJECT_FLAG   = 0x4000000000000ULL;
+const u64 SUPPRESS_QUAKE         = 0x100;
+const u32 PENDING_HIT            = 2;
+const u32 HIT_REACTION_ACTIVE    = 0x10;
+const u32 GRABBING_PLAYER        = 0x800000;
+const u32 OWNS_DRAIN_FLASH       = 0x1000000;
+const u32 DEFEATED               = 0x80000;
+const u8 NO_EFFECT_SLOT          = 255;
 const s32 BATTERY_DRAIN_INTERVAL = 30;
 
 inline s32 ChooseCoinAnimation(s32 stage, s32 index)
@@ -48,7 +48,7 @@ inline s32 ChooseCoinAnimation(s32 stage, s32 index)
 	}
 	return rand() % 2 > 0 ? 2 : (rand() % 4 > 1 ? 1 : 0);
 }
-}
+} // namespace
 
 /**
  * @note Address: 0x800FC970
@@ -82,7 +82,7 @@ extern "C" void fn_800FC970(XObjSpiderSmall* spider, u32 frames)
 		spider->mSpiderStatus.mFlags |= DEFEATED;
 		spider->mSpiderStatus.mFlags &= ~0x100000U;
 
-		Vec pos = spider->mMoveTranslate;
+		Vec pos             = spider->mMoveTranslate;
 		const s32 animation = ChooseCoinAnimation(game.mStage, spider->_258);
 		fn_800EA554(&pos, &spider->mHome, spider->_AA8 != 0 ? 2 : animation);
 		break;
@@ -90,19 +90,19 @@ extern "C" void fn_800FC970(XObjSpiderSmall* spider, u32 frames)
 	case 2: {
 		spider->mStatus.mFlags &= ~OBJECT_VISIBLE;
 		const u8 slot = spider->mFxIndex;
-		XObj* effect = slot != NO_EFFECT_SLOT ? lbl_8037E7D0.mFx[slot] : NULL;
+		XObj* effect  = slot != NO_EFFECT_SLOT ? lbl_8037E7D0.mFx[slot] : NULL;
 		if (effect != NULL) {
 			HSD_AObj* animation = GetAObj(effect->mJObj);
-			const f32 end = animation != NULL ? HSD_AObjGetEndFrame(animation) : 0.0f;
-			animation = GetAObj(effect->mJObj);
-			const f32 current = animation != NULL ? HSD_AObjGetCurrentFrame(animation) : 0.0f;
+			const f32 end       = animation != NULL ? HSD_AObjGetEndFrame(animation) : 0.0f;
+			animation           = GetAObj(effect->mJObj);
+			const f32 current   = animation != NULL ? HSD_AObjGetCurrentFrame(animation) : 0.0f;
 			if (!(end - (f32)frames <= current))
 				break;
 		}
 		if (slot != NO_EFFECT_SLOT) {
 			lbl_8037E940[slot] = -1;
-			spider->mFxModel = NULL;
-			spider->mFxIndex = NO_EFFECT_SLOT;
+			spider->mFxModel   = NULL;
+			spider->mFxIndex   = NO_EFFECT_SLOT;
 		}
 		++spider->mStep;
 		break;
@@ -124,7 +124,7 @@ extern "C" void fn_800FCF00(XObjSpiderSmall* spider, u32 frames)
  */
 extern "C" void fn_800FCF04(XObjSpiderSmall* spider, u32 unused)
 {
-	CGame& game = lbl_8025C400;
+	CGame& game     = lbl_8025C400;
 	CStatus& status = spider->mSpiderStatus;
 	const s32* args = spider->mEvtArgs + 1;
 	switch (spider->mEvtArgs[0]) {
@@ -167,9 +167,9 @@ extern "C" void fn_800FCF04(XObjSpiderSmall* spider, u32 unused)
 		break;
 
 	case 9:
-		spider->mHome.x = args[0] / 100.0f;
-		spider->mHome.y = args[1] / 100.0f;
-		spider->mHome.z = args[2] / 100.0f;
+		spider->mHome.x    = args[0] / 100.0f;
+		spider->mHome.y    = args[1] / 100.0f;
+		spider->mHome.z    = args[2] / 100.0f;
 		spider->mTargetPos = spider->mHome;
 		spider->mMoveTranslate.Set(spider->mHome);
 		spider->mMoveTranslate.SetTarget(spider->mMoveTranslate);
@@ -197,8 +197,8 @@ extern "C" void fn_800FCF04(XObjSpiderSmall* spider, u32 unused)
 		status.mFlags |= 0x8000;
 		spider->SetAnim(1, FALSE, NULL, NULL, NULL, 0.0f, 0.0f, 0.0f, 10.0f);
 		spider->mTransferScale = 0.0f;
-		spider->mTargetScale = 0.0f;
-		spider->mSpeed = 0.0f;
+		spider->mTargetScale   = 0.0f;
+		spider->mSpeed         = 0.0f;
 		spider->ClaimFreeEffectSlot();
 		break;
 
@@ -224,7 +224,7 @@ extern "C" void fn_800FCF04(XObjSpiderSmall* spider, u32 unused)
  */
 extern "C" void fn_800FD5E0(XObjSpiderSmall* spider, u32 frames)
 {
-	CGame& game = lbl_8025C400;
+	CGame& game     = lbl_8025C400;
 	CStatus& status = spider->mSpiderStatus;
 	if (status.Check(PENDING_HIT) && !status.Check(HIT_REACTION_ACTIVE)) {
 		fn_8001E660((CSound*)&game.mSound, 0x12A);
@@ -240,12 +240,12 @@ extern "C" void fn_800FD5E0(XObjSpiderSmall* spider, u32 frames)
 #else
 	const s32 flashDuration = 60;
 #endif
-	XObjChr* player = game.mPlayer;
+	XObjChr* player              = game.mPlayer;
 	SmallSpiderDrainFlash& flash = lbl_8065B2CC;
 	if (status.Check(GRABBING_PLAYER) && game._5D080 == NULL && fn_800A0414(player) < 2.0f && --spider->_A94 <= 0) {
-		Params& params = game.mPlayer->mParams;
+		Params& params    = game.mPlayer->mParams;
 		const f32 battery = params.mBattery - 3.0f;
-		params.mBattery = battery > 0.0f ? battery : 0.0f;
+		params.mBattery   = battery > 0.0f ? battery : 0.0f;
 		if (params.mBattery > params.mMaxBattery)
 			params.mBattery = params.mMaxBattery;
 		spider->_A94 = BATTERY_DRAIN_INTERVAL;
@@ -257,7 +257,7 @@ extern "C" void fn_800FD5E0(XObjSpiderSmall* spider, u32 frames)
 		}
 		if (status.Check(OWNS_DRAIN_FLASH)) {
 			flash.mFramesLeft = flashDuration;
-			flash.mUpdates = 0;
+			flash.mUpdates    = 0;
 		}
 	}
 	if (status.Check(OWNS_DRAIN_FLASH)) {

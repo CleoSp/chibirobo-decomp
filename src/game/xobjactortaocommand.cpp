@@ -14,7 +14,7 @@ void fn_8012EFF4(XObjActorTao* tao);
 }
 
 namespace {
-const u64 DRAW_OBJECT = 0x10000ULL;
+const u64 DRAW_OBJECT        = 0x10000ULL;
 const u64 MODEL_READ_PENDING = 0x0040000000000000ULL;
 
 inline XObj* FindEventObject(CGame& game, s16 id)
@@ -33,7 +33,7 @@ void ShowCarriedObjects(XObjActorTao* tao, XObjPool& pool, s32 count, s32 kind, 
 		}
 	}
 }
-}
+} // namespace
 
 // XObjActorTao::vf124
 /**
@@ -76,7 +76,7 @@ extern "C" s32 fn_8012CA98(XObjActorTao* tao, s32 count, s32* command)
 			break;
 		case 0xF8: {
 			// The script selects the zero-based occurrence of this prop.
-			tao->mCmd[2] = command[2];
+			tao->mCmd[2]   = command[2];
 			XObjPool& pool = game.mPools[13];
 			s32 occurrence = 0;
 			for (s32 i = 0; i < 21; ++i) {
@@ -105,7 +105,7 @@ extern "C" s32 fn_8012CA98(XObjActorTao* tao, s32 count, s32* command)
 		}
 		break;
 	case 3:
-		tao->_A4C = command[1];
+		tao->_A4C   = command[1];
 		tao->mState = lbl_8022DA6C;
 		fn_8010706C(tao);
 		tao->mCmd[0] = 0;
@@ -118,13 +118,13 @@ extern "C" s32 fn_8012CA98(XObjActorTao* tao, s32 count, s32* command)
 		break;
 	case 5:
 		if (command[1] == 0) {
-			tao->mDefaultPropState = XObjActorTao::DEFAULT_PROP_OFF;
+			tao->mDefaultPropState     = XObjActorTao::DEFAULT_PROP_OFF;
 			tao->mDefaultPropPlacement = -1;
 			if (tao->mDefaultProp != NULL)
 				tao->mDefaultProp->Release();
 		} else {
 			tao->mDefaultPropPlacement = 0x82;
-			tao->mDefaultPropState = XObjActorTao::DEFAULT_PROP_LOAD;
+			tao->mDefaultPropState     = XObjActorTao::DEFAULT_PROP_LOAD;
 		}
 		tao->mCmd[0] = 0;
 		break;
@@ -174,7 +174,7 @@ extern "C" void fn_8012D208(XObjActorTao* tao, u32)
 			return;
 
 		tao->_A50->SetScale(1.0f, 1.0f, 1.0f, 0);
-		HSD_JObj* mount = FindJointByPath(tao->mJObj, lbl_8020C204, 6);
+		HSD_JObj* mount    = FindJointByPath(tao->mJObj, lbl_8020C204, 6);
 		const Vec position = GetJointPosition(mount);
 		tao->_A50->SetPos(position.x, HSD_JObjGetTranslationY(tao->mJObj), position.z, 0);
 

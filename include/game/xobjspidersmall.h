@@ -11,12 +11,12 @@
 // the fx_spider_01 the spider carries around, drawn from lbl_8037E910
 struct XObjSpiderSmallFx {
 	enum State {
-		IDLE = 0,
-		PLAY_TRANSFER = 1,
+		IDLE              = 0,
+		PLAY_TRANSFER     = 1,
 		WAIT_FOR_TRANSFER = 2,
-		PLAY_DEFEAT = 3,
-		WAIT_FOR_DEFEAT = 4,
-		STOP = 10,
+		PLAY_DEFEAT       = 3,
+		WAIT_FOR_DEFEAT   = 4,
+		STOP              = 10,
 	};
 
 	enum Flag { VISIBLE = 1 };
@@ -38,65 +38,65 @@ public:
 	enum { STATE_DEFEAT = 1 };
 
 	// _00-_980 = XObj
-	f32 mHeading;           // _980
-	f32 mSpeed;             // _984
-	f32 _988;               // _988
-	f32 mTurnSpeed;         // _98C
-	u8 _990[0x994 - 0x990]; // _990
-	f32 _994;               // _994
-	f32 mRadius;            // _998
-	f32 mHeightStep;        // _99C
-	f32 mTransferScale;     // _9A0
-	f32 mTargetScale;               // _9A4
-	s32 mState;             // _9A8
-	s32 mStep;              // _9AC
-	s32 mTimer;             // _9B0
-	CStatus mSpiderStatus;  // _9B4, 1 hit, 2 knocked over, 0x40 shadow, 0x800000 grabbed
-	s32 mPrevState;         // _9BC
-	u32 _9C0;               // _9C0
-	f32 _9C4;               // _9C4
-	f32 _9C8;               // _9C8
-	Vec mHitPos;            // _9CC
-	Vec mHome;              // _9D8, home and destination for coin drops
-	f32 mHitStrength;       // _9E4
-	s32 mHitPoints;         // _9E8, remaining hit points
-	s32 mInitialHitPoints;  // _9EC
-	Vec _9F0;               // _9F0
-	Vec mSteeringTarget;    // _9FC
-	Vec mAreaPos;           // _A08, corner of the area it walks in
-	f32 mAreaWidth;         // _A14
-	f32 mAreaDepth;         // _A18
-	Vec mTargetPos;         // _A1C
-	f32 mTargetRadius;      // _A28
-	s32 mStage;             // _A2C
-	s32 mEvtArgs[6];        // _A30, from vf124
-	u32 _A48;               // _A48
-	XObjSpiderSmallFx mFx;  // _A4C
+	f32 mHeading;            // _980
+	f32 mSpeed;              // _984
+	f32 _988;                // _988
+	f32 mTurnSpeed;          // _98C
+	u8 _990[0x994 - 0x990];  // _990
+	f32 _994;                // _994
+	f32 mRadius;             // _998
+	f32 mHeightStep;         // _99C
+	f32 mTransferScale;      // _9A0
+	f32 mTargetScale;        // _9A4
+	s32 mState;              // _9A8
+	s32 mStep;               // _9AC
+	s32 mTimer;              // _9B0
+	CStatus mSpiderStatus;   // _9B4, 1 hit, 2 knocked over, 0x40 shadow, 0x800000 grabbed
+	s32 mPrevState;          // _9BC
+	u32 _9C0;                // _9C0
+	f32 _9C4;                // _9C4
+	f32 _9C8;                // _9C8
+	Vec mHitPos;             // _9CC
+	Vec mHome;               // _9D8, home and destination for coin drops
+	f32 mHitStrength;        // _9E4
+	s32 mHitPoints;          // _9E8, remaining hit points
+	s32 mInitialHitPoints;   // _9EC
+	Vec _9F0;                // _9F0
+	Vec mSteeringTarget;     // _9FC
+	Vec mAreaPos;            // _A08, corner of the area it walks in
+	f32 mAreaWidth;          // _A14
+	f32 mAreaDepth;          // _A18
+	Vec mTargetPos;          // _A1C
+	f32 mTargetRadius;       // _A28
+	s32 mStage;              // _A2C
+	s32 mEvtArgs[6];         // _A30, from vf124
+	u32 _A48;                // _A48
+	XObjSpiderSmallFx mFx;   // _A4C
 	XObj* mFxModel;          // _A84, borrowed from the claimed effect slot
-	u8 mFxIndex;            // _A88, into lbl_8037E910, 255 for none
-	u8 _A89[0xA8C - 0xA89]; // _A89
-	f32 mGripAngleOffset;   // _A8C
-	f32 mShakeStrength;     // _A90
-	s32 _A94;               // _A94, updates until the next battery drain
-	f32 mGripStrength;      // _A98
-	Vec mGripOffset;        // _A9C
-	u8 _AA8;                // _AA8
-	u8 _AA9[0xAAC - 0xAA9]; // _AA9
-	s32 mPreviousTrack;     // _AAC
+	u8 mFxIndex;             // _A88, into lbl_8037E910, 255 for none
+	u8 _A89[0xA8C - 0xA89];  // _A89
+	f32 mGripAngleOffset;    // _A8C
+	f32 mShakeStrength;      // _A90
+	s32 _A94;                // _A94, updates until the next battery drain
+	f32 mGripStrength;       // _A98
+	Vec mGripOffset;         // _A9C
+	u8 _AA8;                 // _AA8
+	u8 _AA9[0xAAC - 0xAA9];  // _AA9
+	s32 mPreviousTrack;      // _AAC
 	u8 mPreviousTrackVolume; // _AB0
-	s32 _AB4;               // _AB4, pool index it loaded with
-	s32 mTimeMode;          // _AB8
-	s32 mPlayerGraceTimer;               // _ABC
-	s32 mTransferAttempts;  // _AC0
-	u32 mMusicState;        // _AC4
-	AnimSfx mAnimSfx;       // _AC8
+	s32 _AB4;                // _AB4, pool index it loaded with
+	s32 mTimeMode;           // _AB8
+	s32 mPlayerGraceTimer;   // _ABC
+	s32 mTransferAttempts;   // _AC0
+	u32 mMusicState;         // _AC4
+	AnimSfx mAnimSfx;        // _AC8
 
 	void SetState(s32 state)
 	{
-		mStep = 0;
-		mTimer = 0;
+		mStep      = 0;
+		mTimer     = 0;
 		mPrevState = mState;
-		mState = state;
+		mState     = state;
 	}
 
 	void ClaimFreeEffectSlot();
@@ -180,8 +180,8 @@ inline void XObjSpiderSmall::ClaimFreeEffectSlot()
 {
 	for (s32 i = 0; i < ARRAY_SIZE(lbl_8037E940); ++i) {
 		if (lbl_8037E940[i] == -1) {
-			mFxModel = lbl_8037E7D0.mFx[i];
-			mFxIndex = i;
+			mFxModel        = lbl_8037E7D0.mFx[i];
+			mFxIndex        = i;
 			lbl_8037E940[i] = _258;
 			return;
 		}

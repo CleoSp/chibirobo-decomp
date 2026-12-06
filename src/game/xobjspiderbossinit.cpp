@@ -44,13 +44,13 @@ extern "C" void fn_8010660C(XObj* object)
 		target.y    = value.y;
 		target.z    = value.z;
 	}
-	spider->mHitStrength = 0.0f;
+	spider->mHitStrength      = 0.0f;
 	spider->mInitialHitPoints = 23;
 	spider->mHitPoints        = spider->mInitialHitPoints;
-	spider->mEvtArgs[0]         = 0;
-	spider->mEvtArgs[1]         = 0;
-	spider->_A44         = 0;
-	spider->_994         = 1.0f;
+	spider->mEvtArgs[0]       = 0;
+	spider->mEvtArgs[1]       = 0;
+	spider->_A44              = 0;
+	spider->_994              = 1.0f;
 	spider->mStatus.mFlags |= 8ULL;
 	spider->mRadius = 28.0f;
 	{
@@ -71,10 +71,10 @@ extern "C" void fn_8010660C(XObj* object)
 	}
 	spider->_A1C = 0.0f;
 	spider->vf12C(1, 0, 0, 0, 0.0f);
-	spider->_A48 = 0.0f;
-	spider->mStrugglePower = 0.0f;
+	spider->_A48               = 0.0f;
+	spider->mStrugglePower     = 0.0f;
 	spider->mBatteryDrainTimer = 0;
-	spider->mGripStrength = 0.0f;
+	spider->mGripStrength      = 0.0f;
 	{
 		Vec value   = { 0.0f, 0.0f, 0.0f };
 		Vec& target = spider->_A58;
@@ -96,13 +96,13 @@ extern "C" void fn_8010660C(XObj* object)
 	spider->mBlinkTimer = 0;
 	for (u32 i = 0; i < 8; ++i) {
 		spider->mModelMounts[i].mObject = NULL;
-		spider->mModelMounts[i].mJoint = NULL;
+		spider->mModelMounts[i].mJoint  = NULL;
 	}
 	if (spider->_258 == 0) {
 		fn_800EA99C(&lbl_8065B2E8);
 	}
 	spider->mLastPatrolSelection = 0;
-	spider->mAltAnimId = 0;
+	spider->mAltAnimId           = 0;
 	spider->mGrabProtectionTimer = 5;
 	spider->mStatus.mFlags |= 4ULL;
 	spider->mPatrolDustActive = 0;

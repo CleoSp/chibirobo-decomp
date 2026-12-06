@@ -28,10 +28,7 @@ struct StepAnimation {
 	s32 alternate;
 	s32 alternate2;
 
-	bool IsPlaying(s32 anim) const
-	{
-		return anim == primary || anim == alternate || anim == alternate2;
-	}
+	bool IsPlaying(s32 anim) const { return anim == primary || anim == alternate || anim == alternate2; }
 };
 
 static inline StepAnimation GetStepAnimation(s32 state)
@@ -94,7 +91,7 @@ static inline void StandAfterJump(XActJump* action)
 {
 	XObjChr* player = action->mOwner;
 	SetJumpAnimation(player, 0x11, 0.0f);
-	player->_A2C = 3;
+	player->_A2C   = 3;
 	action->mState = XActJump::IDLE;
 }
 
@@ -131,8 +128,8 @@ static inline void LandAfterFall(XActJump* action)
 static inline void ReleaseCarriedItem(XActLift& lift)
 {
 	const XObj* target = lift.mTarget;
-	if (target == NULL || !(target->mStatus.mFlags & 0x0000400000000000ULL) || target->GetPool() != 8
-	    || target->GetObjFlags() != 22 || lift._24 == 15)
+	if (target == NULL || !(target->mStatus.mFlags & 0x0000400000000000ULL) || target->GetPool() != 8 || target->GetObjFlags() != 22
+	    || lift._24 == 15)
 		return;
 
 	XObjChr* owner = lift.mOwner;
@@ -141,7 +138,7 @@ static inline void ReleaseCarriedItem(XActLift& lift)
 	else if (owner->mAnimId == 11)
 		SetJumpAnimation(owner, 8, 0.0f);
 
-	lift.mState = 0;
+	lift.mState              = 0;
 	lift.mOwner->mAttachment = 0;
 	lift.mTarget->mStatus.mFlags &= ~0x0200000000000000ULL;
 	lift.mTarget->SetAnim(7, TRUE, NULL, NULL, NULL, 0.0f, 1.0f, 1.0f, 10.0f);
@@ -159,7 +156,7 @@ static inline void ResetPlugForStep(XObjChr* player)
 		return;
 
 	XObjPlug& plug = player->mPlug;
-	plug._D3C = 0;
+	plug._D3C      = 0;
 #if defined(VERSION_JP)
 	s32* jointPath = &lbl_80635690;
 #else
@@ -179,8 +176,8 @@ static inline void AdvanceStep(XActJump* action, u32 frames)
 	const f32 rise = action->mStepHeight * (f32)sin(action->mStepPhase);
 	player->SetTranslateY(action->mStepPosition.y + rise, 0);
 	const f32 yaw = HSD_JObjGetRotationY(player->mJObj);
-	const f32 dx = action->mStepForward * (action->mStepRate * (f32)sin(yaw));
-	const f32 dz = action->mStepForward * (action->mStepRate * (f32)cos(yaw));
+	const f32 dx  = action->mStepForward * (action->mStepRate * (f32)sin(yaw));
+	const f32 dz  = action->mStepForward * (action->mStepRate * (f32)cos(yaw));
 	action->mStepPosition.x += dx;
 	player->SetTranslateX(action->mStepPosition.x, 0);
 	action->mStepPosition.z += dz;
@@ -194,14 +191,14 @@ static inline void AdvanceStep(XActJump* action, u32 frames)
 extern "C" void fn_800CA0B4(XActJump* action, s32 anim, HSD_AObj* animation, u32 frames, f32 frame, f32 endFrame)
 {
 	XObjChr* const& player = action->mOwner;
-	CSound* sound = reinterpret_cast<CSound*>(&lbl_8025C400.mSound);
-	CParticle* particles = reinterpret_cast<CParticle*>(lbl_8025C400.mParticle);
-	bool skipLanding = false;
+	CSound* sound          = reinterpret_cast<CSound*>(&lbl_8025C400.mSound);
+	CParticle* particles   = reinterpret_cast<CParticle*>(lbl_8025C400.mParticle);
+	bool skipLanding       = false;
 
 	if (lbl_8025C400._5D080 == NULL) {
 		CPad pad(0);
-		const f32 x = pad.mPad->mStickX;
-		const f32 y = pad.mPad->mStickY;
+		const f32 x     = pad.mPad->mStickX;
+		const f32 y     = pad.mPad->mStickY;
 		const f32 stick = sqrtf(x * x + y * y);
 		if (stick > 0.0f) {
 			switch (action->mState) {
@@ -275,7 +272,7 @@ extern "C" void fn_800CA0B4(XActJump* action, s32 anim, HSD_AObj* animation, u32
 		}
 		action->mStrength -= frames;
 		if (action->mStrength <= 0.0f) {
-			s32 recoveryAnim = 0x90;
+			s32 recoveryAnim   = 0x90;
 			const f32 strength = action->mTargetStrength;
 			if (strength >= 50.0f)
 				recoveryAnim = 0x9A;
@@ -302,7 +299,7 @@ extern "C" void fn_800CA0B4(XActJump* action, s32 anim, HSD_AObj* animation, u32
 	case XActJump::LOW_STEP_START:
 	case XActJump::MID_STEP_START:
 	case XActJump::HIGH_STEP_START: {
-		const s32 state = action->mState;
+		const s32 state          = action->mState;
 		const StepAnimation step = GetStepAnimation(state);
 		if (!step.IsPlaying(anim)) {
 			// The contact that starts this action supplies the target floor.
@@ -312,7 +309,7 @@ extern "C" void fn_800CA0B4(XActJump* action, s32 anim, HSD_AObj* animation, u32
 			} else if (action->mTarget != NULL) {
 				const f32 yaw = fn_8008DF34(action->mTarget, &player->mMoveTranslate, action->mTargetFloor, FALSE, NULL, NULL);
 				if (__fpclassifyf(yaw) == FP_NAN) {
-					action->mState = XActJump::IDLE;
+					action->mState  = XActJump::IDLE;
 					action->mTarget = NULL;
 				} else {
 					fn_800BADAC(player);
@@ -330,30 +327,30 @@ extern "C" void fn_800CA0B4(XActJump* action, s32 anim, HSD_AObj* animation, u32
 		ResetPlugForStep(player);
 		if (action->mTarget != NULL) {
 			action->mStepPosition = player->mMoveTranslate;
-			action->mStepHeight = action->mStepTargetY - player->mMoveTranslate.y;
-			action->mStepPhase = 0.0f;
-			action->mStepRate = action->mStepHeight > 6.0f ? 0.8f * (HALF_PI / action->mStepHeight) : 12.0f * DEG2RAD;
-			action->mStepForward = 5.0f;
+			action->mStepHeight   = action->mStepTargetY - player->mMoveTranslate.y;
+			action->mStepPhase    = 0.0f;
+			action->mStepRate     = action->mStepHeight > 6.0f ? 0.8f * (HALF_PI / action->mStepHeight) : 12.0f * DEG2RAD;
+			action->mStepForward  = 5.0f;
 
 			// Check the landing point just ahead of Chibi, at the new floor height.
 			const XObjFloor& floor = player->mFloors[0];
-			const f32 scale = player->mMoveScale.x;
-			const f32 radius = scale * (floor._14[0] / 100.0f);
-			const f32 height = 0.5f * (scale * (floor._14[1] / 100.0f + floor._04[1] / 100.0f));
+			const f32 scale        = player->mMoveScale.x;
+			const f32 radius       = scale * (floor._14[0] / 100.0f);
+			const f32 height       = 0.5f * (scale * (floor._14[1] / 100.0f + floor._04[1] / 100.0f));
 
 			Mtx rotation;
 			PSMTXRotRad(rotation, 'y', player->mMoveRotate.y);
 			const Vec center = { floor._04[0] / 100.0f, floor._04[1] / 100.0f, floor._04[2] / 100.0f };
-			CVec position = player->mMoveScale * center;
+			CVec position    = player->mMoveScale * center;
 			PSMTXMultVec(rotation, &position, &position);
 
 			const f32 yaw = player->mMoveRotate.y;
-			position.x = 3.0f * (f32)sin(yaw) + (position.x + player->mMoveTranslate.x);
-			position.z = 3.0f * (f32)cos(yaw) + (position.z + player->mMoveTranslate.z);
-			position.y = action->mStepTargetY + 0.5f;
+			position.x    = 3.0f * (f32)sin(yaw) + (position.x + player->mMoveTranslate.x);
+			position.z    = 3.0f * (f32)cos(yaw) + (position.z + player->mMoveTranslate.z);
+			position.y    = action->mStepTargetY + 0.5f;
 
 			for (s32 i = 0; i < lbl_8025C400.mObjectCount; ++i) {
-				XObj* object = lbl_8025C400.GetObject(i);
+				XObj* object    = lbl_8025C400.GetObject(i);
 				const u64 flags = object->mStatus.mFlags;
 				if (!(flags & 1ULL) || !(flags & 0x10000ULL) || (flags & 0x100000ULL))
 					continue;
@@ -400,9 +397,15 @@ extern "C" void fn_800CA0B4(XActJump* action, s32 anim, HSD_AObj* animation, u32
 		} else {
 			s32 nextAnim = -1;
 			switch (action->mState) {
-			case XActJump::LOW_STEP_RISE: nextAnim = 0x5C; break;
-			case XActJump::MID_STEP_RISE: nextAnim = 0x62; break;
-			case XActJump::HIGH_STEP_RISE: nextAnim = 0x65; break;
+			case XActJump::LOW_STEP_RISE:
+				nextAnim = 0x5C;
+				break;
+			case XActJump::MID_STEP_RISE:
+				nextAnim = 0x62;
+				break;
+			case XActJump::HIGH_STEP_RISE:
+				nextAnim = 0x65;
+				break;
 			}
 			SetJumpAnimation(player, nextAnim, 1.0f);
 			++action->mState;

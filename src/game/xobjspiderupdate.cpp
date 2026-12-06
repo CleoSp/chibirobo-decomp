@@ -12,13 +12,13 @@ void fn_800F1068(XObjSpider* spider, u32 frames);
 }
 
 namespace {
-const u64 ENABLE_RUMBLE = 0x0000000800000000ULL;
-const u64 SUSPEND_OBJECTS = 0x400;
-const u64 VISIBLE = 0x10000;
-const u32 STEP_HEIGHT = 0x8;
-const u32 VERTICAL_ONLY = 0x100;
+const u64 ENABLE_RUMBLE    = 0x0000000800000000ULL;
+const u64 SUSPEND_OBJECTS  = 0x400;
+const u64 VISIBLE          = 0x10000;
+const u32 STEP_HEIGHT      = 0x8;
+const u32 VERTICAL_ONLY    = 0x100;
 const u32 SUSPEND_MOVEMENT = 0x08000000;
-}
+} // namespace
 
 /**
  * @note Address: 0x800F31E0
@@ -72,18 +72,18 @@ extern "C" void fn_800F31E0(XObjSpider* spider, u32 frames)
 		case 4:
 		case 5:
 			spider->mMoveTranslate.x = spider->mWallAnchor.x;
-			step.x = 0.0f;
-			step.y = spider->mSpeed * (f32)sin(spider->mHeading);
-			step.z = spider->mSpeed * (f32)cos(spider->mHeading);
-			spider->mMoveRotate.z = spider->mCarryMode == 4 ? -HALF_PI : HALF_PI;
+			step.x                   = 0.0f;
+			step.y                   = spider->mSpeed * (f32)sin(spider->mHeading);
+			step.z                   = spider->mSpeed * (f32)cos(spider->mHeading);
+			spider->mMoveRotate.z    = spider->mCarryMode == 4 ? -HALF_PI : HALF_PI;
 			spider->SetRotateY(spider->mHeading, spider->mTurnSpeed);
 			break;
 		case 2:
 		case 3:
 			spider->mMoveTranslate.z = spider->mWallAnchor.z;
-			step.y = spider->mSpeed * (f32)sin(spider->mHeading);
-			step.x = spider->mSpeed * (f32)cos(spider->mHeading);
-			step.z = 0.0f;
+			step.y                   = spider->mSpeed * (f32)sin(spider->mHeading);
+			step.x                   = spider->mSpeed * (f32)cos(spider->mHeading);
+			step.z                   = 0.0f;
 			if (spider->mCarryMode == 2) {
 				spider->mMoveRotate.x = -HALF_PI;
 				spider->mMoveRotate.z = spider->mHeading - HALF_PI;
@@ -115,7 +115,7 @@ extern "C" void fn_800F31E0(XObjSpider* spider, u32 frames)
 	}
 
 #if defined(VERSION_PAL)
-	HSD_AObj* animation = GetAObj(spider->mJObj);
+	HSD_AObj* animation     = GetAObj(spider->mJObj);
 	spider->mAnimStartFrame = animation != NULL ? HSD_AObjGetCurrentFrame(animation) : 0.0f;
 #endif
 	fn_80090ED4(spider, frames);

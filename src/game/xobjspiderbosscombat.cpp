@@ -22,20 +22,20 @@ void fn_8010FDA0(s32 index);
 }
 
 namespace {
-const u32 PENDING_HIT = 2;
+const u32 PENDING_HIT         = 2;
 const u32 HIT_REACTION_ACTIVE = 0x10;
-const u32 CONTACT_DISABLED = 0x80000;
+const u32 CONTACT_DISABLED    = 0x80000;
 const u32 ALTERNATE_ENCOUNTER = 0x40000000;
-const u32 PLAYER_GRABBED = 0x80000000;
+const u32 PLAYER_GRABBED      = 0x80000000;
 
-const u64 GAME_RUNNING = 1;
-const u64 GAME_STOPPED = 0x22;
+const u64 GAME_RUNNING     = 1;
+const u64 GAME_STOPPED     = 0x22;
 const u32 STICK_DIRECTIONS = HSD_PAD_STICK_UP | HSD_PAD_STICK_DOWN | HSD_PAD_STICK_LEFT | HSD_PAD_STICK_RIGHT;
 
 const s32 BATTERY_DRAIN_INTERVAL = 30;
-const f32 BATTERY_DRAIN_AMOUNT = 4.0f;
-const f32 SMALL_PLAYER_RADIUS = 2.0f;
-}
+const f32 BATTERY_DRAIN_AMOUNT   = 4.0f;
+const f32 SMALL_PLAYER_RADIUS    = 2.0f;
+} // namespace
 
 /**
  * @note Address: 0x80103F54
@@ -43,23 +43,23 @@ const f32 SMALL_PLAYER_RADIUS = 2.0f;
  */
 extern "C" void fn_80103F54(XObjSpiderBoss* spider, u32 /* frames */)
 {
-	CGame& game = lbl_8025C400;
+	CGame& game     = lbl_8025C400;
 	XObjChr* player = game.mPlayer;
 	CPad pad(0);
 	if (spider->mSpiderStatus.Check(XObjSpiderBoss::HOLD_PLAYER) && player->_980.Check(PLAYER_GRABBED)) {
-		HSD_JObj* joint = FindJointByPath(spider->mJObj, lbl_8020AFC0.mHeldPlayerJoint, ARRAY_SIZE(lbl_8020AFC0.mHeldPlayerJoint));
-		Vec pos = GetJointPosition(joint);
+		HSD_JObj* joint  = FindJointByPath(spider->mJObj, lbl_8020AFC0.mHeldPlayerJoint, ARRAY_SIZE(lbl_8020AFC0.mHeldPlayerJoint));
+		Vec pos          = GetJointPosition(joint);
 		const f32 radius = fn_800A0414(game.mPlayer);
 		const f32 offset = radius + 0.5f;
 		pos.y -= 6.0f;
-		f32 heading = PI + (f32)atan2(spider->mMoveTranslate.x - player->mMoveTranslate.x,
-		                             spider->mMoveTranslate.z - player->mMoveTranslate.z);
+		f32 heading
+		    = PI + (f32)atan2(spider->mMoveTranslate.x - player->mMoveTranslate.x, spider->mMoveTranslate.z - player->mMoveTranslate.z);
 		pos.x += offset * (f32)sin(heading);
 		pos.z += offset * (f32)cos(heading);
 		player->SetPos(pos, 0);
 
 		const bool acceptsInput = (game.mStatus.mFlags & GAME_RUNNING) && !(game.mStatus.mFlags & GAME_STOPPED)
-		                          && ((game.mDvdStatus == 0 && game.mPrevDvdStatus == 0) || game.mDiskOk);
+		                       && ((game.mDvdStatus == 0 && game.mPrevDvdStatus == 0) || game.mDiskOk);
 		if (acceptsInput && (pad.mPad->mButton & STICK_DIRECTIONS)) {
 			player->SetAnim(4, FALSE, NULL, NULL, NULL, 0.0f, 1.0f, 0.0f, 10.0f);
 			heading = game._E5DEC[1] - (f32)atan2(pad.mPad->mStickX, pad.mPad->mStickY);
@@ -98,7 +98,7 @@ extern "C" void fn_80103F54(XObjSpiderBoss* spider, u32 /* frames */)
  */
 extern "C" void fn_8010473C(XObjSpiderBoss* spider, u32 frames)
 {
-	CGame& game = lbl_8025C400;
+	CGame& game     = lbl_8025C400;
 	CStatus& status = spider->mSpiderStatus;
 	if (spider->mBlinkState == 1) {
 		spider->vf12C(1, spider->mBlinkTimer % 30 < 15 ? 128 : 0, 0, 0, 0.0f);
@@ -165,17 +165,17 @@ extern "C" void fn_8010473C(XObjSpiderBoss* spider, u32 frames)
 
 	Vec pull = { 0.0f, 0.0f, 0.0f };
 	if (status.Check(XObjSpiderBoss::PULL_PLAYER)) {
-		const Vec& pos = game.mPlayer->mMoveTranslate;
-		const f32 dx = pos.x - spider->mMoveTranslate.x;
-		const f32 dy = pos.y - spider->mMoveTranslate.y;
-		const f32 dz = pos.z - spider->mMoveTranslate.z;
+		const Vec& pos     = game.mPlayer->mMoveTranslate;
+		const f32 dx       = pos.x - spider->mMoveTranslate.x;
+		const f32 dy       = pos.y - spider->mMoveTranslate.y;
+		const f32 dz       = pos.z - spider->mMoveTranslate.z;
 		const f32 distance = sqrtf(dy * dy + dx * dx + dz * dz);
-		f32 strength = 0.4f * (220.0f - distance);
+		f32 strength       = 0.4f * (220.0f - distance);
 		if (strength > 4.0f)
 			strength = 4.0f;
 		const f32 heading = PI + (f32)atan2(dx, dz);
-		pull.x = strength * (f32)sin(heading);
-		pull.z = strength * (f32)cos(heading);
+		pull.x            = strength * (f32)sin(heading);
+		pull.z            = strength * (f32)cos(heading);
 		if (fn_800D4B60(&game.mPlayer->mLift)) {
 			pull.x = 0.0f;
 			pull.z = 0.0f;
@@ -183,12 +183,12 @@ extern "C" void fn_8010473C(XObjSpiderBoss* spider, u32 frames)
 	}
 	game.mPlayer->_158C4.Set(pull);
 
-	XObjChr* player = game.mPlayer;
+	XObjChr* player     = game.mPlayer;
 	const Vec playerPos = player->mMoveTranslate;
-	const f32 dx = playerPos.x - spider->mMoveTranslate.x;
-	const f32 dy = playerPos.y - spider->mMoveTranslate.y;
-	const f32 dz = playerPos.z - spider->mMoveTranslate.z;
-	const f32 distance = sqrtf(dy * dy + dx * dx + dz * dz);
+	const f32 dx        = playerPos.x - spider->mMoveTranslate.x;
+	const f32 dy        = playerPos.y - spider->mMoveTranslate.y;
+	const f32 dz        = playerPos.z - spider->mMoveTranslate.z;
+	const f32 distance  = sqrtf(dy * dy + dx * dx + dz * dz);
 	if (distance < 28.0f && !fn_800A0000(game.mPlayer) && status.Check(XObjSpiderBoss::CONTACT_ATTACK) && !status.Check(CONTACT_DISABLED))
 		player->vf138(playerPos, 4.0f);
 
@@ -198,11 +198,10 @@ extern "C" void fn_8010473C(XObjSpiderBoss* spider, u32 frames)
 	const s32 flashDuration = 60;
 #endif
 	SmallSpiderDrainFlash& flash = lbl_8065B2CC;
-	if (fn_800A0414(game.mPlayer) < SMALL_PLAYER_RADIUS && status.Check(XObjSpiderBoss::HOLD_PLAYER)
-	    && --spider->mBatteryDrainTimer <= 0) {
-		Params& params = game.mPlayer->mParams;
+	if (fn_800A0414(game.mPlayer) < SMALL_PLAYER_RADIUS && status.Check(XObjSpiderBoss::HOLD_PLAYER) && --spider->mBatteryDrainTimer <= 0) {
+		Params& params    = game.mPlayer->mParams;
 		const f32 battery = params.mBattery - BATTERY_DRAIN_AMOUNT;
-		params.mBattery = battery > 0.0f ? battery : 0.0f;
+		params.mBattery   = battery > 0.0f ? battery : 0.0f;
 		if (params.mBattery > params.mMaxBattery)
 			params.mBattery = params.mMaxBattery;
 		spider->mBatteryDrainTimer = BATTERY_DRAIN_INTERVAL;
@@ -213,7 +212,7 @@ extern "C" void fn_8010473C(XObjSpiderBoss* spider, u32 frames)
 		}
 		if (status.Check(XObjSpiderBoss::OWNS_DRAIN_FLASH)) {
 			flash.mFramesLeft = flashDuration;
-			flash.mUpdates = 0;
+			flash.mUpdates    = 0;
 		}
 	}
 	if (status.Check(XObjSpiderBoss::OWNS_DRAIN_FLASH)) {

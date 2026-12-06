@@ -18,7 +18,7 @@ extern "C" void fn_800D80C8(XObjPlug* object)
  */
 extern "C" void fn_800D80D4(XObjPlug* object, s32 value)
 {
-	object->mWire.mLoosePlugEffect = value;
+	object->mWire.mLoosePlugEffect      = value;
 	object->mWire.mLoosePlugEffectTimer = -1;
 }
 

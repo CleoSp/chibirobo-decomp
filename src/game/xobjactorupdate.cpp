@@ -47,10 +47,10 @@ extern "C" BOOL fn_80107F18(XObjActor* actor, const CoordInfo& info)
 		for (u32 i = 0; i < 19; ++i) {
 			actor->mCmd[i] = 0;
 		}
-		actor->mScriptTarget = NULL;
-		actor->_A4C = -1;
-		actor->_A50 = NULL;
-		actor->_A84 = NULL;
+		actor->mScriptTarget     = NULL;
+		actor->_A4C              = -1;
+		actor->_A50              = NULL;
+		actor->_A84              = NULL;
 		actor->mSecondHeldObject = NULL;
 		actor->ClearStateHandler();
 		actor->ResetActorState();
@@ -113,16 +113,16 @@ extern "C" void fn_80108014(XObjActor* actor)
 		actor->mParts[i]._04 = 0;
 		actor->mParts[i]._00 = 0;
 	}
-	actor->mAnimSfx.mEvents = NULL;
-	actor->_A4C             = -1;
-	actor->_A50             = NULL;
-	actor->_A84             = NULL;
+	actor->mAnimSfx.mEvents  = NULL;
+	actor->_A4C              = -1;
+	actor->_A50              = NULL;
+	actor->_A84              = NULL;
 	actor->mSecondHeldObject = NULL;
-	actor->mLookMode        = 0;
-	actor->_AA0             = 0.0f;
-	actor->mLookAngle       = 0.0f;
-	actor->mLookRate        = 0.0f;
-	actor->mLookTarget      = 0;
+	actor->mLookMode         = 0;
+	actor->_AA0              = 0.0f;
+	actor->mLookAngle        = 0.0f;
+	actor->mLookRate         = 0.0f;
+	actor->mLookTarget       = 0;
 }
 
 /**
@@ -175,15 +175,15 @@ extern "C" void fn_801081F0(XObjActor* actor)
 		actor->mParts[i]._04 = 0;
 		actor->mParts[i]._00 = 0;
 	}
-	actor->_A4C        = -1;
-	actor->_A50        = NULL;
-	actor->_A84        = NULL;
+	actor->_A4C              = -1;
+	actor->_A50              = NULL;
+	actor->_A84              = NULL;
 	actor->mSecondHeldObject = NULL;
-	actor->mLookMode   = 0;
-	actor->_AA0        = 0.0f;
-	actor->mLookAngle  = 0.0f;
-	actor->mLookRate   = 0.0f;
-	actor->mLookTarget = 0;
+	actor->mLookMode         = 0;
+	actor->_AA0              = 0.0f;
+	actor->mLookAngle        = 0.0f;
+	actor->mLookRate         = 0.0f;
+	actor->mLookTarget       = 0;
 }
 
 /**

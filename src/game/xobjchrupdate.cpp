@@ -438,8 +438,8 @@ extern "C" void fn_800B5E34(XObjChr* player, u32 frames)
 	UpdateSuitFrames(player);
 	CompleteScriptedMovement(player);
 
-	if (player->mJump.mState == XActJump::FALLING || player->mJump.mState == XActJump::FALL_FROM_LEDGE || player->mHang.mState == XActHang::FALLING
-	    || player->mRope.mState == XActRope::FALLING
+	if (player->mJump.mState == XActJump::FALLING || player->mJump.mState == XActJump::FALL_FROM_LEDGE
+	    || player->mHang.mState == XActHang::FALLING || player->mRope.mState == XActRope::FALLING
 	    || player->mLadder.mState == XActLadder::FALLING || player->mCopter.mState == XActCopter::DESCEND_WITH_MOTION)
 		player->mFallDistance += player->_264.y - player->mMoveTranslate.y;
 	else

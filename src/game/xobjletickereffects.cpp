@@ -15,8 +15,8 @@ void PSMTXMultVecArray(const Mtx matrix, const Vec* source, Vec* dest, u32 count
  */
 extern "C" s32 fn_800E4AAC(XObj* leticker, const Vec* position)
 {
-	const f32 x = position->x - leticker->mMoveTranslate.x;
-	const f32 z = position->z - leticker->mMoveTranslate.z;
+	const f32 x        = position->x - leticker->mMoveTranslate.x;
+	const f32 z        = position->z - leticker->mMoveTranslate.z;
 	const f32 approach = WrapAngle((f32)atan2(x, z) - leticker->mMoveRotate.y);
 	if (leticker->mMoveTranslate.y + 3.0f < lbl_8025C400.mPlayer->mMoveTranslate.y) {
 		return 0;
@@ -35,8 +35,8 @@ extern "C" s32 fn_800E4AAC(XObj* leticker, const Vec* position)
 		direction = 3;
 	}
 	static const s32 approachJoints[4] = { 2, 6, 4, 8 };
-	s32 path[2] = { 0, approachJoints[direction] };
-	HSD_JObj* joint = GetJointByPath(leticker->mJObj, path, 2);
+	s32 path[2]                        = { 0, approachJoints[direction] };
+	HSD_JObj* joint                    = GetJointByPath(leticker->mJObj, path, 2);
 	return fn_800E4790(leticker, joint) ? -1 - direction : 0;
 }
 
@@ -46,7 +46,7 @@ extern "C" s32 fn_800E4AAC(XObj* leticker, const Vec* position)
  */
 extern "C" void fn_800E4E58(XObjLeticker* leticker)
 {
-	CGame& game = lbl_8025C400;
+	CGame& game  = lbl_8025C400;
 	XObj* linked = game.GetObject(leticker->mLinked[0]);
 	if (leticker->mState != XObjLeticker::LETICKER_RIDE || !(0.0f < leticker->mTravel)) {
 		return;
@@ -64,17 +64,17 @@ extern "C" void fn_800E4E58(XObjLeticker* leticker)
 
 	// Cranking animates a coil with a fixed radius and a rise scaled by progress.
 	const s32 waveDegrees = (s32)((u32)leticker->mElapsedFrames * 5U);
-	const f32 wave = (f32)sin(DEG2RAD * waveDegrees);
-	const f32 spacing = 6.0f * (leticker->mTravel / leticker->mTravelLimit) * wave + 72.0f;
+	const f32 wave        = (f32)sin(DEG2RAD * waveDegrees);
+	const f32 spacing     = 6.0f * (leticker->mTravel / leticker->mTravelLimit) * wave + 72.0f;
 	for (s32 i = 0; i < POINT_COUNT; ++i) {
 		const f32 angleOffset = DEG2RAD * (spacing * i);
-		const f32 angle = DEG2RAD * leticker->mElapsedFrames + angleOffset;
-		const f32 rise = 0.2f * ((24.0f * i) / POINT_COUNT) * leticker->mTravel / leticker->mTravelLimit;
-		points[i].x = 7.1f * (f32)sin(angle);
-		points[i].y = 12.0f + rise;
-		points[i].z = 7.1f * (f32)cos(angle);
-		const s32 alpha = 32 + ((48 - i) * 32) / 48;
-		colors[i] = 0x0040F000 | alpha;
+		const f32 angle       = DEG2RAD * leticker->mElapsedFrames + angleOffset;
+		const f32 rise        = 0.2f * ((24.0f * i) / POINT_COUNT) * leticker->mTravel / leticker->mTravelLimit;
+		points[i].x           = 7.1f * (f32)sin(angle);
+		points[i].y           = 12.0f + rise;
+		points[i].z           = 7.1f * (f32)cos(angle);
+		const s32 alpha       = 32 + ((48 - i) * 32) / 48;
+		colors[i]             = 0x0040F000 | alpha;
 	}
 
 	// The final segment doubles back to an earlier sample on the coil.

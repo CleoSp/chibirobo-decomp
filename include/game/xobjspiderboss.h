@@ -30,70 +30,70 @@ public:
 	typedef void (XObjSpiderBoss::*StateFunc)(u32 frames);
 
 	enum Flag {
-		PULL_PLAYER = 0x200,
-		CONTACT_ATTACK = 0x1000,
-		INVULNERABLE = 0x8000,
-		HOLD_PLAYER = 0x20000,
-		OWNS_DRAIN_FLASH = 0x1000000,
-		FROZEN = 0x02000000,
+		PULL_PLAYER         = 0x200,
+		CONTACT_ATTACK      = 0x1000,
+		INVULNERABLE        = 0x8000,
+		HOLD_PLAYER         = 0x20000,
+		OWNS_DRAIN_FLASH    = 0x1000000,
+		FROZEN              = 0x02000000,
 		UPDATE_MODEL_MOUNTS = 0x20000000,
 	};
 
 	// _00-_980 = XObj
-	f32 mHeading;                 // _980
-	f32 mSpeed;                   // _984
-	f32 mTargetRotY;              // _988
-	f32 mRotSpeed;                // _98C
-	u8 _990[0x994 - 0x990];       // _990
-	f32 _994;                     // _994
-	f32 mRadius;                  // _998
-	f32 mSpeedY;                  // _99C
-	f32 _9A0;                     // _9A0
-	f32 _9A4;                     // _9A4
-	s32 mState;                   // _9A8, an index into lbl_8022BB7C
-	s32 mStep;                    // _9AC
-	s32 mTimer;                   // _9B0
-	CStatus mSpiderStatus;        // _9B4, 1 hit, 2 knocked over, 8 airborne, 0x2000000 frozen
-	s32 mPrevState;               // _9BC
-	s32 mAttackTimer;              // _9C0
-	f32 _9C4;                     // _9C4
-	f32 _9C8;                     // _9C8
-	Vec mHitPos;                  // _9CC
-	Vec mBasePos;                 // _9D8
-	f32 mHitStrength;             // _9E4
-	s32 mHitPoints;                // _9E8
-	s32 mInitialHitPoints;       // _9EC
-	Vec mPatrolTarget;             // _9F0
-	Vec mAreaPos;                 // _9FC, corner of the area it walks in
-	f32 mAreaWidth;               // _A08
-	f32 mAreaDepth;               // _A0C
-	Vec mTargetPos;               // _A10
-	f32 _A1C;                     // _A1C
-	u32 mLastPatrolSelection;      // _A20
-	s32 mAltAnimId;               // _A24, the anim the sounds follow while 0x40000000 is set
-	s32 mGrabProtectionTimer;      // _A28
-	s32 mEvtArgs[6];              // _A2C
-	u32 _A44;                     // _A44
-	f32 _A48;                     // _A48
-	f32 mStrugglePower;            // _A4C
-	s32 mBatteryDrainTimer;       // _A50
-	f32 mGripStrength;             // _A54
-	Vec _A58;                     // _A58
-	s32 mSuctionChargeFrames;      // _A64, frames spent tracking before windup
-	s32 mBlinkState;              // _A68
-	s32 mBlinkTimer;              // _A6C
-	u8 _A70[0xA95 - 0xA70];       // _A70
-	u8 mPatrolDustActive;          // _A95
-	u8 _A96[0xA98 - 0xA96];       // _A96
-	AnimSfx mAnimSfx;             // _A98
+	f32 mHeading;                     // _980
+	f32 mSpeed;                       // _984
+	f32 mTargetRotY;                  // _988
+	f32 mRotSpeed;                    // _98C
+	u8 _990[0x994 - 0x990];           // _990
+	f32 _994;                         // _994
+	f32 mRadius;                      // _998
+	f32 mSpeedY;                      // _99C
+	f32 _9A0;                         // _9A0
+	f32 _9A4;                         // _9A4
+	s32 mState;                       // _9A8, an index into lbl_8022BB7C
+	s32 mStep;                        // _9AC
+	s32 mTimer;                       // _9B0
+	CStatus mSpiderStatus;            // _9B4, 1 hit, 2 knocked over, 8 airborne, 0x2000000 frozen
+	s32 mPrevState;                   // _9BC
+	s32 mAttackTimer;                 // _9C0
+	f32 _9C4;                         // _9C4
+	f32 _9C8;                         // _9C8
+	Vec mHitPos;                      // _9CC
+	Vec mBasePos;                     // _9D8
+	f32 mHitStrength;                 // _9E4
+	s32 mHitPoints;                   // _9E8
+	s32 mInitialHitPoints;            // _9EC
+	Vec mPatrolTarget;                // _9F0
+	Vec mAreaPos;                     // _9FC, corner of the area it walks in
+	f32 mAreaWidth;                   // _A08
+	f32 mAreaDepth;                   // _A0C
+	Vec mTargetPos;                   // _A10
+	f32 _A1C;                         // _A1C
+	u32 mLastPatrolSelection;         // _A20
+	s32 mAltAnimId;                   // _A24, the anim the sounds follow while 0x40000000 is set
+	s32 mGrabProtectionTimer;         // _A28
+	s32 mEvtArgs[6];                  // _A2C
+	u32 _A44;                         // _A44
+	f32 _A48;                         // _A48
+	f32 mStrugglePower;               // _A4C
+	s32 mBatteryDrainTimer;           // _A50
+	f32 mGripStrength;                // _A54
+	Vec _A58;                         // _A58
+	s32 mSuctionChargeFrames;         // _A64, frames spent tracking before windup
+	s32 mBlinkState;                  // _A68
+	s32 mBlinkTimer;                  // _A6C
+	u8 _A70[0xA95 - 0xA70];           // _A70
+	u8 mPatrolDustActive;             // _A95
+	u8 _A96[0xA98 - 0xA96];           // _A96
+	AnimSfx mAnimSfx;                 // _A98
 	SpiderModelMount mModelMounts[8]; // _AA8
 
 	void SetState(s32 state)
 	{
-		mStep = 0;
-		mTimer = 0;
+		mStep      = 0;
+		mTimer     = 0;
 		mPrevState = mState;
-		mState = state;
+		mState     = state;
 	}
 
 	void ReleasePlayer(XObjChr* player);

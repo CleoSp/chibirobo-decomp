@@ -33,9 +33,9 @@ public:
 		for (s32 i = 0; i < 16; ++i) {
 			CAnmQueueEntry& entry = mEntry[(mNext + i) % 16];
 			if (entry.mId == -1) {
-				entry.mId = id;
+				entry.mId    = id;
 				entry.mFrame = frame;
-				entry.mRate = rate;
+				entry.mRate  = rate;
 				break;
 			}
 		}
@@ -163,11 +163,11 @@ public:
 	virtual s32 vf124(s32 count, s32* args);                                                    // _124
 	virtual const void* vf128();                                                                // _128, script passed to an object event
 	virtual void vf12C(s32 blend, u8 r, u8 g, u8 b, f32 time);                                  // _12C, interpolates a material color
-	virtual void vf130(Vec* movement);                                                                       // _130
-	virtual BOOL vf134(f32 power);                                                                       // _134
+	virtual void vf130(Vec* movement);                                                          // _130
+	virtual BOOL vf134(f32 power);                                                              // _134
 	virtual void vf138(const Vec& position, f32 strength);                                      // _138, hit from a position
 	virtual void vf13C(const Vec* contact, s32 value, s32 tint);                                // _13C
-	virtual BOOL vf140(const Vec* position, s32 tool);                                         // _140
+	virtual BOOL vf140(const Vec* position, s32 tool);                                          // _140
 	virtual void vf144();                                                                       // _144
 
 	// todo: cleanup

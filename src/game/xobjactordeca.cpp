@@ -19,22 +19,22 @@ bool fn_8011566C(XObjActor* actor);
 }
 
 namespace {
-const u64 OBJECT_IN_USE = 1ULL;
-const u64 DRAW_OBJECT = 0x10000ULL;
-const u64 MODEL_READ_PENDING = 0x0040000000000000ULL;
-const u64 USE_OBJECT_FLOORS = 0x0200000000000000ULL;
-const u32 RIDING_DECA = 0x100U;
-const u32 ACTOR_BUSY = 0x2000U;
-const u32 PLAYER_MOUNTED = 0x40000000U;
-const u32 PLAYER_ON_FOOT = 0x20000007U;
-const u32 HIDE_MODEL_JOINTS = 1U;
+const u64 OBJECT_IN_USE          = 1ULL;
+const u64 DRAW_OBJECT            = 0x10000ULL;
+const u64 MODEL_READ_PENDING     = 0x0040000000000000ULL;
+const u64 USE_OBJECT_FLOORS      = 0x0200000000000000ULL;
+const u32 RIDING_DECA            = 0x100U;
+const u32 ACTOR_BUSY             = 0x2000U;
+const u32 PLAYER_MOUNTED         = 0x40000000U;
+const u32 PLAYER_ON_FOOT         = 0x20000007U;
+const u32 HIDE_MODEL_JOINTS      = 1U;
 const u32 USE_HEAD_CAMERA_TARGET = 4U;
 
 // Byte offsets of joint paths in the retail model data.
-const s32 HIDE_JOINT_PATH_1 = 0x48 / sizeof(s32);
-const s32 HIDE_JOINT_PATH_2 = 0x54 / sizeof(s32);
-const s32 SHOW_JOINT_PATH_1 = 0x64 / sizeof(s32);
-const s32 SHOW_JOINT_PATH_2 = 0x70 / sizeof(s32);
+const s32 HIDE_JOINT_PATH_1  = 0x48 / sizeof(s32);
+const s32 HIDE_JOINT_PATH_2  = 0x54 / sizeof(s32);
+const s32 SHOW_JOINT_PATH_1  = 0x64 / sizeof(s32);
+const s32 SHOW_JOINT_PATH_2  = 0x70 / sizeof(s32);
 const s32 TURNING_JOINT_PATH = 0x80 / sizeof(s32);
 
 inline XObj* FindEventObject(CGame& game, s16 id)
@@ -66,7 +66,7 @@ bool CanLoadProp(CGame& game)
 HSD_JObj* FindPropMount(XObjActorDeca* deca)
 {
 	const s32 path[] = { 0, 5 };
-	HSD_JObj* mount = FindJointByPath(deca->mJObj, path, 2);
+	HSD_JObj* mount  = FindJointByPath(deca->mJObj, path, 2);
 	JOBJ_H_ASSERT_TEXT(996, mount, "jobj");
 	return mount;
 }
@@ -85,7 +85,7 @@ void MountProp(XObjActorDeca* deca, HSD_JObj* mount)
 		prop->mStatus.mFlags &= ~DRAW_OBJECT;
 	prop->mStatus.mFlags &= ~USE_OBJECT_FLOORS;
 }
-}
+} // namespace
 
 // XObjActorDeca::vf124
 /**
@@ -94,7 +94,7 @@ void MountProp(XObjActorDeca* deca, HSD_JObj* mount)
  */
 extern "C" s32 fn_8012F940(XObjActorDeca* deca, s32 count, s32* command)
 {
-	CGame& game = lbl_8025C400;
+	CGame& game     = lbl_8025C400;
 	XObjChr* player = game.mPlayer;
 	fn_801070A4(deca, count, command);
 
@@ -142,7 +142,7 @@ extern "C" s32 fn_8012F940(XObjActorDeca* deca, s32 count, s32* command)
 		}
 		break;
 	case 4:
-		deca->_A4C = argument;
+		deca->_A4C   = argument;
 		deca->mState = lbl_8022DCB8;
 		fn_8010706C(deca);
 		break;
@@ -158,15 +158,15 @@ extern "C" s32 fn_8012F940(XObjActorDeca* deca, s32 count, s32* command)
 		if (argument == 1) {
 			deca->mActorStatus.mFlags |= RIDING_DECA;
 			player->_980.mFlags = PLAYER_MOUNTED;
-			player->mPadReset = FALSE;
+			player->mPadReset   = FALSE;
 		} else {
 			deca->mActorStatus.mFlags &= ~RIDING_DECA;
 			HSD_JObj* dismount = FindJointByPath(deca->mJObj, lbl_8020C34C, 5);
-			Vec position = GetJointPosition(dismount);
-			position.y = 0.0f;
+			Vec position       = GetJointPosition(dismount);
+			position.y         = 0.0f;
 			player->SetPos(position, 0);
 			player->_980.mFlags = PLAYER_ON_FOOT;
-			player->mPadReset = TRUE;
+			player->mPadReset   = TRUE;
 			HSD_JObjClearMtxFlags(player->mJObj);
 		}
 		break;
@@ -287,7 +287,7 @@ extern "C" void fn_80130D18(XObjActorDeca* deca, u32 frames)
 
 	if ((deca->mActorStatus.mFlags & RIDING_DECA) && (player->_980.mFlags & PLAYER_MOUNTED)) {
 		const s32 seatPath[] = { 0, 3 };
-		HSD_JObj* seat = FindJointByPath(deca->mJObj, seatPath, 2);
+		HSD_JObj* seat       = FindJointByPath(deca->mJObj, seatPath, 2);
 		Mtx mount;
 		PSMTXCopy(HSD_JObjGetMtxPtr(seat), mount);
 		Vec mountScale;

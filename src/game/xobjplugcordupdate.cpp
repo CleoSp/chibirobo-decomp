@@ -30,41 +30,41 @@ inline void PinEnds(const XObjPlugCord& cord, XObjPlugCordPoint* points)
 inline void SetWireMode(XObjPlugCord& cord, XObjWireEff* wire)
 {
 	XObjPlugCordNodes& sparks = cord.mNodes;
-	s32 animation = 0;
-	s32 effect = -1;
-	f32 rate = 1.0f;
+	s32 animation             = 0;
+	s32 effect                = -1;
+	f32 rate                  = 1.0f;
 	switch (cord.mMode) {
 	case 1:
-		sparks.mColor = 0x00FF00FF;
-		sparks.mCount = 8;
-		sparks.mMode = 1;
+		sparks.mColor   = 0x00FF00FF;
+		sparks.mCount   = 8;
+		sparks.mMode    = 1;
 		sparks.mEnabled = 1;
-		rate = 0.4f;
+		rate            = 0.4f;
 		break;
 	case 2:
-		sparks.mColor = 0x6400FFFF;
-		sparks.mCount = 8;
-		sparks.mMode = 1;
+		sparks.mColor   = 0x6400FFFF;
+		sparks.mCount   = 8;
+		sparks.mMode    = 1;
 		sparks.mEnabled = 1;
 		break;
 	case 3:
-		sparks.mColor = 0xFF0064FF;
-		sparks.mCount = 8;
-		sparks.mMode = -1;
+		sparks.mColor   = 0xFF0064FF;
+		sparks.mCount   = 8;
+		sparks.mMode    = -1;
 		sparks.mEnabled = 1;
 		break;
 	case 4:
-		sparks.mColor = 0x000000FF;
-		sparks.mCount = 1;
-		sparks.mMode = -1;
+		sparks.mColor   = 0x000000FF;
+		sparks.mCount   = 1;
+		sparks.mMode    = -1;
 		sparks.mEnabled = 2;
-		animation = -1;
-		effect = 0x52;
+		animation       = -1;
+		effect          = 0x52;
 		break;
 	default:
-		sparks.mColor = 0;
-		sparks.mCount = 0;
-		sparks.mMode = 0;
+		sparks.mColor   = 0;
+		sparks.mCount   = 0;
+		sparks.mMode    = 0;
 		sparks.mEnabled = 0;
 		break;
 	}
@@ -76,7 +76,7 @@ inline void SetWireMode(XObjPlugCord& cord, XObjWireEff* wire)
 	else
 		fn_800D7D3C(wire);
 }
-}
+} // namespace
 
 /**
  * @note Address: 0x800DA9E0
@@ -84,11 +84,11 @@ inline void SetWireMode(XObjPlugCord& cord, XObjWireEff* wire)
  */
 extern "C" void fn_800DA9E0(XObjPlugCord* cord, u32 frames)
 {
-	CGame& game = lbl_8025C400;
+	CGame& game               = lbl_8025C400;
 	XObjPlugCordPoint* points = cord->mPoints;
-	Vec probe = GetPlugCordPointPosition(cord, 18);
-	probe.y = game.mPlayer->mMoveTranslate.y;
-	lbl_8065B28C = fn_800D9B10(cord, &probe, -1.0f, 0.0f);
+	Vec probe                 = GetPlugCordPointPosition(cord, 18);
+	probe.y                   = game.mPlayer->mMoveTranslate.y;
+	lbl_8065B28C              = fn_800D9B10(cord, &probe, -1.0f, 0.0f);
 	Vec anchor;
 	fn_800D909C(&game.mPlayer->mPlug, &anchor, NULL, NULL);
 	if (lbl_8065B28C > anchor.y)
@@ -109,13 +109,13 @@ extern "C" void fn_800DA9E0(XObjPlugCord* cord, u32 frames)
 		for (s32 pass = 0; pass < 10; ++pass) {
 			PinEnds(*cord, points);
 			for (s32 i = 0; i < cord->mCount - 1; ++i) {
-				CVec& from = points[i].mPos;
-				CVec& to = points[i + 1].mPos;
-				const CVec direction = to - from;
-				const f32 distance = PSVECDistance(&to, &from);
+				CVec& from              = points[i].mPos;
+				CVec& to                = points[i + 1].mPos;
+				const CVec direction    = to - from;
+				const f32 distance      = PSVECDistance(&to, &from);
 				const bool playerPinned = i == 0 && cord->mEndSource[0] != NULL;
-				const f32 length = i == cord->mCount - 2 && !playerPinned ? 5.0f : cord->mSegmentLength;
-				CVec correction = (direction / distance) * (0.7f * (length - distance));
+				const f32 length        = i == cord->mCount - 2 && !playerPinned ? 5.0f : cord->mSegmentLength;
+				CVec correction         = (direction / distance) * (0.7f * (length - distance));
 				if (playerPinned) {
 					from.Set(*cord->mEndSource[0]);
 					to += correction;
@@ -135,7 +135,7 @@ extern "C" void fn_800DA9E0(XObjPlugCord* cord, u32 frames)
 		}
 		if (cord->mFlags & 8) {
 			for (s32 i = 0; i < game.mObjectCount; ++i) {
-				XObj* object = game.mObjects[i];
+				XObj* object    = game.mObjects[i];
 				const u64 flags = object->mStatus.mFlags;
 				if (!(flags & 1) || !(flags & 0x10000) || (flags & 0x100000) || object == game.mPlayer)
 					continue;
@@ -151,7 +151,7 @@ extern "C" void fn_800DA9E0(XObjPlugCord* cord, u32 frames)
 			points[i].mTarget.Set(points[i].mPos);
 	}
 
-	XObjPlug& plug = game.mPlayer->mPlug;
+	XObjPlug& plug         = game.mPlayer->mPlug;
 	const u32 previousMode = cord->mMode;
 	if (plug._D3C & 0x80000000) {
 		cord->mMode = 3;

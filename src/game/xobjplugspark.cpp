@@ -7,7 +7,7 @@ inline void AimAlongSegment(XObjPlugCordNode* spark, const XObjPlugCordPoint* po
 	spark->mDir = points[spark->mIndex + direction].mPos - points[spark->mIndex].mPos;
 	spark->mDir.Normalize();
 }
-}
+} // namespace
 
 /**
  * @note Address: 0x800DBDDC
@@ -18,7 +18,7 @@ extern "C" void fn_800DBDDC(XObjPlugCordNode* spark, XObjPlugCordPoint* points, 
 	if (!spark->mState || (spark->mMode != 1 && spark->mMode != -1))
 		return;
 
-	const s32 direction = -spark->mMode;
+	const s32 direction           = -spark->mMode;
 	CInterfaceInterpolation& step = spark->mStep;
 	AimAlongSegment(spark, points, direction);
 	spark->mPos = points[spark->mIndex].mPos + spark->mDir * spark->mDistance;
@@ -37,7 +37,7 @@ extern "C" void fn_800DBDDC(XObjPlugCordNode* spark, XObjPlugCordPoint* points, 
 			return;
 		}
 		AimAlongSegment(spark, points, direction);
-		spark->mPos = points[spark->mIndex].mPos + spark->mDir * (step.Get() - remaining);
+		spark->mPos      = points[spark->mIndex].mPos + spark->mDir * (step.Get() - remaining);
 		spark->mDistance = step.Get() - remaining;
 		step.Step(1.0f);
 	} else {
@@ -49,7 +49,7 @@ extern "C" void fn_800DBDDC(XObjPlugCordNode* spark, XObjPlugCordPoint* points, 
 	if (direction < 0) {
 		// US and PAL also expire a spark whose offset has passed the last backward segment.
 		const f32 distance = PSVECDistance(&spark->mPos, &points[spark->mIndex - 1].mPos);
-		const f32 segment = PSVECDistance(&points[spark->mIndex].mPos, &points[spark->mIndex - 1].mPos);
+		const f32 segment  = PSVECDistance(&points[spark->mIndex].mPos, &points[spark->mIndex - 1].mPos);
 		if (distance > segment && spark->mIndex == 1)
 			spark->mState = 0;
 	}

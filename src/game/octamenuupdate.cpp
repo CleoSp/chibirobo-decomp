@@ -128,7 +128,7 @@ extern "C" void fn_8009B11C(OctaMenu* ring, u32 frames)
 	}
 
 	if (ring->mVisibility > 0.0f) {
-		const f32 wobbleStep = (5.0f * DEG2RAD) * frameCount;
+		const f32 wobbleStep   = (5.0f * DEG2RAD) * frameCount;
 		const f32 rotationStep = (3.0f * DEG2RAD) * frameCount;
 		for (s32 i = 0; i < (s32)ARRAY_SIZE(ring->mLabelGlyphs); ++i) {
 			ring->mLabelGlyphs[i].mWobblePhase += wobbleStep;
@@ -147,7 +147,7 @@ extern "C" void fn_8009B11C(OctaMenu* ring, u32 frames)
 					labelFade = __fmadds(labelStep, frameCount, labelFade);
 #else
 					const f32 increase = labelStep * frameCount;
-					labelFade = increase + labelFade;
+					labelFade          = increase + labelFade;
 #endif
 					if (labelFade >= 1.0f)
 						labelFade = 1.0f;
@@ -211,7 +211,7 @@ extern "C" s32 fn_8009B9E0(OctaMenu* ring, BOOL readPad)
 		}
 	} else {
 		const u32 stickDirections = HSD_PAD_STICK_UP | HSD_PAD_STICK_DOWN | HSD_PAD_STICK_LEFT | HSD_PAD_STICK_RIGHT;
-		const u32 direction        = readPad ? pad.mPad->mButton & stickDirections : 0;
+		const u32 direction       = readPad ? pad.mPad->mButton & stickDirections : 0;
 		if (direction == (HSD_PAD_STICK_UP | HSD_PAD_STICK_LEFT))
 			selection = 0;
 		else if (direction == HSD_PAD_STICK_UP)

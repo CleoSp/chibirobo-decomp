@@ -20,39 +20,39 @@ void fn_800F0B7C(XObjSpider* spider);
 
 namespace {
 enum EncounterPhase {
-	WAIT_FOR_PLAYER = 0,
-	TURN_TOWARD_PLAYER = 1,
-	RAISE_GUARD = 2,
-	SELECT_ATTACK = 3,
-	LOWER_GUARD = 4,
-	PREPARE_CHARGE = 5,
-	CHARGE = 6,
-	END_CHARGE = 7,
+	WAIT_FOR_PLAYER         = 0,
+	TURN_TOWARD_PLAYER      = 1,
+	RAISE_GUARD             = 2,
+	SELECT_ATTACK           = 3,
+	LOWER_GUARD             = 4,
+	PREPARE_CHARGE          = 5,
+	CHARGE                  = 6,
+	END_CHARGE              = 7,
 	FINISH_MOVING_TO_TARGET = 8,
-	TURN_LEFT = 10,
-	TURN_RIGHT = 11,
-	WAIT_FOR_REACH_FRAME = 20,
-	WAIT_FOR_REACH_END = 21,
-	STOP_FOR_BLOCKER = 30,
-	FACE_BLOCKER = 31,
-	BACK_AWAY = 32,
-	WAIT_FOR_CLEARANCE = 33,
-	START_APPROACH = 40,
-	APPROACH = 41,
+	TURN_LEFT               = 10,
+	TURN_RIGHT              = 11,
+	WAIT_FOR_REACH_FRAME    = 20,
+	WAIT_FOR_REACH_END      = 21,
+	STOP_FOR_BLOCKER        = 30,
+	FACE_BLOCKER            = 31,
+	BACK_AWAY               = 32,
+	WAIT_FOR_CLEARANCE      = 33,
+	START_APPROACH          = 40,
+	APPROACH                = 41,
 };
 
-const u32 HAS_MOVEMENT_AREA = 0x400;
-const u32 CHARGE_CONTACT = 0x1000;
-const u64 SUPPRESS_QUAKE = 0x100;
-const s32 RETREAT_STATE = 7;
-const s32 REACH_START_SOUND = 0x1A0;
-const s32 REACH_LOOP_SOUND = 0x12A;
-const f32 DETECT_DISTANCE = 120.0f;
-const f32 GUARD_DISTANCE = 68.0f;
-const f32 CHARGE_DISTANCE = 48.0f;
+const u32 HAS_MOVEMENT_AREA  = 0x400;
+const u32 CHARGE_CONTACT     = 0x1000;
+const u64 SUPPRESS_QUAKE     = 0x100;
+const s32 RETREAT_STATE      = 7;
+const s32 REACH_START_SOUND  = 0x1A0;
+const s32 REACH_LOOP_SOUND   = 0x12A;
+const f32 DETECT_DISTANCE    = 120.0f;
+const f32 GUARD_DISTANCE     = 68.0f;
+const f32 CHARGE_DISTANCE    = 48.0f;
 const f32 BACK_AWAY_DISTANCE = 48.0f;
-const f32 NORMAL_TURN_SPEED = 0.1f;
-const f32 TURN_STEP = 0.10471976f;
+const f32 NORMAL_TURN_SPEED  = 0.1f;
+const f32 TURN_STEP          = 0.10471976f;
 
 inline void PlayAnimation(XObjSpider* spider, s32 id, BOOL force = FALSE, f32 rate = 1.0f)
 {
@@ -62,7 +62,7 @@ inline void PlayAnimation(XObjSpider* spider, s32 id, BOOL force = FALSE, f32 ra
 inline bool AnimationEnding(XObjSpider* spider, u32 frames)
 {
 	const f32 current = fn_800A2D88(spider);
-	const f32 end = fn_800A2CE4(spider);
+	const f32 end     = fn_800A2CE4(spider);
 	return end - (f32)frames <= current;
 }
 
@@ -100,7 +100,7 @@ inline f32 HeadingTo(const XObjSpider* spider, const Vec& target)
 
 inline void PickBackingDestination(XObjSpider* spider)
 {
-	const f32 reverse = PI + spider->mHeading;
+	const f32 reverse       = PI + spider->mHeading;
 	spider->mTravelTarget.x = BACK_AWAY_DISTANCE * (f32)sin(reverse) + spider->mMoveTranslate.x;
 	spider->mTravelTarget.y = spider->mMoveTranslate.y;
 	spider->mTravelTarget.z = BACK_AWAY_DISTANCE * (f32)cos(reverse) + spider->mMoveTranslate.z;
@@ -109,7 +109,7 @@ inline void PickBackingDestination(XObjSpider* spider)
 inline void BackAway(XObjSpider* spider)
 {
 	spider->mHeading = PI + HeadingTo(spider, spider->mTravelTarget);
-	spider->mSpeed = -0.5f;
+	spider->mSpeed   = -0.5f;
 }
 
 inline bool AttackVisible(XObjSpider* spider)
@@ -138,10 +138,10 @@ inline void CheckForBlocker(XObjSpider* spider)
 	const s32 blocker = fn_800EBA30(spider);
 	if (blocker != -1) {
 		spider->mBlockingSpiderIndex = blocker;
-		spider->mPhase = STOP_FOR_BLOCKER;
+		spider->mPhase               = STOP_FOR_BLOCKER;
 	}
 }
-}
+} // namespace
 
 /**
  * @note Address: 0x800EE050
@@ -164,7 +164,7 @@ extern "C" void fn_800EE050(XObjSpider* spider, u32 frames)
 		spider->mSpeed = 0.0f;
 		if (playerDistance <= DETECT_DISTANCE) {
 			spider->mTargetHeading = spider->mHeading;
-			spider->mCounter = (rand() % 30 + 30) / frames;
+			spider->mCounter       = (rand() % 30 + 30) / frames;
 			++spider->mPhase;
 			spider->_98C = spider->mTargetHeading;
 		}
@@ -175,7 +175,7 @@ extern "C" void fn_800EE050(XObjSpider* spider, u32 frames)
 			break;
 		}
 
-		spider->mHeading = HeadingTo(spider, playerPos);
+		spider->mHeading     = HeadingTo(spider, playerPos);
 		const f32 difference = spider->mTargetHeading - spider->mHeading;
 		if (difference > PI) {
 			spider->mHeading += TWO_PI;
@@ -196,10 +196,10 @@ extern "C" void fn_800EE050(XObjSpider* spider, u32 frames)
 			spider->mTurnSpeed = 0.0f;
 			PlayAnimation(spider, 9);
 			spider->mTurnSpeed = NORMAL_TURN_SPEED;
-			spider->mPhase = RAISE_GUARD;
+			spider->mPhase     = RAISE_GUARD;
 		} else if (playerDistance > DETECT_DISTANCE) {
 			spider->mTurnSpeed = NORMAL_TURN_SPEED;
-			spider->mPhase = WAIT_FOR_PLAYER;
+			spider->mPhase     = WAIT_FOR_PLAYER;
 		}
 		break;
 	}
@@ -212,7 +212,7 @@ extern "C" void fn_800EE050(XObjSpider* spider, u32 frames)
 		break;
 	case SELECT_ATTACK: {
 		spider->mHeading = HeadingTo(spider, playerPos);
-		const f32 turn = spider->mHeading - spider->mTargetHeading;
+		const f32 turn   = spider->mHeading - spider->mTargetHeading;
 		if (AnimationEnding(spider, frames)) {
 			if (turn < 0.0f) {
 				PlayAnimation(spider, 14, TRUE);
@@ -232,26 +232,26 @@ extern "C" void fn_800EE050(XObjSpider* spider, u32 frames)
 		if (playerDistance <= CHARGE_DISTANCE && AttackVisible(spider)) {
 			PlayAnimation(spider, 26);
 			spider->mTravelTarget = playerPos;
-			spider->mHeading = HeadingTo(spider, spider->mTravelTarget);
-			spider->mPhase = PREPARE_CHARGE;
+			spider->mHeading      = HeadingTo(spider, spider->mTravelTarget);
+			spider->mPhase        = PREPARE_CHARGE;
 		}
 		break;
 	}
 	case LOWER_GUARD:
 		spider->mHeading = HeadingTo(spider, playerPos);
-		spider->mSpeed = 0.0f;
+		spider->mSpeed   = 0.0f;
 		if (AnimationEnding(spider, frames)) {
 			PlayAnimation(spider, 1);
 			spider->mTargetHeading = spider->mHeading;
-			spider->mPhase = TURN_TOWARD_PLAYER;
+			spider->mPhase         = TURN_TOWARD_PLAYER;
 		}
 		break;
 	case PREPARE_CHARGE:
 		if (AnimationEnding(spider, frames)) {
 			spider->mTravelTarget = playerPos;
-			spider->mHeading = HeadingTo(spider, spider->mTravelTarget);
+			spider->mHeading      = HeadingTo(spider, spider->mTravelTarget);
 			PlayAnimation(spider, 11, FALSE, 2.0f);
-			spider->mSpeed = 1.25f;
+			spider->mSpeed   = 1.25f;
 			spider->mCounter = 24 * frames;
 			spider->mFlags.mFlags |= CHARGE_CONTACT;
 			spider->mPhase = CHARGE;
@@ -271,7 +271,7 @@ extern "C" void fn_800EE050(XObjSpider* spider, u32 frames)
 				}
 				StopCharge(spider);
 				spider->mRumbleState = 1;
-				spider->mPhase = END_CHARGE;
+				spider->mPhase       = END_CHARGE;
 				break;
 			}
 		}
@@ -285,9 +285,9 @@ extern "C" void fn_800EE050(XObjSpider* spider, u32 frames)
 		break;
 	case END_CHARGE:
 		if (AnimationEnding(spider, frames)) {
-			spider->mHome = spider->mMoveTranslate;
+			spider->mHome      = spider->mMoveTranslate;
 			spider->mTurnSpeed = NORMAL_TURN_SPEED;
-			spider->mPhase = WAIT_FOR_PLAYER;
+			spider->mPhase     = WAIT_FOR_PLAYER;
 		}
 		break;
 	case FINISH_MOVING_TO_TARGET:
@@ -297,7 +297,7 @@ extern "C" void fn_800EE050(XObjSpider* spider, u32 frames)
 			if (AnimationEnding(spider, frames)) {
 				PlayAnimation(spider, 1);
 				spider->mCounter = 0;
-				spider->mPhase = WAIT_FOR_PLAYER;
+				spider->mPhase   = WAIT_FOR_PLAYER;
 			}
 		}
 		break;
@@ -308,8 +308,8 @@ extern "C" void fn_800EE050(XObjSpider* spider, u32 frames)
 			spider->mHeading = spider->mTurnReturnHeading;
 			PlayAnimation(spider, 15);
 			spider->mTargetHeading = spider->mHeading;
-			spider->mTurnSpeed = NORMAL_TURN_SPEED;
-			spider->mPhase = TURN_TOWARD_PLAYER;
+			spider->mTurnSpeed     = NORMAL_TURN_SPEED;
+			spider->mPhase         = TURN_TOWARD_PLAYER;
 		}
 		break;
 	case WAIT_FOR_REACH_FRAME:
@@ -337,9 +337,9 @@ extern "C" void fn_800EE050(XObjSpider* spider, u32 frames)
 	case FACE_BLOCKER:
 		if (AnimationEnding(spider, frames)) {
 			PlayAnimation(spider, 8);
-			const XObjPool& pool = game.mPools[14];
+			const XObjPool& pool      = game.mPools[14];
 			const XObjSpider* blocker = (const XObjSpider*)(pool.mObjects + spider->mBlockingSpiderIndex * pool.mStride);
-			spider->mHeading = HeadingTo(spider, blocker->mMoveTranslate);
+			spider->mHeading          = HeadingTo(spider, blocker->mMoveTranslate);
 			PickBackingDestination(spider);
 			spider->mCounter = 24 / frames;
 			BackAway(spider);
@@ -348,8 +348,7 @@ extern "C" void fn_800EE050(XObjSpider* spider, u32 frames)
 		break;
 	case BACK_AWAY:
 		UpdateWalkingSound(spider);
-		if ((fn_800EF854(&spider->mTravelTarget, &spider->mMoveTranslate) <= 2.0f || --spider->mCounter < 0)
-		    && !fn_800EBBF0(spider)) {
+		if ((fn_800EF854(&spider->mTravelTarget, &spider->mMoveTranslate) <= 2.0f || --spider->mCounter < 0) && !fn_800EBBF0(spider)) {
 			spider->mSpeed = 0.0f;
 			if (AnimationEnding(spider, frames)) {
 				PlayAnimation(spider, 1);
@@ -369,9 +368,9 @@ extern "C" void fn_800EE050(XObjSpider* spider, u32 frames)
 	case START_APPROACH:
 		PlayAnimation(spider, 2, FALSE, 2.0f);
 		spider->mTravelTarget = playerPos;
-		spider->mHeading = HeadingTo(spider, spider->mTravelTarget);
-		spider->mCounter = (rand() % 32 + 32) / frames;
-		spider->mSpeed = 1.0f;
+		spider->mHeading      = HeadingTo(spider, spider->mTravelTarget);
+		spider->mCounter      = (rand() % 32 + 32) / frames;
+		spider->mSpeed        = 1.0f;
 		++spider->mPhase;
 		break;
 	case APPROACH: {
@@ -381,7 +380,7 @@ extern "C" void fn_800EE050(XObjSpider* spider, u32 frames)
 			spider->mSpeed = 0.0f;
 			PlayAnimation(spider, 9);
 			spider->mTurnSpeed = NORMAL_TURN_SPEED;
-			spider->mPhase = RAISE_GUARD;
+			spider->mPhase     = RAISE_GUARD;
 			break;
 		}
 		// The guard radius already covers the retail 2-unit arrival check.

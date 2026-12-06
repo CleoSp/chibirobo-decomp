@@ -13,25 +13,25 @@ extern "C" XObjActorToy::StateFunc TOY_INITIAL_STATE;
 extern "C" void fn_80121B08(XObjActorToy* toy)
 {
 	toy->mActorStatus.mFlags = 0;
-	toy->_2098.mFlags = 0;
-	toy->_C84.mFlags = 0;
-	toy->_980 = 0.0f;
-	toy->_984 = 0.0f;
-	toy->_988 = 0.0f;
-	toy->mState = TOY_INITIAL_STATE;
+	toy->_2098.mFlags        = 0;
+	toy->_C84.mFlags         = 0;
+	toy->_980                = 0.0f;
+	toy->_984                = 0.0f;
+	toy->_988                = 0.0f;
+	toy->mState              = TOY_INITIAL_STATE;
 	fn_8010706C(toy);
 
 	const UnkStageObj& placement = *toy->mCoord._00;
-	toy->mMoveTranslate.x = placement.mPos[0] / 100.0f;
-	toy->mMoveTranslate.y = placement.mPos[1] / 100.0f;
-	toy->mMoveTranslate.z = placement.mPos[2] / 100.0f;
+	toy->mMoveTranslate.x        = placement.mPos[0] / 100.0f;
+	toy->mMoveTranslate.y        = placement.mPos[1] / 100.0f;
+	toy->mMoveTranslate.z        = placement.mPos[2] / 100.0f;
 	toy->SetPos(toy->mMoveTranslate, 0);
 
 	for (s32 i = 0; i < ARRAY_SIZE(toy->mAttachments); ++i) {
 		XObjActorToy::Attachment& attachment = toy->mAttachments[i];
-		attachment.mPlacementIndex = -1;
-		attachment.mState = XObjActorToy::Attachment::EMPTY;
-		attachment.mObject = NULL;
+		attachment.mPlacementIndex           = -1;
+		attachment.mState                    = XObjActorToy::Attachment::EMPTY;
+		attachment.mObject                   = NULL;
 	}
 
 	switch (toy->GetKind()) {

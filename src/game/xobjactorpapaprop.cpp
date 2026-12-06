@@ -13,10 +13,10 @@ CVec fn_800621E0(XObj* object);
 }
 
 namespace {
-const u64 OBJECT_IN_USE = 1ULL;
+const u64 OBJECT_IN_USE      = 1ULL;
 const u64 MODEL_READ_PENDING = 0x0040000000000000ULL;
-const u64 USE_OBJECT_FLOORS = 0x0200000000000000ULL;
-const u32 ACTOR_BUSY = 0x2000;
+const u64 USE_OBJECT_FLOORS  = 0x0200000000000000ULL;
+const u32 ACTOR_BUSY         = 0x2000;
 
 bool CanLoadProp(CGame& game)
 {
@@ -36,7 +36,7 @@ bool CanLoadProp(CGame& game)
 	}
 	return true;
 }
-}
+} // namespace
 
 // Member callback used by the prop load command.
 /**

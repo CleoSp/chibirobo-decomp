@@ -56,23 +56,23 @@ static inline void ResetPlugForLadder(XObjChr* const& player, bool ready)
 static inline void RememberLadderApproach(XActLadder* action, f32 forward)
 {
 	const XObjChr* player = action->mOwner;
-	const XObj* target = action->mTarget;
-	Vec position = { player->mMoveTranslate.x, 0.0f, player->mMoveTranslate.z };
-	Vec anchor = { target->mMoveTranslate.x, 0.0f, target->mMoveTranslate.z };
-	Vec offset = { 0.0f, 0.0f, forward };
+	const XObj* target    = action->mTarget;
+	Vec position          = { player->mMoveTranslate.x, 0.0f, player->mMoveTranslate.z };
+	Vec anchor            = { target->mMoveTranslate.x, 0.0f, target->mMoveTranslate.z };
+	Vec offset            = { 0.0f, 0.0f, forward };
 	Mtx rotation;
 	PSMTXRotRad(rotation, 'y', target->mMoveRotate.y);
 	PSMTXMultVec(rotation, &offset, &offset);
 	PSVECAdd(&anchor, &offset, &anchor);
 
-	action->mApproachAnchor = anchor;
+	action->mApproachAnchor   = anchor;
 	action->mApproachDistance = PSVECDistance(&anchor, &position);
-	action->mApproachYaw = (f32)atan2(position.x - anchor.x, position.z - anchor.z);
+	action->mApproachYaw      = (f32)atan2(position.x - anchor.x, position.z - anchor.z);
 }
 
 static inline void TrackLadderAnchor(XActLadder* action)
 {
-	const XObj* target = action->mTarget;
+	const XObj* target  = action->mTarget;
 	const CVec movement = target->mMoveTranslate - target->_264;
 	action->mApproachAnchor.x += movement.x;
 	action->mApproachAnchor.z += movement.z;
@@ -102,7 +102,7 @@ static inline void StandAfterLadder(XActLadder* action)
 {
 	XObjChr* player = action->mOwner;
 	SetLadderAnimation(player, 0x11, 0.0f);
-	player->_A2C = 3;
+	player->_A2C   = 3;
 	action->mState = XActLadder::IDLE;
 }
 
@@ -125,7 +125,7 @@ extern "C" void fn_800C7BC4(XActLadder* action, s32 anim, HSD_AObj* animation, u
 	switch (action->mState) {
 	case XActLadder::MOUNT_FROM_BOTTOM:
 	case XActLadder::MOUNT_FROM_TOP: {
-		const bool fromTop = action->mState == XActLadder::MOUNT_FROM_TOP;
+		const bool fromTop  = action->mState == XActLadder::MOUNT_FROM_TOP;
 		const s32 mountAnim = fromTop ? 0x6D : 0x66;
 		if (anim != mountAnim) {
 			SetLadderAnimation(player, mountAnim, 0.0f);
@@ -161,7 +161,7 @@ extern "C" void fn_800C7BC4(XActLadder* action, s32 anim, HSD_AObj* animation, u
 			if (action->mTarget != NULL) {
 				if (action->mTarget->mFloors[action->mTargetFloor].mId == 0) {
 					const Vec anchor = fn_800D5190(action);
-					const f32 yaw = (f32)atan2(anchor.x - player->mMoveTranslate.x, anchor.z - player->mMoveTranslate.z);
+					const f32 yaw    = (f32)atan2(anchor.x - player->mMoveTranslate.x, anchor.z - player->mMoveTranslate.z);
 					player->SetRotationY(PI + yaw, 0);
 				} else {
 					player->SetRotationY(action->mTarget->mMoveRotate.y, 0);
@@ -173,8 +173,8 @@ extern "C" void fn_800C7BC4(XActLadder* action, s32 anim, HSD_AObj* animation, u
 				SetLadderAnimation(player, 0x87, 1.0f, TRUE, lastFrame);
 				player->UpdateAnim(0);
 
-				s32 path = lbl_806601A8;
-				const CVec joint = fn_8007E7C8(player, 1, &path);
+				s32 path          = lbl_806601A8;
+				const CVec joint  = fn_8007E7C8(player, 1, &path);
 				const CVec offset = joint - player->mMoveTranslate;
 				player->SetTranslateX(player->mMoveTranslate.x - offset.x, 0);
 				player->SetTranslateZ(player->mMoveTranslate.z - offset.z, 0);
@@ -184,15 +184,15 @@ extern "C" void fn_800C7BC4(XActLadder* action, s32 anim, HSD_AObj* animation, u
 			}
 			ResetPlugForLadder(player, true);
 		} else if (LadderAnimationFinished(animation)) {
-			s32 rotationPath = lbl_806601AC;
-			HSD_JObj* joint = fn_800B2764(player, 1, &rotationPath);
+			s32 rotationPath   = lbl_806601AC;
+			HSD_JObj* joint    = fn_800B2764(player, 1, &rotationPath);
 			const f32 jointYaw = HSD_JObjGetRotationY(joint);
 			player->SetRotationY(HSD_JObjGetRotationY(player->mJObj) + jointYaw, 0);
 			fn_800C9B74(joint, 0.0f);
 
-			s32 positionPath = lbl_806601B0;
+			s32 positionPath    = lbl_806601B0;
 			const CVec position = fn_8007E7C8(player, 1, &positionPath);
-			const CVec offset = position - player->mMoveTranslate;
+			const CVec offset   = position - player->mMoveTranslate;
 			JOBJ_H_ASSERT_TEXT(762, player->mJObj != NULL, "jobj");
 			const Vec correction = { -offset.x, offset.y, -offset.z };
 			player->SetPos(player->mMoveTranslate + correction, 0);
@@ -201,7 +201,7 @@ extern "C" void fn_800C7BC4(XActLadder* action, s32 anim, HSD_AObj* animation, u
 			s32 resetPath = lbl_806601B4;
 			fn_8009F4F8(player, 1, &resetPath, 0.0f, 0.0f, 0.0f);
 			SetLadderAnimation(player, 0x68, 1.0f);
-			action->mState = XActLadder::CLIMBING;
+			action->mState         = XActLadder::CLIMBING;
 			action->mMoveDirection = 0;
 		} else if (action->mTarget != NULL) {
 			TrackLadderAnchor(action);
@@ -222,7 +222,7 @@ extern "C" void fn_800C7BC4(XActLadder* action, s32 anim, HSD_AObj* animation, u
 				return;
 
 			s32 samplePath = lbl_806601B8;
-			CVec offset = fn_800BAD80(player, 1, &samplePath);
+			CVec offset    = fn_800BAD80(player, 1, &samplePath);
 			if (offset.y < 0.0f)
 				offset.y = (f32)(s32)(offset.y - 0.5f);
 			s32 translatePath = lbl_806601BC;
@@ -230,14 +230,14 @@ extern "C" void fn_800C7BC4(XActLadder* action, s32 anim, HSD_AObj* animation, u
 			SnapToLadderJoint(player, lbl_806601C0, lbl_806601C4);
 		}
 
-		const bool firstGrip = anim == 0x69 || anim == 0x6B;
+		const bool firstGrip  = anim == 0x69 || anim == 0x6B;
 		const bool secondGrip = anim == 0x6A || anim == 0x6C;
 		if (action->mMoveDirection == 1) {
 			bool reachedTop = false;
 			if (action->mTarget != NULL) {
-				s32 path = changingRung ? lbl_806601C8 : lbl_806601CC;
+				s32 path         = changingRung ? lbl_806601C8 : lbl_806601CC;
 				const CVec joint = fn_8007E7C8(player, 1, &path);
-				reachedTop = joint.y + 14.0f >= action->mTarget->_6FC[0];
+				reachedTop       = joint.y + 14.0f >= action->mTarget->_6FC[0];
 			}
 			if (reachedTop) {
 				action->mState = XActLadder::LEAVE_AT_TOP;
@@ -265,7 +265,7 @@ extern "C" void fn_800C7BC4(XActLadder* action, s32 anim, HSD_AObj* animation, u
 
 	case XActLadder::LEAVE_AT_TOP:
 	case XActLadder::LEAVE_AT_BOTTOM: {
-		const bool atTop = action->mState == XActLadder::LEAVE_AT_TOP;
+		const bool atTop    = action->mState == XActLadder::LEAVE_AT_TOP;
 		const s32 firstAnim = atTop ? 0x6E : 0x70;
 		if (anim == firstAnim || anim == firstAnim + 1) {
 			if (LadderAnimationFinished(animation)) {
@@ -296,7 +296,7 @@ extern "C" void fn_800C7BC4(XActLadder* action, s32 anim, HSD_AObj* animation, u
 			if (LadderAnimationFinished(animation)) {
 				SnapToLadderJoint(player, lbl_806601E0, lbl_806601E4);
 				if (player->GetAttachment() == ATTACHMENT_COPTER) {
-					action->mState = XActLadder::IDLE;
+					action->mState         = XActLadder::IDLE;
 					player->mCopter.mState = XActCopter::DESCEND;
 				} else {
 					SetLadderAnimation(player, 0x74, 1.0f, TRUE);

@@ -12,8 +12,8 @@ void PSMTXRotRad(Mtx matrix, char axis, f32 angle);
 }
 
 static const u64 TIP_WHEN_UNSUPPORTED = 0x0000004000000000ULL;
-static const u64 TIPPING = 0x1000000000000000ULL;
-static const f32 PUSH_EDGE_TOLERANCE = 0.1f * DEG2RAD;
+static const u64 TIPPING              = 0x1000000000000000ULL;
+static const f32 PUSH_EDGE_TOLERANCE  = 0.1f * DEG2RAD;
 
 enum PushSide {
 	PUSH_SIDE_OTHER,
@@ -50,7 +50,7 @@ static inline void StandAfterPush(XActPush* action, f32 blend)
 {
 	XObjChr* player = action->mOwner;
 	PlayPushAnimation(player, 0x11, blend);
-	player->_A2C = 3;
+	player->_A2C   = 3;
 	action->mState = XActPush::IDLE;
 }
 
@@ -58,10 +58,10 @@ static inline void TipPushedObject(XObj* target, PushSide side)
 {
 	target->mStatus.mFlags |= TIPPING;
 	const XObjFloor& floor = *target->mFloors;
-	const Vec extent = { floor._14[0] / 100.0f, floor._14[1] / 100.0f, floor._14[2] / 100.0f };
-	Vec rotation = target->mMoveRotate;
-	Vec speed = target->mMoveRotate.mSpeed;
-	const f32 width = 2.0f / sqrtf(3.0f);
+	const Vec extent       = { floor._14[0] / 100.0f, floor._14[1] / 100.0f, floor._14[2] / 100.0f };
+	Vec rotation           = target->mMoveRotate;
+	Vec speed              = target->mMoveRotate.mSpeed;
+	const f32 width        = 2.0f / sqrtf(3.0f);
 
 	// Retail defines horizontal offsets only for its four edge angles.
 	// The comparison build retains the object's offsets outside those ranges.
@@ -116,24 +116,24 @@ extern "C" void fn_800C494C(XActPush* action, u32)
 	if (action->_24 == XActPush::CAPTURE_GRIP) {
 		target->mStatus.mFlags |= XActPush::TARGET_HELD;
 		const CVec hand = GetPlayerCarryJointWorldPosition(action->mOwner);
-		action->_10 = target->mMoveTranslate - hand;
+		action->_10     = target->mMoveTranslate - hand;
 	} else if (action->_24 == XActPush::FOLLOW_GRIP) {
-		const CVec hand = GetPlayerCarryJointWorldPosition(action->mOwner);
-		XObj* edgeObject = action->mTarget;
+		const CVec hand      = GetPlayerCarryJointWorldPosition(action->mOwner);
+		XObj* edgeObject     = action->mTarget;
 		const XObjEdge& edge = edgeObject->mEdges[edgeObject->_784];
-		CObjVec& position = action->mOwner->mMoveTranslate;
-		Vec from = { edgeObject->mMoveTranslate.x + edge.mFrom.x, position.y, edgeObject->mMoveTranslate.z + edge.mFrom.z };
-		Vec to = { edgeObject->mMoveTranslate.x + edge.mTo.x, position.y, edgeObject->mMoveTranslate.z + edge.mTo.z };
+		CObjVec& position    = action->mOwner->mMoveTranslate;
+		Vec from             = { edgeObject->mMoveTranslate.x + edge.mFrom.x, position.y, edgeObject->mMoveTranslate.z + edge.mFrom.z };
+		Vec to               = { edgeObject->mMoveTranslate.x + edge.mTo.x, position.y, edgeObject->mMoveTranslate.z + edge.mTo.z };
 		CVec normal;
 		fn_8018E824(&position, &from, &to, &normal);
-		const f32 yaw = WrapAngle((f32)atan2(normal.x, normal.z));
+		const f32 yaw      = WrapAngle((f32)atan2(normal.x, normal.z));
 		const f32 localYaw = WrapAngle(yaw - edgeObject->mMoveRotate.y);
 
 		Mtx rotation;
 		PSMTXRotRad(rotation, 'y', localYaw);
 		CVec direction(0.0f, 0.0f, action->mMoveDirection);
 		PSMTXMultVec(rotation, &direction, &direction);
-		const bool alongX = NearEdgeAngle(localYaw, HALF_PI) || NearEdgeAngle(localYaw, 3.0f * HALF_PI);
+		const bool alongX      = NearEdgeAngle(localYaw, HALF_PI) || NearEdgeAngle(localYaw, 3.0f * HALF_PI);
 		action->mTargetClamped = fn_8008ADA0(target, &direction, alongX ? 1 : 2, hand.x + action->_10.x, hand.z + action->_10.z);
 
 		CVec movement = target->mMoveTranslate - target->_264;
@@ -164,7 +164,7 @@ extern "C" void fn_800C5270(XActPush* action, s32 anim, HSD_AObj* animation, u32
 			if (animation->flags & (AOBJ_NO_ANIM | AOBJ_REWINDED)) {
 				PlayPushAnimation(player, 0x3F, 1.0f);
 				action->mState = XActPush::HOLDING;
-				action->_24 = XActPush::CAPTURE_GRIP;
+				action->_24    = XActPush::CAPTURE_GRIP;
 			}
 		} else if (action->mTarget != NULL) {
 			const f32 yaw = fn_8008DF34(action->mTarget, &player->mMoveTranslate, action->mTargetFloor, TRUE, NULL, NULL);

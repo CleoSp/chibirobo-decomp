@@ -10,17 +10,17 @@ void fn_8012527C(XObjActorJenny* jenny);
 }
 
 namespace {
-const u64 DRAW_OBJECT = 0x10000ULL;
-const u64 SCRIPTED_ANIMATION = 0x0008000000000000ULL;
+const u64 DRAW_OBJECT             = 0x10000ULL;
+const u64 SCRIPTED_ANIMATION      = 0x0008000000000000ULL;
 const u32 CARRY_CHIBI_WITH_OFFSET = 0x200U;
-const u32 CARRY_CHIBI = 0x100U;
-const u32 CHIBI_CARRIED = 0x40000000U;
-const u32 CHIBI_ON_FOOT = 0x20000007U;
+const u32 CARRY_CHIBI             = 0x100U;
+const u32 CHIBI_CARRIED           = 0x40000000U;
+const u32 CHIBI_ON_FOOT           = 0x20000007U;
 
 // Byte offsets into Jenny's retail model constants.
 const s32 RELEASE_NEAR_PATH = 0x48 / sizeof(s32);
-const s32 RELEASE_FAR_PATH = 0x60 / sizeof(s32);
-const s32 RELEASE_PATH = 0x78 / sizeof(s32);
+const s32 RELEASE_FAR_PATH  = 0x60 / sizeof(s32);
+const s32 RELEASE_PATH      = 0x78 / sizeof(s32);
 
 inline void SelectProp(XObjActorJenny* jenny)
 {
@@ -52,7 +52,7 @@ inline void SelectProp(XObjActorJenny* jenny)
 	}
 
 	const XObjPool& pool = lbl_8025C400.mPools[kind == 0x401 ? 19 : 5];
-	const s32 count = kind == 0x401 ? 288 : 64;
+	const s32 count      = kind == 0x401 ? 288 : 64;
 	for (s32 i = 0; i < count; ++i) {
 		XObj* prop = reinterpret_cast<XObj*>(pool.mObjects + i * pool.mStride);
 		if (prop->GetKind() == kind) {
@@ -63,7 +63,7 @@ inline void SelectProp(XObjActorJenny* jenny)
 	}
 }
 
-}
+} // namespace
 
 // Keep the two rounding steps in the midpoint used by the release command.
 #pragma push
@@ -76,7 +76,7 @@ inline void SelectProp(XObjActorJenny* jenny)
  */
 extern "C" void fn_80125514(XObjActorJenny* jenny)
 {
-	CGame& game = lbl_8025C400;
+	CGame& game     = lbl_8025C400;
 	XObjChr* player = game.mPlayer;
 	if (jenny->mActorStatus.mFlags & 2) {
 		jenny->mActorStatus.mFlags &= ~2U;
@@ -100,7 +100,7 @@ extern "C" void fn_80125514(XObjActorJenny* jenny)
 		if (argument == 1) {
 			jenny->mActorStatus.mFlags |= carryFlag;
 			player->_980.mFlags = CHIBI_CARRIED;
-			player->mPadReset = FALSE;
+			player->mPadReset   = FALSE;
 			player->SetAnim(1, FALSE, NULL, NULL, NULL, 0.0f, 1.0f, 0.0f, 10.0f);
 			break;
 		}
@@ -122,13 +122,13 @@ extern "C" void fn_80125514(XObjActorJenny* jenny)
 		}
 		player->SetPos(position, 0);
 		player->_980.mFlags = CHIBI_ON_FOOT;
-		player->mPadReset = TRUE;
+		player->mPadReset   = TRUE;
 		break;
 	}
 	case 7: {
-		HSD_AnimJoint* joint = jenny->vfF0(argument);
+		HSD_AnimJoint* joint       = jenny->vfF0(argument);
 		HSD_MatAnimJoint* material = jenny->vfF4(jenny->mCmd[2]);
-		HSD_ShapeAnimJoint* shape = jenny->vfF8(argument);
+		HSD_ShapeAnimJoint* shape  = jenny->vfF8(argument);
 		jenny->SetAnim(0, TRUE, joint, material, shape, 0.0f, 1.0f, 1.0f, 10.0f);
 		jenny->mStatus.mFlags |= SCRIPTED_ANIMATION;
 		break;

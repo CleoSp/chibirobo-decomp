@@ -27,13 +27,13 @@ public:
 	typedef void (XObjArmy::*Func)();
 
 	enum Flags {
-		IGNORE_HITS = 0x1,
-		SPECIAL_FLOOR = 0x2,
-		QUIET_SHOTS = 0x80,
+		IGNORE_HITS       = 0x1,
+		SPECIAL_FLOOR     = 0x2,
+		QUIET_SHOTS       = 0x80,
 		FULL_SOUND_VOLUME = 0x100,
 	};
 	enum EncounterFlags {
-		SHOT_HIT = 0x1,
+		SHOT_HIT    = 0x1,
 		SKIP_ANIM_7 = 0x2,
 	};
 

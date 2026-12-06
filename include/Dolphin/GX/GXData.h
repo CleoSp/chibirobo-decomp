@@ -40,13 +40,8 @@ typedef enum _CPClear {
 // size: 0x5B0
 typedef struct _GXData {
 	// Bypass and vertex info
-	union {
-		struct {
-			u16 vNumNot;   // _000, !(# flush verts to send)
-			u16 bpSentNot; // _002, !(bypass reg sent last?)
-		};
-		u32 flushFlags;  // _000, both flags as one word
-	};
+	u16 vNumNot;   // _000, !(# flush verts to send)
+	u16 bpSentNot; // _002, !(bypass reg sent last?)
 	u16 vNum;      // _004, # flush verts to send
 	u16 vLim;      // _006, max vert size
 
@@ -245,7 +240,9 @@ static inline u32 GXReadPIReg(u32 addrLo, u32 addrHi)
 ////////////////////////////////////////////
 
 /////////// OTHER USEFUL DEFINES ///////////
-#define GX_CHECK_FLUSH() (gx->flushFlags == 0)
+// useful define to check first two GXData members together
+// used in GXDisplayList, saves having a union in the struct
+#define GX_CHECK_FLUSH() (!(*(u32*)(&gx->vNumNot)))
 
 // do the damn rlwimi thing
 #define FAST_FLAG_SET(regOrg, newFlag, shift, size)                                                                \

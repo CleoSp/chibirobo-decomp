@@ -7,9 +7,9 @@
 extern "C" s32 lbl_80660268;
 
 namespace {
-const s32 MODEL_MOUNT_COMMAND = 100;
+const s32 MODEL_MOUNT_COMMAND   = 100;
 const s32 FIRST_NAMED_OBJECT_ID = 10000;
-}
+} // namespace
 
 /**
  * @note Address: 0x800F2454
@@ -34,7 +34,7 @@ extern "C" s32 fn_800F2454(XObjSpider* spider, s32 count, s32* args)
 			if (mount.mObject != NULL) {
 				HSD_JObjClearMtxFlags(mount.mObject->mJObj);
 				mount.mObject = NULL;
-				mount.mJoint = NULL;
+				mount.mJoint  = NULL;
 			}
 		}
 		return 0;
@@ -53,8 +53,8 @@ extern "C" s32 fn_800F2454(XObjSpider* spider, s32 count, s32* args)
 #endif
 	spider->mFlags.mFlags |= XObjSpider::UPDATE_MODEL_MOUNTS;
 	SpiderModelMount& mount = spider->mModelMounts[slot];
-	CGame& game = lbl_8025C400;
-	const s16 objectId = (s16)args[1];
+	CGame& game             = lbl_8025C400;
+	const s16 objectId      = (s16)args[1];
 	if (args[1] < FIRST_NAMED_OBJECT_ID) {
 		mount.mObject = game.mObjects[objectId];
 	} else {
@@ -115,5 +115,9 @@ extern "C" void fn_800F29A4(XObjSpider* spider)
 }
 
 // The original vtable has empty vfCC and vfC8 callbacks.
-extern "C" void fn_800F2E3C(XObjSpider*) { }
-extern "C" void fn_800F2E40(XObjSpider*) { }
+extern "C" void fn_800F2E3C(XObjSpider*)
+{
+}
+extern "C" void fn_800F2E40(XObjSpider*)
+{
+}

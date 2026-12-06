@@ -49,75 +49,75 @@ extern "C" BOOL IsPlayerActionMoveDirection(const XAction* action, s32 wanted);
 
 // Object pose states driven by the lift animation controller.
 enum CarryMode {
-	CARRY_IDLE = 0,
-	CARRY_START_PICKUP = 1,
-	CARRY_BLEND_PICKUP = 2,
-	CARRY_FINISH_PICKUP = 3,
-	CARRY_FOLLOW = 4,
-	CARRY_PUT_DOWN = 5,
-	CARRY_CONNECT_PLUG = 6,
-	CARRY_DISCONNECT_PLUG = 7,
-	CARRY_CONNECT_PLUG_ALT = 8,
-	CARRY_PLUG_WAIT = 9,
-	CARRY_DISCONNECT_PLUG_ALT = 10,
-	CARRY_CONNECT_PLUG_0400 = 11,
-	CARRY_FOLLOW_CONNECTED_PLUG = 12,
-	CARRY_DISCONNECT_PLUG_0400 = 13,
-	CARRY_FINISH_PICKUP_ALT = 14,
-	CARRY_COLLECT_ITEM = 15,
-	CARRY_USE_HAND_MATRIX = 16,
-	CARRY_RELEASE_ITEM = 17,
-	CARRY_USE_HAND_MATRIX_ALT = 18,
-	CARRY_CLEAR_HAND_MATRIX = 19,
+	CARRY_IDLE                    = 0,
+	CARRY_START_PICKUP            = 1,
+	CARRY_BLEND_PICKUP            = 2,
+	CARRY_FINISH_PICKUP           = 3,
+	CARRY_FOLLOW                  = 4,
+	CARRY_PUT_DOWN                = 5,
+	CARRY_CONNECT_PLUG            = 6,
+	CARRY_DISCONNECT_PLUG         = 7,
+	CARRY_CONNECT_PLUG_ALT        = 8,
+	CARRY_PLUG_WAIT               = 9,
+	CARRY_DISCONNECT_PLUG_ALT     = 10,
+	CARRY_CONNECT_PLUG_0400       = 11,
+	CARRY_FOLLOW_CONNECTED_PLUG   = 12,
+	CARRY_DISCONNECT_PLUG_0400    = 13,
+	CARRY_FINISH_PICKUP_ALT       = 14,
+	CARRY_COLLECT_ITEM            = 15,
+	CARRY_USE_HAND_MATRIX         = 16,
+	CARRY_RELEASE_ITEM            = 17,
+	CARRY_USE_HAND_MATRIX_ALT     = 18,
+	CARRY_CLEAR_HAND_MATRIX       = 19,
 	CARRY_RELEASE_AFTER_ANIMATION = 20,
 };
 
 // picking things up and carrying them
 class XActLift : public XAction {
 public:
-	f32 _2C;                  // _2C, frame countdown during pickup and charging
-	CVec mCarryOffset;        // _30, from the carry joint to the target at pickup
-	f32 mCarryYawOffset;      // _40, initial difference from the player's yaw
-	u32 _44;                  // _44
-	s16 _48;                  // _48, requested attachment item ID, -1 when absent
-	u8 _4A[2];                // _4A
-	XObj* mPendingItem;       // _4C, attachment being loaded
-	XObj* mPlugEventObject;   // _50, script object associated with the plug action
-	u32 _54;                  // _54, copied to XObjPlug's _D3C
-	f32 mPlugChargeStep;      // _58, power passed to the object this frame
-	s32 mBrushEffectId;       // _5C
+	f32 _2C;                     // _2C, frame countdown during pickup and charging
+	CVec mCarryOffset;           // _30, from the carry joint to the target at pickup
+	f32 mCarryYawOffset;         // _40, initial difference from the player's yaw
+	u32 _44;                     // _44
+	s16 _48;                     // _48, requested attachment item ID, -1 when absent
+	u8 _4A[2];                   // _4A
+	XObj* mPendingItem;          // _4C, attachment being loaded
+	XObj* mPlugEventObject;      // _50, script object associated with the plug action
+	u32 _54;                     // _54, copied to XObjPlug's _D3C
+	f32 mPlugChargeStep;         // _58, power passed to the object this frame
+	s32 mBrushEffectId;          // _5C
 	HSD_Generator* mBrushEffect; // _60
-	BOOL mBrushContactPending; // _64
-	s32 mMugEffectId;         // _68
-	HSD_Generator* mMugEffect; // _6C
-	s32 mSprayEffectId;       // _70
+	BOOL mBrushContactPending;   // _64
+	s32 mMugEffectId;            // _68
+	HSD_Generator* mMugEffect;   // _6C
+	s32 mSprayEffectId;          // _70
 	HSD_Generator* mSprayEffect; // _74
-	BOOL mSprayContactPending; // _78
+	BOOL mSprayContactPending;   // _78
 };
 STATIC_ASSERT(sizeof(XActLift) == 0x7C);
 
 class XActHang : public XAction {
 public:
 	enum State {
-		IDLE = 0,
-		APPROACH_LEDGE = 1,
-		TURN_TO_HANG = 2,
-		GRAB_FROM_JUMP = 3,
+		IDLE            = 0,
+		APPROACH_LEDGE  = 1,
+		TURN_TO_HANG    = 2,
+		GRAB_FROM_JUMP  = 3,
 		GRAB_TRANSITION = 4,
-		HANGING = 5,
-		CLIMB = 6,
-		CLIMB_ALT = 7,
-		FORCE_DROP = 8,
-		DROP = 9,
-		FALLING = 10,
-		LANDING = 11,
+		HANGING         = 5,
+		CLIMB           = 6,
+		CLIMB_ALT       = 7,
+		FORCE_DROP      = 8,
+		DROP            = 9,
+		FALLING         = 10,
+		LANDING         = 11,
 	};
 
 	BOOL mStickPointsAway; // _2C
-	Vec mTargetOffset;    // _30, player position relative to the target during the grab transition
-	Vec mFloorAnchor;     // _3C, planar pivot for moving around a round floor
-	f32 mFloorDistance;   // _48, planar distance to the pivot
-	u8 _4C[0x50 - 0x4C];  // _4C
+	Vec mTargetOffset;     // _30, player position relative to the target during the grab transition
+	Vec mFloorAnchor;      // _3C, planar pivot for moving around a round floor
+	f32 mFloorDistance;    // _48, planar distance to the pivot
+	u8 _4C[0x50 - 0x4C];   // _4C
 };
 STATIC_ASSERT(sizeof(XActHang) == 0x50);
 
@@ -126,26 +126,26 @@ extern "C" void fn_800CDBA8(XActHang* action);
 class XActJump : public XAction {
 public:
 	enum State {
-		IDLE = 0,
-		START_FALL = 1,
-		FALLING = 2,
-		FALL_FROM_LEDGE = 3,
-		MEDIUM_LANDING = 4,
-		HARD_LANDING = 5,
-		STUNNED = 6,
-		RECOVERING = 7,
-		LOW_STEP_START = 8,
-		LOW_STEP_RISE = 9,
-		LOW_STEP_FINISH = 10,
-		MID_STEP_START = 11,
-		MID_STEP_RISE = 12,
-		MID_STEP_FINISH = 13,
-		HIGH_STEP_START = 14,
-		HIGH_STEP_RISE = 15,
+		IDLE             = 0,
+		START_FALL       = 1,
+		FALLING          = 2,
+		FALL_FROM_LEDGE  = 3,
+		MEDIUM_LANDING   = 4,
+		HARD_LANDING     = 5,
+		STUNNED          = 6,
+		RECOVERING       = 7,
+		LOW_STEP_START   = 8,
+		LOW_STEP_RISE    = 9,
+		LOW_STEP_FINISH  = 10,
+		MID_STEP_START   = 11,
+		MID_STEP_RISE    = 12,
+		MID_STEP_FINISH  = 13,
+		HIGH_STEP_START  = 14,
+		HIGH_STEP_RISE   = 15,
 		HIGH_STEP_FINISH = 16,
-		FALL_FROM_STEP = 17,
-		LIGHT_LANDING = 18,
-		SHORT_LANDING = 19,
+		FALL_FROM_STEP   = 17,
+		LIGHT_LANDING    = 18,
+		SHORT_LANDING    = 19,
 	};
 
 	Vec mStepPosition;   // _2C, running X/Z position and starting Y
@@ -164,24 +164,24 @@ extern "C" void fn_800CA0B4(XActJump* action, s32 anim, HSD_AObj* animation, u32
 class XActLadder : public XAction {
 public:
 	enum State {
-		IDLE = 0,
+		IDLE              = 0,
 		MOUNT_FROM_BOTTOM = 1,
-		MOUNT_FROM_TOP = 2,
-		MOUNT_FROM_LEDGE = 3,
-		ENTER_CLIMB = 4,
-		CLIMBING = 5,
-		LEAVE_AT_TOP = 6,
-		LEAVE_AT_BOTTOM = 7,
-		FORCED_DROP = 8,
-		LET_GO = 9,
-		FALLING = 10,
-		LANDING = 11,
+		MOUNT_FROM_TOP    = 2,
+		MOUNT_FROM_LEDGE  = 3,
+		ENTER_CLIMB       = 4,
+		CLIMBING          = 5,
+		LEAVE_AT_TOP      = 6,
+		LEAVE_AT_BOTTOM   = 7,
+		FORCED_DROP       = 8,
+		LET_GO            = 9,
+		FALLING           = 10,
+		LANDING           = 11,
 	};
 
-	BOOL mDropRequested;    // _2C, B was pressed during the climb
-	Vec mApproachAnchor;    // _30, horizontal destination, follows the ladder
-	f32 mApproachDistance;  // _3C, distance remaining to the destination
-	f32 mApproachYaw;       // _40, heading from the destination toward Chibi
+	BOOL mDropRequested;   // _2C, B was pressed during the climb
+	Vec mApproachAnchor;   // _30, horizontal destination, follows the ladder
+	f32 mApproachDistance; // _3C, distance remaining to the destination
+	f32 mApproachYaw;      // _40, heading from the destination toward Chibi
 };
 STATIC_ASSERT(sizeof(XActLadder) == 0x44);
 
@@ -190,24 +190,24 @@ extern "C" void fn_800C7BC4(XActLadder* action, s32 anim, HSD_AObj* animation, u
 class XActRope : public XAction {
 public:
 	enum State {
-		IDLE = 0,
+		IDLE              = 0,
 		MOUNT_FROM_BOTTOM = 1,
-		MOUNT_FROM_TOP = 2,
-		MOUNT_FROM_LEDGE = 3,
-		ENTER_CLIMB = 4,
-		CLIMBING = 5,
-		LEAVE_AT_TOP = 6,
-		FORCED_DROP = 7,
-		LET_GO = 8,
-		FALLING = 9,
-		LANDING = 10,
-		HARD_LANDING = 11,
+		MOUNT_FROM_TOP    = 2,
+		MOUNT_FROM_LEDGE  = 3,
+		ENTER_CLIMB       = 4,
+		CLIMBING          = 5,
+		LEAVE_AT_TOP      = 6,
+		FORCED_DROP       = 7,
+		LET_GO            = 8,
+		FALLING           = 9,
+		LANDING           = 10,
+		HARD_LANDING      = 11,
 	};
 
 	enum MoveDirection {
-		SLIDE_DOWN = -1,
-		HOLD = 0,
-		CLIMB_UP = 1,
+		SLIDE_DOWN        = -1,
+		HOLD              = 0,
+		CLIMB_UP          = 1,
 		FINISH_CLIMB_STEP = 2,
 	};
 
@@ -222,16 +222,16 @@ extern "C" void fn_800C5B98(XActRope* action, s32 anim, HSD_AObj* animation, u32
 class XActPush : public XAction {
 public:
 	enum State {
-		IDLE = 0,
-		GRABBING = 1,
-		HOLDING = 2,
+		IDLE      = 0,
+		GRABBING  = 1,
+		HOLDING   = 2,
 		RELEASING = 3,
 	};
 
 	enum GripTracking {
 		STOP_TRACKING = 0,
-		CAPTURE_GRIP = 1,
-		FOLLOW_GRIP = 2,
+		CAPTURE_GRIP  = 1,
+		FOLLOW_GRIP   = 2,
 	};
 
 	enum MoveDirection {

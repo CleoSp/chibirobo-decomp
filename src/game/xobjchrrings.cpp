@@ -25,11 +25,11 @@ s32 fn_8009B9E0(OctaMenu* ring, BOOL readPad);
 
 #if defined(VERSION_JP)
 static const s32 RING_MARKER_TEXTURE = 108;
-static const s32 BUTTON_TEXTURE = 117;
+static const s32 BUTTON_TEXTURE      = 117;
 static const f32 BUTTON_TEXTURE_STEP = 1.0f / 14.0f;
 #else
 static const s32 RING_MARKER_TEXTURE = 110;
-static const s32 BUTTON_TEXTURE = 119;
+static const s32 BUTTON_TEXTURE      = 119;
 static const f32 BUTTON_TEXTURE_STEP = 1.0f / 17.0f;
 #endif
 
@@ -95,10 +95,10 @@ extern "C" void fn_80097378(XObjChrMenu* menu)
 			s32 mIconIndex;
 			const char* mText;
 		};
-		HelpLabel labels[] = { { 8, NULL }, { 5, NULL }, { 5, NULL } };
-		labels[0].mText    = GetLocalizedInterfaceText(9);
-		labels[1].mText    = GetLocalizedInterfaceText(10);
-		labels[2].mText    = GetLocalizedInterfaceText(11);
+		HelpLabel labels[]              = { { 8, NULL }, { 5, NULL }, { 5, NULL } };
+		labels[0].mText                 = GetLocalizedInterfaceText(9);
+		labels[1].mText                 = GetLocalizedInterfaceText(10);
+		labels[2].mText                 = GetLocalizedInterfaceText(11);
 		const s32 selectionLabels[2][2] = { { 0, 1 }, { 0, 2 } };
 #if defined(VERSION_JP)
 		const f32* const outlineX = lbl_80227134;
@@ -207,7 +207,7 @@ extern "C" void fn_80097B50(XObjChrMenu* menu, u32 frames)
 	menu->mDrs.mHeadTurnOverride = headTurn;
 
 	OctaMenu* focused = menu->mSel == 0 ? static_cast<OctaMenu*>(&menu->mAtc) : static_cast<OctaMenu*>(&menu->mDrs);
-	s32 result       = fn_8009B9E0(focused, usePad);
+	s32 result        = fn_8009B9E0(focused, usePad);
 	if (menu->mAtc.mOpen > 0) {
 		if (!(game.mStatus.mFlags & 0x100ULL))
 			game.mPlayer->SetRotateY(game._E5DEC[1] + PI, DEG2RAD * 8.0f);
