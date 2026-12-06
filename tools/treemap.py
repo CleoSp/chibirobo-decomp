@@ -59,7 +59,8 @@ def unit_from_report(u: Dict[str, Any]) -> Dict[str, Any]:
     full = u["name"]
     module, _, path = full.partition("/")
     module = meta.get("module_name", module)
-    auto = bool(meta.get("auto_generated", False))
+    # An automatically split retail unit can have a compiled comparison source.
+    auto = bool(meta.get("auto_generated")) and not meta.get("source_path")
     m = u.get("measures", {})
 
     code = num(m.get("total_code"))
@@ -67,8 +68,6 @@ def unit_from_report(u: Dict[str, Any]) -> Dict[str, Any]:
     matched = num(m.get("matched_code"))
     complete = bool(meta.get("complete", False))
 
-    # auto units report 100% since they link the original asm, so only trust
-    # these numbers on named units
     if auto:
         status = "auto"
     elif complete:
