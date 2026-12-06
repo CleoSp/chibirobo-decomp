@@ -1,6 +1,6 @@
 #include "game/infopoint.h"
 
-// The HUD shares these counters between its update and drawing routines.
-InfoPoint gHudMoneyCounter;
-InfoPoint gHudHappyPointCounter;
-InfoPoint gHudScrapCounter;
+// the hud's three counters, the rest of the tu's bss (InfoPointPool) is elsewhere
+InfoPoint lbl_80366FA4;
+InfoPoint lbl_80367038;
+InfoPoint lbl_803670CC;

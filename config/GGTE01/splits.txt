@@ -13,6 +13,15 @@ Sections:
 	.sdata2     type:rodata align:16
 	.sbss2      type:bss align:32
 
+game/game.cpp:
+	.text       start:0x80007880 end:0x80007F3C
+
+game/gamecbase.cpp:
+	.text       start:0x80007F3C end:0x80008050
+
+game/gamecgs.cpp:
+	.text       start:0x80008050 end:0x80008344
+
 game/gamecgschan.cpp:
 	.text       start:0x80008344 end:0x800083D4
 
@@ -20,13 +29,22 @@ game/gamecpadone.cpp:
 	.text       start:0x800083D4 end:0x8000841C
 
 game/gameccamera.cpp:
-	.text       start:0x8000841C end:0x80008608
+	.text       start:0x8000841C end:0x800084CC
+
+game/gameclight.cpp:
+	.text       start:0x800084CC end:0x80008608
 
 game/gamecstopwatch.cpp:
 	.text       start:0x80008608 end:0x80008650
 
 game/gametitle.cpp:
-	.text       start:0x80008650 end:0x80008C74
+	.text       start:0x80008650 end:0x8000877C
+
+game/gamexobj.cpp:
+	.text       start:0x8000877C end:0x800088E4
+
+game/gamecxobj.cpp:
+	.text       start:0x800088E4 end:0x80008C74
 
 game/gamemenuex.cpp:
 	.text       start:0x80008C74 end:0x80008CD8
@@ -44,80 +62,101 @@ game/gamecobjarchive.cpp:
 	.text       start:0x80008E10 end:0x80008E70
 
 game/gamecmsg.cpp:
-	.text       start:0x80008E70 end:0x8000902C
+	.text       start:0x80008E70 end:0x80008F5C
+
+game/gamemsgcursor.cpp:
+	.text       start:0x80008F5C end:0x80008FB0
+
+game/gamemsgglyph.cpp:
+	.text       start:0x80008FB0 end:0x8000902C
+
+game/gamecmotioncontrolcamera.cpp:
+	.text       start:0x8000902C end:0x800091CC
+
+game/gameccameraactions.cpp:
+	.text       start:0x800091CC end:0x800095C0
+
+game/gameccameraactionarea.cpp:
+	.text       start:0x800095C0 end:0x80009858
+
+game/gamecinterpolation.cpp:
+	.text       start:0x80009858 end:0x800099C8
+
+game/gameccameraactionevt.cpp:
+	.text       start:0x800099C8 end:0x80009EC4
+
+game/gamecinterpolationnone.cpp:
+	.text       start:0x80009EC4 end:0x80009F20
+
+game/gameccameraactionmap.cpp:
+	.text       start:0x80009F20 end:0x8000A260
+
+game/gameccameraactionreset.cpp:
+	.text       start:0x8000A260 end:0x8000A4B8
 
 game/gameinterval.cpp:
 	.text       start:0x8000A4B8 end:0x8000A560
 
 game/micaudio.cpp:
 	.text       start:0x8000A560 end:0x8000A6D8
+	.sbss       start:0x8065B158 end:0x8065B178
 
-game/gamemicrophone.cpp:
+game/gamemic.cpp:
 	.text       start:0x8000A6D8 end:0x8000A858
 
-game/stagemicrophone.cpp:
-	.text       start:0x8000A858 end:0x8000AB90
+game/micdetach.cpp:
+	.text       start:0x8000A858 end:0x8000A870
+
+game/gamemoviecontrol.cpp:
+	.text       start:0x8000AB90 end:0x8000AC64
 
 game/gamemovie.cpp:
-	.text       start:0x8000AB90 end:0x8000AD34
+	.text       start:0x8000AC64 end:0x8000AD34
 
-game/cgame.cpp:
-	.text       start:0x8000AD34 end:0x8000C398
-	.data       start:0x8020FC10 end:0x8020FC30
-	.sdata      start:0x80659EC0 end:0x80659EC4
+game/gamecfont.cpp:
+	.text       start:0x8000B334 end:0x8000B394
 
 game/gameobjupdate.cpp:
 	.text       start:0x8000C398 end:0x8000C450
 
 game/gamexobjshadow.cpp:
-	.text       start:0x8000C450 end:0x8000DA50
+	.text       start:0x8000CB4C end:0x8000CDA0
+
+game/gamedrawpass.cpp:
+	.text       start:0x8000CDA0 end:0x8000D02C
+
+game/gamexobjquery.cpp:
+	.text       start:0x8000D02C end:0x8000D118
+
+game/gamemirrorpass.cpp:
+	.text       start:0x8000D704 end:0x8000DA50
 
 game/gamexobjdraw.cpp:
 	.text       start:0x8000DA50 end:0x8000DA7C
 
-game/gamemirrorfloor.cpp:
-	.text       start:0x8000DA7C end:0x8000DF78
-
 game/gameclightset.cpp:
 	.text       start:0x8000DF78 end:0x8000DFA8
 
-game/game.cpp:
-	.text       start:0x80007880 end:0x80008344
-
-game/gameccameraactions.cpp:
-	.text       start:0x8000902C end:0x800098B4
-
-game/cinterpolationeaseout_dtors.cpp:
-	.text       start:0x800098B4 end:0x8000996C
-
-game/cinterpolationeaseout_rtti.cpp:
-	.rodata     start:0x8020C698 end:0x8020C6E0
-	.data       start:0x8022E4F8 end:0x8022E548
-	.sdata      start:0x8065AA38 end:0x8065AA50
-
-game/gameccameraactions_tail.cpp:
-	.text       start:0x8000996C end:0x8000A4B8
-
 game/gameccameraset.cpp:
-	.text       start:0x8000DFA8 end:0x8000FA40
+	.text       start:0x8000F8F4 end:0x8000F93C
+
+game/gamecvec.cpp:
+	.text       start:0x8000F93C end:0x8000FA40
 
 game/gamereset.cpp:
 	.text       start:0x8000FA40 end:0x8000FACC
 
-game/gameupdate.cpp:
-	.text       start:0x8000FACC end:0x80010CD0
-
-game/cmenuopen.cpp:
+game/gamecmenu.cpp:
 	.text       start:0x80010CD0 end:0x80010D28
 
-game/gamedrawlists.cpp:
-	.text       start:0x80010D28 end:0x8001160C
+game/gamedrawlist.cpp:
+	.text       start:0x80011270 end:0x8001146C
+
+game/gamelight.cpp:
+	.text       start:0x8001146C end:0x8001160C
 
 game/gamecamarea.cpp:
 	.text       start:0x8001160C end:0x80011638
-
-game/gameobjsetup.cpp:
-	.text       start:0x80011638 end:0x80012A34
 
 game/gamecoordinfo.cpp:
 	.text       start:0x80012A34 end:0x80012A7C
@@ -125,14 +164,11 @@ game/gamecoordinfo.cpp:
 game/gamecounter.cpp:
 	.text       start:0x80012A7C end:0x80012A8C
 
-game/gamestart.cpp:
-	.text       start:0x80012A8C end:0x8001353C
-
 game/gameccameraview.cpp:
 	.text       start:0x8001353C end:0x8001357C
 
 game/gameinit.cpp:
-	.text       start:0x8001357C end:0x8001364C
+	.text       start:0x80013580 end:0x8001364C
 
 game/gameptcllink.cpp:
 	.text       start:0x8001364C end:0x800136B4
@@ -143,86 +179,92 @@ game/gamefbsubwincam.cpp:
 game/gameccameraproj.cpp:
 	.text       start:0x80013784 end:0x800137C0
 
-game/fbsubwindraw.cpp:
-	.text       start:0x800137C0 end:0x800146D0
-
 game/gamefbsubwin.cpp:
 	.text       start:0x800146D0 end:0x800148C0
 
 game/gamefbsubwinfade.cpp:
-	.text       start:0x800148C0 end:0x80014A64
+	.text       start:0x800148C0 end:0x80014978
+
+game/gamefbsubwininit.cpp:
+	.text       start:0x80014978 end:0x80014A64
 
 game/gamefbmirror.cpp:
 	.text       start:0x80014A64 end:0x80014DA4
 
+game/gamefbmirrorcam.cpp:
+	.text       start:0x80014DA4 end:0x800151DC
+
+game/gamecbasevirt.cpp:
+	.text       start:0x800151DC end:0x80015644
+
 game/gamemain.cpp:
-	.text       start:0x80014DA4 end:0x8001580C
+	.text       start:0x80015644 end:0x8001580C
+
+game/gameosreport.cpp:
+	.text       start:0x8001580C end:0x8001585C
 
 game/cinterpolationnone.cpp:
-	.text       start:0x8001585C end:0x80015BBC
+	.text       start:0x8001585C end:0x80015B38
 
-game/cinterpolationnone_vtable.cpp:
-	.data       start:0x8020FD40 end:0x8020FD68
-	.sdata      start:0x80659EE8 end:0x80659EF0
-
-game/cvectornoneinterpolation_vtable.cpp:
-	.data       start:0x8020FD68 end:0x8020FD90
-	.sdata      start:0x80659EF8 end:0x80659F00
-
-game/ccameraactionareaexmdtor.cpp:
-	.text       start:0x80015BBC end:0x80015C54
-	.data       start:0x8020FD90 end:0x8020FE1C
-	.sdata      start:0x80659F08 end:0x80659F10
+game/cvectornoneinterpolationdtor.cpp:
+	.text       start:0x80015B38 end:0x80015C54
 
 game/ccameraactionareaexm.cpp:
 	.text       start:0x80015C54 end:0x80015CC8
 
+game/camareainfo.cpp:
+	.text       start:0x80015CC8 end:0x80015DD8
+
 game/cinterfacecameraaction.cpp:
-	.text       start:0x80015CC8 end:0x8001699C
+	.text       start:0x80015DD8 end:0x80015F08
+
+game/cinterpolationlinear.cpp:
+	.text       start:0x80015F08 end:0x800161E0
+
+game/cvectorlinearinterpolationdtor.cpp:
+	.text       start:0x800161E0 end:0x80016264
+
+game/cvectoreaseinoutinterpolation.cpp:
+	.text       start:0x80016264 end:0x8001658C
+
+game/cvectoreaseinoutinterpolationdtor.cpp:
+	.text       start:0x8001658C end:0x80016610
+
+game/cvectoreaseoutinterpolation.cpp:
+	.text       start:0x80016610 end:0x80016918
+
+game/cvectoreaseoutinterpolationdtor.cpp:
+	.text       start:0x80016918 end:0x8001699C
 
 game/cinterfacevectorinterpolationdtor.cpp:
 	.text       start:0x8001699C end:0x800169E4
 
-game/cinterfacevectorinterpolation_rtti.cpp:
-	.sdata      start:0x80659EF0 end:0x80659EF8
-
-game/cinterfacecameraaction_vtables.cpp:
-	.data       start:0x8020FE1C end:0x8020FEBC
-	.sdata      start:0x80659F10 end:0x80659F30
-
-game/cinterpolationlinear_vtable.cpp:
-	.data       start:0x8020FEE4 end:0x8020FF0C
-	.sdata      start:0x80659F38 end:0x80659F40
-
 game/cinterpolationeaseoutdivide.cpp:
-	.text       start:0x800169E4 end:0x80016EA0
+	.text       start:0x800169E4 end:0x80016E1C
 
-game/cvectoreaseoutdivideinterpolation_vtable.cpp:
-	.data       start:0x8020FEBC end:0x8020FEE4
-	.sdata      start:0x80659F30 end:0x80659F38
-
-game/cinterpolationeaseoutdivide_vtable.cpp:
-	.data       start:0x8020FF8C end:0x8020FFB4
-	.sdata      start:0x80659F40 end:0x80659F48
+game/cvectoreaseoutdivideinterpolationdtor.cpp:
+	.text       start:0x80016E1C end:0x80016EA0
 
 game/cinterpolationlinearupdate.cpp:
 	.text       start:0x80016EA0 end:0x80016ECC
 
-game/cinterfaceactiondtor.cpp:
-	.text       start:0x80016ECC end:0x80016F9C
-	.data       start:0x8020FF0C end:0x8020FF8C
+game/cinterfacecameraactiondtor.cpp:
+	.text       start:0x80016ECC end:0x80016F54
 
 game/ccameramementodtor.cpp:
-	.text       start:0x80016F9C end:0x80017024
-	.data       start:0x8020FFC0 end:0x8020FFCC
+	.text       start:0x80016F54 end:0x8001706C
 
-game/cmsgdtor.cpp:
-	.text       start:0x80017024 end:0x80017134
-	.data       start:0x8020FFD8 end:0x8020FFF0
+game/cmsgfontdtor.cpp:
+	.text       start:0x8001706C end:0x80017134
+
+game/cobjvecdtor.cpp:
+	.text       start:0x80017134 end:0x80017244
 
 game/cjobj.cpp:
-	.text       start:0x80017134 end:0x800185B0
-	.data       start:0x8021004C end:0x802100A4
+	.text       start:0x80017244 end:0x80018118
+
+game/cjobjrot.cpp:
+	.text       start:0x80018118 end:0x800185B0
 
 game/attrinfodtor.cpp:
 	.text       start:0x800185B0 end:0x80018640
@@ -238,8 +280,6 @@ game/cgsscreendtor.cpp:
 
 game/cprimitivedtor.cpp:
 	.text       start:0x800187DC end:0x80018B18
-	.data       start:0x80210170 end:0x8021026C
-	.sdata      start:0x8065A048 end:0x8065A090
 
 game/cpadexdtor.cpp:
 	.text       start:0x80018B18 end:0x80018B88
@@ -254,19 +294,19 @@ game/cfboutlinedtor.cpp:
 	.text       start:0x80018C3C end:0x80018CCC
 
 game/cfbtexeffvirt.cpp:
-	.text       start:0x80018CCC end:0x80018CE0
+	.text       start:0x80018CD0 end:0x80018CE0
 
 game/cstatusdtor.cpp:
 	.text       start:0x80018CE0 end:0x80018D28
 
 game/logodtor.cpp:
-	.text       start:0x80018D28 end:0x80018FE8
+	.text       start:0x80018D28 end:0x80018EF4
+
+game/cscrnquakedtor.cpp:
+	.text       start:0x80018EF4 end:0x80018FE8
 
 game/xobjsdtor.cpp:
 	.text       start:0x80018FE8 end:0x80019030
-	.sdata2     start:0x8065BF5C end:0x8065BF64
-	.data       start:0x80210390 end:0x8021039C
-	.sdata      start:0x8065A120 end:0x8065A128
 
 game/cevtdtor.cpp:
 	.text       start:0x80019030 end:0x8001915C
@@ -302,6 +342,48 @@ game/fbmirrorexdtor.cpp:
 game/arcacheinfodtor.cpp:
 	.text       start:0x8001975C end:0x800197A4
 
+game/cgamector.cpp:
+	.text       start:0x800197A4 end:0x80019E5C
+
+game/ccameraactionsctor.cpp:
+	.text       start:0x80019E5C end:0x8001A2E4
+
+game/ccameraactionscrolldtor.cpp:
+	.text       start:0x8001A2E4 end:0x8001A3A8
+
+game/cinterpolationnonector.cpp:
+	.text       start:0x8001A3A8 end:0x8001A3C4
+
+game/ccameraactionladrdtor.cpp:
+	.text       start:0x8001A3C4 end:0x8001A45C
+
+game/ccameraactionmapctor.cpp:
+	.text       start:0x8001A45C end:0x8001A5EC
+
+game/ccameraactionanimdtor.cpp:
+	.text       start:0x8001A5EC end:0x8001A684
+
+game/ccameraactioneyedtor.cpp:
+	.text       start:0x8001A684 end:0x8001A784
+
+game/ccameraactionscroll2dtor.cpp:
+	.text       start:0x8001A784 end:0x8001A81C
+
+game/ccameraactionevtctor.cpp:
+	.text       start:0x8001A81C end:0x8001ABA0
+
+game/ccameraactionchasedtor.cpp:
+	.text       start:0x8001ABA0 end:0x8001AC64
+
+game/cinterpolationctor.cpp:
+	.text       start:0x8001AC64 end:0x8001ACD4
+
+game/ccameraactiondefaultdtor.cpp:
+	.text       start:0x8001ACD4 end:0x8001AD6C
+
+game/cmsgctor.cpp:
+	.text       start:0x8001AD6C end:0x8001AE9C
+
 game/cspritedtor.cpp:
 	.text       start:0x8001AE9C end:0x8001AF40
 
@@ -326,14 +408,8 @@ game/cxobjintpctor.cpp:
 game/cobjarchivector.cpp:
 	.text       start:0x8001B2EC end:0x8001B32C
 
-game/cvecctor.cpp:
-	.text       start:0x8001B32C end:0x8001B33C
-
 game/cgeneratorctor.cpp:
-	.text       start:0x8001B33C end:0x8001B35C
-
-game/cfilector.cpp:
-	.text       start:0x8001B35C end:0x8001B38C
+	.text       start:0x8001B32C end:0x8001B38C
 
 game/menuexctor.cpp:
 	.text       start:0x8001B38C end:0x8001B3CC
@@ -354,7 +430,10 @@ game/cfilearchivedtor.cpp:
 	.text       start:0x8001B844 end:0x8001B8A0
 
 game/cbasector.cpp:
-	.text       start:0x8001B8A0 end:0x8001B9B8
+	.text       start:0x8001B8A0 end:0x8001B97C
+
+game/ccameractor.cpp:
+	.text       start:0x8001B97C end:0x8001B9B8
 
 game/cgsctor.cpp:
 	.text       start:0x8001B9B8 end:0x8001BB5C
@@ -365,109 +444,374 @@ game/ctiledtor.cpp:
 game/cgschannelctor.cpp:
 	.text       start:0x8001BC14 end:0x8001BC34
 
-game/cgamector.cpp:
-	.text       start:0x800197A4 end:0x8001AE9C
-
 game/fbmirrorex.cpp:
-	.text       start:0x8001BC34 end:0x8001C854
+	.text       start:0x8001BC34 end:0x8001BCFC
 
 game/cpaddtor.cpp:
 	.text       start:0x8001C854 end:0x8001C89C
 
 game/progressive.cpp:
-	.text       start:0x8001C89C end:0x8001CEA0
-	.rodata     start:0x801FE004 end:0x801FE23C
-	.data       start:0x80210500 end:0x80210748
+	.text       start:0x8001C89C end:0x8001C8C4
 
 game/cfiletextdtor.cpp:
 	.text       start:0x8001CEA0 end:0x8001CEFC
 
-game/cfiletext_rtti.cpp:
-	.rodata     start:0x801FE294 end:0x801FE2A0
-	.data       start:0x80210754 end:0x80210790
-	.sdata      start:0x8065A1A8 end:0x8065A1B0
+game/cbasesetup.cpp:
+	.text       start:0x8001CEFC end:0x8001D51C
+
+game/cbaseboot.cpp:
+	.text       start:0x8001D8A0 end:0x8001D9A8
+
+game/ccameraactionmaptarget.cpp:
+	.text       start:0x8001D9A8 end:0x8001D9B0
+
+game/animsfx.cpp:
+	.text       start:0x8001D9B0 end:0x8001DC20
 
 game/sound.cpp:
-	.text       start:0x8001D9B0 end:0x8001FCF4
+	.text       start:0x8001DC20 end:0x8001F8D8
 	.rodata     start:0x801FE3BC end:0x801FEE18
 	.data       start:0x802107A0 end:0x8021134C
-	.sdata      start:0x8065A1C0 end:0x8065A1D0
+	.sdata      start:0x8065A1C0 end:0x8065A1C8
 	.sdata2     start:0x8065C08C end:0x8065C0C4
 
-game/gxa.cpp:
-	.text       start:0x8001CEFC end:0x8001D9B0
+game/soundload.cpp:
+	.text       start:0x8001F8D8 end:0x8001FCF4
 
-game/gameosreport.cpp:
-	.text       start:0x8001580C end:0x8001585C
+game/cscrnroboeyes.cpp:
+	.text       start:0x80021474 end:0x80021570
 
-game/screenwipe.cpp:
-	.text       start:0x8001FCF4 end:0x800240EC
+game/cscrnwipe.cpp:
+	.text       start:0x80023438 end:0x8002390C
 
-game/gxb.cpp:
-	.text       start:0x800240EC end:0x80028544
-	.data       start:0x80211428 end:0x80211488
-	.sdata      start:0x8065A230 end:0x8065A248
+game/cscrncolordraw.cpp:
+	.text       start:0x8002390C end:0x80023B38
 
-game/titlescreen.cpp:
-	.text       start:0x80028544 end:0x80031004
-	.rodata     start:0x801FF3A8 end:0x801FF3FC
-	.bss        start:0x80361E8C end:0x80361F68
-	.sdata      start:0x8065A270 end:0x8065A27C
+game/cscrncolor.cpp:
+	.text       start:0x80023B38 end:0x800240EC
+
+game/cscrnquake.cpp:
+	.text       start:0x800240EC end:0x80024558
+
+game/cptcldust3dtor.cpp:
+	.text       start:0x80024558 end:0x800245F0
+
+game/cptcl.cpp:
+	.text       start:0x800245F0 end:0x80025030
+
+game/cptclonedtor.cpp:
+	.text       start:0x80025030 end:0x80025150
+
+game/cursorscale.cpp:
+	.text       start:0x80025150 end:0x800256E4
+
+game/xobjdefaults.cpp:
+	.text       start:0x800256E4 end:0x80025EDC
+
+game/cxobjrotate.cpp:
+	.text       start:0x80025EDC end:0x800266F8
+
+game/cxobjrot.cpp:
+	.text       start:0x800266F8 end:0x80026B64
+
+game/cursor.cpp:
+	.text       start:0x80026B64 end:0x80026CB0
+
+game/logoinit.cpp:
+	.text       start:0x80027A7C end:0x800280B4
+
+game/xobjdemoupdate.cpp:
+	.text       start:0x800280B4 end:0x80028368
+
+game/xobjdemo.cpp:
+	.text       start:0x80028368 end:0x80028544
+
+game/titlestep.cpp:
+	.text       start:0x8002BB7C end:0x8002BD0C
+
+game/titlenocard.cpp:
+	.text       start:0x8002C1B8 end:0x8002C3E8
+
+game/titleidlestates.cpp:
+	.text       start:0x8002C3E8 end:0x8002C3F0
+
+game/titlecardslot.cpp:
+	.text       start:0x8002C3F0 end:0x8002C738
+
+game/titlecardack.cpp:
+	.text       start:0x8002CB40 end:0x8002CCF4
+
+game/titlecardresult.cpp:
+	.text       start:0x8002CCF4 end:0x8002CE40
+
+game/titleformat.cpp:
+	.text       start:0x8002CE40 end:0x8002D188
+
+game/titlecardretry.cpp:
+	.text       start:0x8002D18C end:0x8002D2D4
+
+game/titlecardfinish.cpp:
+	.text       start:0x8002D2D4 end:0x8002D4EC
+
+game/titlesave.cpp:
+	.text       start:0x8002D4F0 end:0x8002D7F4
+
+game/titlechoice.cpp:
+	.text       start:0x8002DCFC end:0x8002DF3C
+
+game/titlecardread.cpp:
+	.text       start:0x8002E574 end:0x8002E8CC
+
+game/titleinit.cpp:
+	.text       start:0x80030CE8 end:0x80030EE4
+
+game/titlereset.cpp:
+	.text       start:0x80030EE4 end:0x80031004
 
 game/titlestates.cpp:
 	.text       start:0x80031004 end:0x8003135C
 	.ctors      start:0x801FD668 end:0x801FD66C
-	.data       start:0x802116EC end:0x8021195C
 
-game/stg.cpp:
-	.text       start:0x8003135C end:0x8006331C
+game/cmenuinline.cpp:
+	.text       start:0x8003135C end:0x800313D8
 
-game/menu_cleanup.cpp:
-	.text       start:0x8006331C end:0x8006389C
+game/menuex.cpp:
+	.text       start:0x800313D8 end:0x80031584
+
+game/menuexload.cpp:
+	.text       start:0x80031584 end:0x8003164C
+
+game/menuexinit.cpp:
+	.text       start:0x8003164C end:0x80031740
+
+game/menumctestsub.cpp:
+	.text       start:0x80031AD8 end:0x80031ECC
+
+game/menumctestsubinit.cpp:
+	.text       start:0x80031ECC end:0x80032098
+
+game/menumctest.cpp:
+	.text       start:0x80032CAC end:0x800330E4
+
+game/menustageselect.cpp:
+	.text       start:0x800336DC end:0x80033A68
+
+game/menustageselectopen.cpp:
+	.text       start:0x80034108 end:0x80034248
+
+game/menustatusflags.cpp:
+	.text       start:0x80034248 end:0x800345A8
+
+game/menupclist.cpp:
+	.text       start:0x800345A8 end:0x8003466C
+
+game/menupclistpage.cpp:
+	.text       start:0x8003466C end:0x800349A8
+
+game/menupcmarked.cpp:
+	.text       start:0x800349A8 end:0x80034A6C
+
+game/menupcmarkedpage.cpp:
+	.text       start:0x80034A6C end:0x80034E4C
+
+game/menustatusitems.cpp:
+	.text       start:0x80034E4C end:0x80035184
+
+game/menunewest.cpp:
+	.text       start:0x80035184 end:0x800351F4
+
+game/menusaveexit.cpp:
+	.text       start:0x8003AC48 end:0x8003ADC8
+
+game/menusaveresult.cpp:
+	.text       start:0x8003ADC8 end:0x8003B05C
+
+game/menusavereconnect.cpp:
+	.text       start:0x8003B05C end:0x8003B254
+
+game/menusavenocard.cpp:
+	.text       start:0x8003B254 end:0x8003B40C
+
+game/menusaveerror.cpp:
+	.text       start:0x8003B40C end:0x8003B7AC
+
+game/menusaveretry.cpp:
+	.text       start:0x8003B7AC end:0x8003B9B8
+
+game/menusavecheck.cpp:
+	.text       start:0x8003B9B8 end:0x8003BB18
+
+game/menusaveformat.cpp:
+	.text       start:0x8003BB18 end:0x8003BE90
+
+game/menusavewait.cpp:
+	.text       start:0x8003BE94 end:0x8003C0A8
+
+game/menusavewrite.cpp:
+	.text       start:0x8003C0A8 end:0x8003C468
+
+game/menusavedone.cpp:
+	.text       start:0x8003C468 end:0x8003C598
+
+game/menusaveoverwrite.cpp:
+	.text       start:0x8003C598 end:0x8003C798
+
+game/menusavefile.cpp:
+	.text       start:0x8003C798 end:0x8003CA2C
+
+game/menusaveread.cpp:
+	.text       start:0x8003CA2C end:0x8003CD68
+
+game/menusavereread.cpp:
+	.text       start:0x8003CD68 end:0x8003CE18
+
+game/menusaveopen.cpp:
+	.text       start:0x8003D350 end:0x8003D6FC
+
+game/menusaveinit.cpp:
+	.text       start:0x8003D6FC end:0x8003D820
+
+game/menuscrollbar.cpp:
+	.text       start:0x8003EBBC end:0x8003EF10
+
+game/menupcstats.cpp:
+	.text       start:0x80048EB0 end:0x80048ED8
+
+game/menupcicon.cpp:
+	.text       start:0x80048ED8 end:0x800490E4
+
+game/menupcinline.cpp:
+	.text       start:0x800490E4 end:0x80049418
+
+game/menupcexit.cpp:
+	.text       start:0x80049418 end:0x80049508
+
+game/menupcabort.cpp:
+	.text       start:0x8004B92C end:0x8004BBC0
+
+game/menupccancel.cpp:
+	.text       start:0x8004BBC0 end:0x8004BE48
+
+game/menupctext.cpp:
+	.text       start:0x8004D584 end:0x8004D85C
+
+game/menupcinit.cpp:
+	.text       start:0x8004ED74 end:0x8004EE0C
+
+game/menuflag.cpp:
+	.text       start:0x80051C60 end:0x80051CBC
+
+game/menustatuscode.cpp:
+	.text       start:0x80057084 end:0x80057318
+
+game/menustatusdraw.cpp:
+	.text       start:0x8005773C end:0x80057934
+
+game/menustatusdelay.cpp:
+	.text       start:0x80058BBC end:0x80058C7C
+
+game/menustatusbgm.cpp:
+	.text       start:0x8005B39C end:0x8005B438
+
+game/menustatusinit.cpp:
+	.text       start:0x8005C728 end:0x8005C798
+
+game/menuiteminit.cpp:
+	.text       start:0x80060768 end:0x800607D8
+
+game/menumain.cpp:
+	.text       start:0x800611D4 end:0x80061480
+
+game/menumainlayout.cpp:
+	.text       start:0x80061480 end:0x800617DC
+
+game/cmenuupdate.cpp:
+	.text       start:0x800617DC end:0x80061ABC
+
+game/cmenu.cpp:
+	.text       start:0x80061ABC end:0x80061CD0
+
+game/menucursor.cpp:
+	.text       start:0x800621E0 end:0x80062390
+
+game/menucursorupdate.cpp:
+	.text       start:0x80062390 end:0x800623F8
+
+game/menustatusitemsdtor.cpp:
+	.text       start:0x8006331C end:0x8006341C
+
+game/menusdtor.cpp:
+	.text       start:0x8006341C end:0x8006389C
+
+game/infopoint.cpp:
+	.text       start:0x800650AC end:0x800652C0
+
+game/infoscrnbox.cpp:
+	.text       start:0x80065E44 end:0x800660E0
+
+game/infoscrnhud.cpp:
+	.text       start:0x800660E0 end:0x80066250
+
+game/infoscrnitems.cpp:
+	.text       start:0x80066250 end:0x800664C4
+
+game/infoscrnwatts.cpp:
+	.text       start:0x800664C4 end:0x80066714
+
+game/infoscrnscan.cpp:
+	.text       start:0x80066714 end:0x8006697C
+
+game/infoscrntimer.cpp:
+	.text       start:0x8006697C end:0x80066C08
+
+game/infoscrnpoint.cpp:
+	.text       start:0x80068B48 end:0x80068B98
+
+game/infoscrncounters.cpp:
+	.text       start:0x80068B98 end:0x80068C24
+
+game/infoscrnpointmath.cpp:
+	.text       start:0x80068C24 end:0x80068D10
+
+game/infoscrnpause.cpp:
+	.text       start:0x8006CA90 end:0x8006CB68
 
 game/infoscrn.cpp:
-	.text       start:0x8006389C end:0x8006DAF4
-	.bss        start:0x80366E58 end:0x80367180
-	.data       start:0x80212CF0 end:0x80212D78
-	.sdata      start:0x8065A368 end:0x8065A384
-
-game/infopointdtor.cpp:
-	.text       start:0x8006DB80 end:0x8006DBC8
-	.data       start:0x80212D78 end:0x80212D88
-	.sdata      start:0x8065A384 end:0x8065A38C
+	.text       start:0x8006D498 end:0x8006DAF4
 
 game/infopointinit.cpp:
 	.text       start:0x8006DAF4 end:0x8006DB80
 	.ctors      start:0x801FD670 end:0x801FD674
 
-game/stage_data.cpp:
-	.text       start:0x8006DBC8 end:0x8006FCAC
+game/infopointdtor.cpp:
+	.text       start:0x8006DB80 end:0x8006DBC8
+
+game/globals.cpp:
+	.text       start:0x8006DBC8 end:0x8006ED90
+
+game/stage.cpp:
+	.text       start:0x8006ED90 end:0x8006FCAC
 	.ctors      start:0x801FD674 end:0x801FD678
-	.data       start:0x80224708 end:0x80224748
-	.bss        start:0x803672C0 end:0x803676CC
-	.sdata      start:0x8065A38C end:0x8065A3C0
-
-game/stage_defaults.cpp:
-	.data       start:0x80212D88 end:0x802152CC
-
-game/stage_tables.cpp:
-	.data       start:0x80216C30 end:0x802246D0
 
 game/evt.cpp:
-	.text       start:0x8006FCAC end:0x8007E97C
+	.text       start:0x8006FCAC end:0x8007EEA4
 	.rodata     start:0x80207FA0 end:0x80208DF0
-	.data       start:0x80224748 end:0x80225318
-	.bss        start:0x803676D0 end:0x8036AB3C
+	.data       start:0x80224C00 end:0x80225318
 	.sdata      start:0x8065A3C0 end:0x8065A3DC
-	.sbss       start:0x8065B240 end:0x8065B250
+	.sbss       start:0x8065B240 end:0x8065B244
 	.sdata2     start:0x8065CE10 end:0x8065D020
 
-game/evt_schedule.cpp:
-	.text       start:0x8007E97C end:0x8007F664
+game/evtqueue.cpp:
+	.text       start:0x8007EEA4 end:0x8007F194
 
-game/evt_init.cpp:
-	.text       start:0x8007F664 end:0x8007FFB4
-	.ctors      start:0x801FD678 end:0x801FD67C
+game/evtinit.cpp:
+	.text       start:0x8007F194 end:0x8007F570
+
+game/evtobj.cpp:
+	.text       start:0x8007F570 end:0x8007F664
+
+game/evtdtor.cpp:
+	.text       start:0x8007FDDC end:0x8007FFB4
 
 game/msg.cpp:
 	.text       start:0x8007FFB4 end:0x800869AC
@@ -485,7 +829,6 @@ game/memcardcheck.cpp:
 
 game/memcardheader.cpp:
 	.text       start:0x80087190 end:0x80087508
-	.sdata2     start:0x8065D158 end:0x8065D160
 
 game/memcardload.cpp:
 	.text       start:0x80087508 end:0x80087854
@@ -517,14 +860,8 @@ game/memcardscan.cpp:
 game/memcardscanjob.cpp:
 	.text       start:0x80089258 end:0x8008933C
 
-game/memcardreadstate.cpp:
-	.text       start:0x8008933C end:0x80089860
-
 game/memcardread.cpp:
 	.text       start:0x80089860 end:0x80089D3C
-
-game/memcardwritestate.cpp:
-	.text       start:0x80089D3C end:0x8008A1C0
 
 game/memcardjob.cpp:
 	.text       start:0x8008A1C0 end:0x8008A314
@@ -534,59 +871,80 @@ game/memcardinit.cpp:
 	.ctors      start:0x801FD67C end:0x801FD680
 	.bss        start:0x8036AC00 end:0x8036BF38
 
-game/cjanimarchive.cpp:
-	.text       start:0x8008A360 end:0x8008A530
-
 game/cjanim.cpp:
-	.text       start:0x8008A530 end:0x8008C7CC
+	.text       start:0x8008A360 end:0x8008A38C
 
-game/cjanim_vtable.cpp:
-	.data       start:0x80225914 end:0x80225930
+game/cjanimload.cpp:
+	.text       start:0x8008A38C end:0x8008A4FC
+
+game/xobjevent.cpp:
+	.text       start:0x8008A4FC end:0x8008A944
+
+game/xobjclamp.cpp:
+	.text       start:0x8008ADA0 end:0x8008B0D8
+
+game/xobjproject.cpp:
+	.text       start:0x8008B0D8 end:0x8008B6A0
+
+game/cvec.cpp:
+	.text       start:0x8008C1F4 end:0x8008C274
 
 game/xobjfloor.cpp:
 	.text       start:0x8008C7CC end:0x8008C8A4
 
-game/obja.cpp:
-	.text       start:0x8008C8A4 end:0x800912B4
+game/xobjfloormask.cpp:
+	.text       start:0x8008DEC0 end:0x8008DF34
+
+game/xobjanim.cpp:
+	.text       start:0x800901E8 end:0x8009056C
+
+game/xobjshadow.cpp:
+	.text       start:0x8009056C end:0x80090864
+
+game/xobjdraw.cpp:
+	.text       start:0x80090864 end:0x800908C0
+
+game/xobjanmqueue.cpp:
+	.text       start:0x800908C0 end:0x80090C84
+
+game/xobjupdate.cpp:
+	.text       start:0x80090C84 end:0x800911C0
 
 game/xobjmaterial.cpp:
-	.text       start:0x800912B4 end:0x80091C44
+	.text       start:0x800911C0 end:0x80091888
+
+game/xobjtoon.cpp:
+	.text       start:0x80091888 end:0x80091C44
 
 game/xobjwalk.cpp:
 	.text       start:0x80091C44 end:0x80091C80
 
 game/xobjinit.cpp:
-	.text       start:0x80091C80 end:0x800929C4
-
-game/xobjinitialize.cpp:
-	.text       start:0x800929C4 end:0x80092AA4
+	.text       start:0x800928E8 end:0x80092AA4
 
 game/xobjcameradtor.cpp:
 	.text       start:0x80092AA4 end:0x80092B80
-	.data       start:0x80225B90 end:0x80225D38
-	.sdata      start:0x8065A470 end:0x8065A498
 
 game/xobjcamera.cpp:
 	.text       start:0x80092B80 end:0x80092DBC
 
 game/xobjlightdtor.cpp:
 	.text       start:0x80092DBC end:0x80092E38
-	.data       start:0x80225D38 end:0x80225EE0
-	.sdata      start:0x8065A498 end:0x8065A4C0
 
 game/xobjlight.cpp:
 	.text       start:0x80092E38 end:0x80093134
 
 game/xobjmapdtor.cpp:
 	.text       start:0x80093134 end:0x800931C8
-	.data       start:0x80225F14 end:0x802260BC
-	.sdata      start:0x8065A4C0 end:0x8065A4E8
 
 game/ctrigondtor.cpp:
 	.text       start:0x800931C8 end:0x80093210
 
-game/obja_map.cpp:
-	.text       start:0x80093210 end:0x80093B7C
+game/xobjmapcolor.cpp:
+	.text       start:0x80093210 end:0x8009369C
+
+game/xobjmap.cpp:
+	.text       start:0x8009369C end:0x80093B7C
 
 game/drsmenudtor.cpp:
 	.text       start:0x80093B7C end:0x80093BD8
@@ -595,23 +953,152 @@ game/octamenureset.cpp:
 	.text       start:0x80093BD8 end:0x80093C14
 
 game/efftrail.cpp:
-	.text       start:0x80093C14 end:0x800970E4
+	.text       start:0x800940A4 end:0x8009433C
+
+game/pointptcl.cpp:
+	.text       start:0x80095AD8 end:0x80095CD0
+
+game/oxmenu.cpp:
+	.text       start:0x80096B90 end:0x800970E4
 
 game/xobjmatcolor.cpp:
 	.text       start:0x800970E4 end:0x80097284
 
-game/obja_chr.cpp:
-	.text       start:0x80097284 end:0x800A7C70
+game/xobjchrmenu.cpp:
+	.text       start:0x80097284 end:0x80097378
 
-game/playerframeevents.cpp:
-	.text       start:0x800A7C70 end:0x800A867C
-	.data       start:0x80226300 end:0x802279E4
+game/drsmenu.cpp:
+	.text       start:0x80098204 end:0x800983B8
 
-game/obja_chr_late.cpp:
-	.text       start:0x800A867C end:0x800B7898
+game/drsmenulabel.cpp:
+	.text       start:0x800983B8 end:0x8009841C
 
-game/xobjcurrentedge.cpp:
-	.text       start:0x800B7898 end:0x800B78FC
+game/drsmenuitems.cpp:
+	.text       start:0x8009841C end:0x800984F4
+	.rodata     start:0x8020A1A8 end:0x8020A1CC
+
+game/drsmenuconfirm.cpp:
+	.text       start:0x800984F4 end:0x800985B4
+
+game/atcmenu.cpp:
+	.text       start:0x80098A3C end:0x80098D9C
+
+game/atcmenuitems.cpp:
+	.text       start:0x80098D9C end:0x80098E48
+
+game/atcmenuopen.cpp:
+	.text       start:0x80098E48 end:0x800991FC
+
+game/xobjchratc.cpp:
+	.text       start:0x800991FC end:0x80099224
+
+game/octamenu.cpp:
+	.text       start:0x8009AFD4 end:0x8009B11C
+
+game/octamenuopen.cpp:
+	.text       start:0x8009BE18 end:0x8009C1BC
+
+game/atcvalues.cpp:
+	.text       start:0x8009C1BC end:0x8009C398
+
+game/atcvaluesinit.cpp:
+	.text       start:0x8009CEA0 end:0x8009CF34
+
+game/xobjchrlook.cpp:
+	.text       start:0x8009D600 end:0x8009D778
+
+game/xobjchridle.cpp:
+	.text       start:0x8009D778 end:0x8009DAA8
+
+game/xobjchrfloor.cpp:
+	.text       start:0x8009DAA8 end:0x8009DDB8
+
+game/xobjchrjoint.cpp:
+	.text       start:0x8009F4F8 end:0x8009F7D0
+
+game/xobjchrhit.cpp:
+	.text       start:0x8009FC60 end:0x800A0014
+
+game/xobjchrflash.cpp:
+	.text       start:0x800A0014 end:0x800A0414
+
+game/xobjchrradius.cpp:
+	.text       start:0x800A0414 end:0x800A0694
+
+game/xobjchrmove.cpp:
+	.text       start:0x800A0694 end:0x800A09BC
+
+game/xobjchrcamera.cpp:
+	.text       start:0x800A09BC end:0x800A0BD8
+
+game/xactstate.cpp:
+	.text       start:0x800A2BD0 end:0x800A2C70
+
+game/cjobjframe.cpp:
+	.text       start:0x800A2C70 end:0x800A2E2C
+
+game/cveccopy.cpp:
+	.text       start:0x800A2E2C end:0x800A2E54
+
+game/xobjactive.cpp:
+	.text       start:0x800A2E54 end:0x800A2E88
+
+game/xobjchrhide.cpp:
+	.text       start:0x800A2E88 end:0x800A30EC
+
+game/xobjchranim.cpp:
+	.text       start:0x800A36E8 end:0x800A3F88
+
+game/xobjchrshadow.cpp:
+	.text       start:0x800A4574 end:0x800A4678
+
+game/xobjchrupdateanim.cpp:
+	.text       start:0x800A54FC end:0x800A551C
+
+game/xobjchrdraw.cpp:
+	.text       start:0x800A77D4 end:0x800A7E1C
+
+game/frameevent.cpp:
+	.text       start:0x800A8454 end:0x800A867C
+
+game/xobjchridlejoint.cpp:
+	.text       start:0x800A9DBC end:0x800AA070
+
+game/xobjchrstate.cpp:
+	.text       start:0x800B1B0C end:0x800B1EC0
+
+game/xobjchredge.cpp:
+	.text       start:0x800B1EC0 end:0x800B2004
+
+game/xobjchrut.cpp:
+	.text       start:0x800B2004 end:0x800B26A0
+
+game/xactdirection.cpp:
+	.text       start:0x800B26A0 end:0x800B26B4
+
+game/xobjchrutstatus.cpp:
+	.text       start:0x800B26B4 end:0x800B2F00
+
+game/gamepadport.cpp:
+	.text       start:0x800B2F00 end:0x800B2F20
+
+game/xobjchrutvec.cpp:
+	.text       start:0x800B2F20 end:0x800B2FC4
+
+game/gamestatusmask.cpp:
+	.text       start:0x800B2FC4 end:0x800B2FD8
+
+game/xobjchrutmove.cpp:
+	.text       start:0x800B2FD8 end:0x800B31B8
+
+game/xobjchrmenusel.cpp:
+	.text       start:0x800B4F28 end:0x800B558C
+
+game/xobjchrmenuopen.cpp:
+	.text       start:0x800B558C end:0x800B5808
+
+game/xobjchrparts.cpp:
+	.text       start:0x800B5808 end:0x800B5E34
 
 game/xobjchrrestore.cpp:
 	.text       start:0x800B78FC end:0x800B7B5C
@@ -619,29 +1106,14 @@ game/xobjchrrestore.cpp:
 game/xobjchrreset.cpp:
 	.text       start:0x800B7B5C end:0x800B7D54
 
-game/xobjchrsuitjoints.cpp:
-	.text       start:0x800B7D54 end:0x800B8EC4
-
 game/xobjchritem.cpp:
 	.text       start:0x800B8EC4 end:0x800B9134
-
-game/xobjchrsuit.cpp:
-	.text       start:0x800B9134 end:0x800B9758
 
 game/xobjchratcanim.cpp:
 	.text       start:0x800B9758 end:0x800B97FC
 
-game/playerattachmentpaths.cpp:
-	.data       start:0x802262AC end:0x802262D0
-
-game/xobjchrplacement.cpp:
-	.text       start:0x800B97FC end:0x800BAD80
-
 game/xobjchrstop.cpp:
 	.text       start:0x800BAD80 end:0x800BAE70
-
-game/xobjchrattachmentchange.cpp:
-	.text       start:0x800BAE70 end:0x800BB3D0
 
 game/xobjchrjointrot.cpp:
 	.text       start:0x800BB3D0 end:0x800BB708
@@ -649,40 +1121,44 @@ game/xobjchrjointrot.cpp:
 game/xaction.cpp:
 	.text       start:0x800BB708 end:0x800BB77C
 
-game/xobjchrresetstate.cpp:
-	.text       start:0x800BB77C end:0x800BBD7C
-
 game/xactioninit.cpp:
 	.text       start:0x800BBD7C end:0x800BBDAC
-	.data       start:0x802281C0 end:0x802281D0
-
-game/xobjchrdisplay.cpp:
-	.text       start:0x800BBDAC end:0x800BC480
 
 game/atcmenudtor.cpp:
 	.text       start:0x800BC480 end:0x800BC524
-
-game/xobjchrdtor.cpp:
-	.text       start:0x800BC524 end:0x800BCBB8
 
 game/xactpoppershotdtor.cpp:
 	.text       start:0x800BCBB8 end:0x800BCC4C
 
 game/xobjplugdtor.cpp:
-	.text       start:0x800BCC4C end:0x800BCDE4
-	.rodata     start:0x8020A90C end:0x8020A918
-	.data       start:0x80228D20 end:0x80228FF8
-	.sdata      start:0x8065A648 end:0x8065A658
+	.text       start:0x800BCC4C end:0x800BCCF4
+
+game/xobjplugcordnodedtor.cpp:
+	.text       start:0x800BCCF4 end:0x800BCD84
+
+game/xobjwireeffdtor.cpp:
+	.text       start:0x800BCD84 end:0x800BCDE4
+
+game/xobjcopterdtor.cpp:
+	.text       start:0x800BCDE4 end:0x800BCE44
 
 game/xobjattachmentdtor.cpp:
-	.text       start:0x800BCDE4 end:0x800BCFC4
+	.text       start:0x800BCE44 end:0x800BCEA4
 
-game/xobjattachment_rtti.cpp:
-	.data       start:0x8022855C end:0x80228CD8
-	.sdata      start:0x8065A600 end:0x8065A628
+game/xobjpopperdtor.cpp:
+	.text       start:0x800BCEA4 end:0x800BCF04
+
+game/xobjradardtor.cpp:
+	.text       start:0x800BCF04 end:0x800BCF64
+
+game/xobjoxdtor.cpp:
+	.text       start:0x800BCF64 end:0x800BCFC4
 
 game/oxmenumarkdtor.cpp:
 	.text       start:0x800BCFC4 end:0x800BD01C
+
+game/xobjfloorheight.cpp:
+	.text       start:0x800BD01C end:0x800BD17C
 
 game/xpaddtor.cpp:
 	.text       start:0x800BD17C end:0x800BD268
@@ -693,89 +1169,152 @@ game/oxmenudtor.cpp:
 game/cptcldtor.cpp:
 	.text       start:0x800BD2D8 end:0x800BD320
 
-game/xobjfloorheight.cpp:
-	.text       start:0x800BD01C end:0x800BD17C
+game/xactradarfade.cpp:
+	.text       start:0x800BE648 end:0x800BE738
+
+game/xactradartarget.cpp:
+	.text       start:0x800BE738 end:0x800BE930
 
 game/xactradar.cpp:
-	.text       start:0x800BD320 end:0x800BFE18
+	.text       start:0x800BFC04 end:0x800BFE18
+
+game/xactpopperring.cpp:
+	.text       start:0x800BFE18 end:0x800C0090
 
 game/xactpopper.cpp:
-	.text       start:0x800BFE18 end:0x800C2DB0
+	.text       start:0x800C159C end:0x800C186C
+
+game/xactpoppershoot.cpp:
+	.text       start:0x800C2A14 end:0x800C2D18
+
+game/octamenubob.cpp:
+	.text       start:0x800C2D18 end:0x800C2EB8
+
+game/xobjchrvec.cpp:
+	.text       start:0x800C35F0 end:0x800C361C
 
 game/xactcopter.cpp:
-	.text       start:0x800C2DB0 end:0x800C36E4
+	.text       start:0x800C361C end:0x800C36E4
 
-game/xacttumbleanim.cpp:
-	.text       start:0x800C36E4 end:0x800C490C
+game/xacttumblering.cpp:
+	.text       start:0x800C36E4 end:0x800C39D4
+
+game/xacttumblefade.cpp:
+	.text       start:0x800C39D4 end:0x800C3A80
 
 game/xacttumble.cpp:
 	.text       start:0x800C490C end:0x800C494C
 
-game/xactpushobject.cpp:
-	.text       start:0x800C494C end:0x800C5270
+game/xactpushrelease.cpp:
+	.text       start:0x800C56D4 end:0x800C591C
 
 game/xactpush.cpp:
-	.text       start:0x800C5270 end:0x800C5A7C
+	.text       start:0x800C591C end:0x800C5B98
+
+game/xobjchrjointpos.cpp:
+	.text       start:0x800C7810 end:0x800C7AC4
 
 game/xactrope.cpp:
-	.text       start:0x800C5A7C end:0x800C7BC4
+	.text       start:0x800C7AC4 end:0x800C7BC4
 
-game/xactladderanim.cpp:
-	.text       start:0x800C7BC4 end:0x800C9B74
+game/xactladder.cpp:
+	.text       start:0x800C9B74 end:0x800C9D54
 
-game/objb_act_motion.cpp:
-	.text       start:0x800C9B74 end:0x800CBDCC
+game/xactjump.cpp:
+	.text       start:0x800C9D54 end:0x800CA0B4
+
+game/xactjumpweight.cpp:
+	.text       start:0x800CBDB4 end:0x800CBDCC
 
 game/xacthang.cpp:
-	.text       start:0x800CBDCC end:0x800CE334
+	.text       start:0x800CE120 end:0x800CE354
 
-game/xactliftcontacts.cpp:
-	.text       start:0x800CE334 end:0x800CECFC
+game/xactcarry.cpp:
+	.text       start:0x800CE904 end:0x800CE9A8
 
-game/objb_act.cpp:
-	.text       start:0x800CECFC end:0x800D0F4C
+game/xactcarryoffset.cpp:
+	.text       start:0x800CE9A8 end:0x800CECFC
 
-game/xactliftanim.cpp:
-	.text       start:0x800D0F4C end:0x800D3A5C
+game/xactliftjoint.cpp:
+	.text       start:0x800D0D3C end:0x800D0F4C
 
-game/objb_act_helpers.cpp:
-	.text       start:0x800D3A5C end:0x800D4368
+game/xactliftfx.cpp:
+	.text       start:0x800D3A5C end:0x800D3F14
+
+game/xactliftobj.cpp:
+	.text       start:0x800D3F14 end:0x800D40EC
+
+game/xactliftpose.cpp:
+	.text       start:0x800D40EC end:0x800D42F4
+
+game/gameparticlecreate.cpp:
+	.text       start:0x800D42F4 end:0x800D4330
+
+game/xactliftiteminfo.cpp:
+	.text       start:0x800D4330 end:0x800D4368
+
+game/xactliftitem.cpp:
+	.text       start:0x800D47F4 end:0x800D4B60
 
 game/xactlift.cpp:
-	.text       start:0x800D4368 end:0x800D552C
+	.text       start:0x800D4B60 end:0x800D5190
 
-game/objb_attach.cpp:
-	.text       start:0x800D552C end:0x800D6F98
+game/xobjox.cpp:
+	.text       start:0x800D552C end:0x800D58E4
+
+game/xobjradaraim.cpp:
+	.text       start:0x800D58E4 end:0x800D5C58
+
+game/xobjradarturn.cpp:
+	.text       start:0x800D5C58 end:0x800D5F94
+
+game/xobjradar.cpp:
+	.text       start:0x800D5F94 end:0x800D626C
+
+game/xobjradarstate.cpp:
+	.text       start:0x800D626C end:0x800D6418
 
 game/xobjradarinit.cpp:
 	.text       start:0x800D6F98 end:0x800D6FE8
 
 game/xobjpopper.cpp:
-	.text       start:0x800D6FE8 end:0x800D7D3C
+	.text       start:0x800D6FE8 end:0x800D7380
 
-game/objb_plug.cpp:
-	.text       start:0x800D7D3C end:0x800D93C8
+game/xobjpopperanim.cpp:
+	.text       start:0x800D7380 end:0x800D7668
+
+game/xobjcopter.cpp:
+	.text       start:0x800D7668 end:0x800D79AC
+
+game/xobjattachment.cpp:
+	.text       start:0x800D79AC end:0x800D7D3C
+
+game/xobjwireeff.cpp:
+	.text       start:0x800D7D3C end:0x800D80C8
+
+game/xobjplug.cpp:
+	.text       start:0x800D80C8 end:0x800D83CC
+
+game/xobjplugpoint.cpp:
+	.text       start:0x800D9068 end:0x800D909C
+
+game/xobjpluganchor.cpp:
+	.text       start:0x800D909C end:0x800D93C8
 
 game/xobjplugrelease.cpp:
 	.text       start:0x800D93C8 end:0x800D9414
 
 game/xobjplugload.cpp:
-	.text       start:0x800D9414 end:0x800D9B10
+	.text       start:0x800D9414 end:0x800D9518
 
-game/plugcordcollision.cpp:
-	.text       start:0x800D9B10 end:0x800D9F5C
-
-game/plugcordpush.cpp:
-	.text       start:0x800D9F5C end:0x800DA4D0
+game/xobjpluginit.cpp:
+	.text       start:0x800D9A54 end:0x800D9B10
 
 game/xobjplugnodedraw.cpp:
 	.text       start:0x800DA4D0 end:0x800DA68C
 
 game/xobjplugcorddraw.cpp:
 	.text       start:0x800DA68C end:0x800DA9E0
-
-game/plugcordsimulation.cpp:
-	.text       start:0x800DA9E0 end:0x800DB7A8
 
 game/xobjplugcordend.cpp:
 	.text       start:0x800DB7A8 end:0x800DB810
@@ -784,9 +1323,13 @@ game/xobjplugcordreset.cpp:
 	.text       start:0x800DB810 end:0x800DBA7C
 
 game/xobjplugcord.cpp:
-	.text       start:0x800DBA7C end:0x800DBC04
-	.bss        start:0x8037C448 end:0x8037DC54
-	.sbss       start:0x8065B288 end:0x8065B28C
+	.text       start:0x800DBA7C end:0x800DBBCC
+
+game/xobjplugcordpointpool.cpp:
+	.text       start:0x800DBBCC end:0x800DBC04
+
+game/xobjplugcordpointdtor.cpp:
+	.text       start:0x800DBC04 end:0x800DBC80
 
 game/xobjplugcordpointctor.cpp:
 	.text       start:0x800DBC80 end:0x800DBC98
@@ -794,34 +1337,38 @@ game/xobjplugcordpointctor.cpp:
 game/xobjplugnodes.cpp:
 	.text       start:0x800DBC98 end:0x800DBDDC
 
-game/plugcordpoints.cpp:
-	.text       start:0x800DBDDC end:0x800DC43C
-
 game/xobjplugnode.cpp:
 	.text       start:0x800DC43C end:0x800DC62C
 
-game/xobjplugcordpointdtor.cpp:
-	.text       start:0x800DBC04 end:0x800DBC80
-
 game/inventory.cpp:
-	.text       start:0x800DC62C end:0x800DCD30
+	.text       start:0x800DC62C end:0x800DC9B0
+
+game/inventoryadd.cpp:
+	.text       start:0x800DC9B0 end:0x800DCD30
 
 game/params.cpp:
-	.text       start:0x800DCD30 end:0x800DD32C
+	.text       start:0x800DCD30 end:0x800DCFCC
+
+game/playerstats.cpp:
+	.text       start:0x800DCFCC end:0x800DD234
+
+game/paramsinit.cpp:
+	.text       start:0x800DD234 end:0x800DD32C
+
+game/xobjsounddtor.cpp:
+	.text       start:0x800DD32C end:0x800DD38C
+
+game/xobjsoundsfx.cpp:
+	.text       start:0x800DD38C end:0x800DD43C
+
+game/xobjsound.cpp:
+	.text       start:0x800DD43C end:0x800DD5A0
 
 game/xobjfreedtor.cpp:
 	.text       start:0x800DD5A0 end:0x800DD600
-	.data       start:0x8022922C end:0x80229398
-	.sdata      start:0x8065A6A0 end:0x8065A6A8
-
-game/objb_sound.cpp:
-	.text       start:0x800DD32C end:0x800DD5A0
 
 game/xobjfree.cpp:
 	.text       start:0x800DD600 end:0x800DDB8C
-
-game/xobjfreeupdate.cpp:
-	.text       start:0x800DDB8C end:0x800DE038
 
 game/xobjfreeevent.cpp:
 	.text       start:0x800DE038 end:0x800DE608
@@ -839,10 +1386,13 @@ game/xobjdust.cpp:
 	.text       start:0x800DF0A0 end:0x800DF9A0
 
 game/xobjhbox.cpp:
-	.text       start:0x800DF9A0 end:0x800DFFD4
+	.text       start:0x800DF9A0 end:0x800DFB24
 
-game/xobjhboxupdate.cpp:
-	.text       start:0x800DFFD4 end:0x800E0F40
+game/xobjdustflag.cpp:
+	.text       start:0x800DFB24 end:0x800DFB68
+
+game/xobjhboxcontact.cpp:
+	.text       start:0x800DFB68 end:0x800DFFD4
 
 game/xobjhboxpart.cpp:
 	.text       start:0x800E0F40 end:0x800E11B8
@@ -853,96 +1403,196 @@ game/xobjcoinfall.cpp:
 game/xobjcoinparam.cpp:
 	.text       start:0x800E13C4 end:0x800E1440
 
-game/xobjcoinupdate.cpp:
-	.text       start:0x800E1440 end:0x800E1E60
-
 game/xobjcoin.cpp:
-	.text       start:0x800E1E60 end:0x800E2240
+	.text       start:0x800E1E60 end:0x800E20F8
+
+game/xobjcoinflag.cpp:
+	.text       start:0x800E20F8 end:0x800E213C
+
+game/xobjitemload.cpp:
+	.text       start:0x800E213C end:0x800E21FC
+
+game/xobjitemflag.cpp:
+	.text       start:0x800E21FC end:0x800E2240
 
 game/xobjflagsdtor.cpp:
 	.text       start:0x800E2240 end:0x800E2300
-	.data       start:0x80229398 end:0x80229680
-	.sdata      start:0x8065A6A8 end:0x8065A6B8
 
 game/xobjflagsclear.cpp:
 	.text       start:0x800E2300 end:0x800E239C
 
 game/xobjhboxdtor.cpp:
 	.text       start:0x800E239C end:0x800E240C
-	.data       start:0x80229680 end:0x802297EC
-	.sdata      start:0x8065A6B8 end:0x8065A6C0
 
 game/xobjcoindtor.cpp:
 	.text       start:0x800E240C end:0x800E2520
-	.data       start:0x802297EC end:0x80229ADC
-	.sdata      start:0x8065A6C0 end:0x8065A6D0
 
 game/xobjflagsinit.cpp:
 	.text       start:0x800E2520 end:0x800E25AC
 	.ctors      start:0x801FD680 end:0x801FD684
-	.bss        start:0x8037DC70 end:0x8037E3E0
 
 game/xobjletickerdtor.cpp:
 	.text       start:0x800E25AC end:0x800E260C
-	.data       start:0x8022A088 end:0x8022A234
-	.sdata      start:0x8065A6D8 end:0x8065A700
 
-game/objb_leticker.cpp:
-	.text       start:0x800E260C end:0x800E4AAC
+game/xobjletickermove.cpp:
+	.text       start:0x800E2EAC end:0x800E322C
 
-game/xobjletickerview.cpp:
-	.text       start:0x800E4AAC end:0x800E54E0
+game/xobjletickerclear.cpp:
+	.text       start:0x800E4790 end:0x800E4AAC
 
-game/objb_leticker_tail.cpp:
-	.text       start:0x800E54E0 end:0x800E64A8
+game/xobjletickerdraw.cpp:
+	.text       start:0x800E51BC end:0x800E54E0
+
+game/xobjletickerride.cpp:
+	.text       start:0x800E54E0 end:0x800E5688
+
+game/xobjletickerinit.cpp:
+	.text       start:0x800E6410 end:0x800E64A8
 
 game/ccameraactionleticker.cpp:
-	.text       start:0x800E64A8 end:0x800E6950
-	.ctors      start:0x801FD684 end:0x801FD688
-	.data       start:0x8022A318 end:0x8022A3A0
-	.bss        start:0x8037E3E0 end:0x8037E454
-	.sdata      start:0x8065A710 end:0x8065A728
+	.text       start:0x800E64A8 end:0x800E6790
 
-game/objb_army.cpp:
-	.text       start:0x800E6950 end:0x800EA30C
+game/ccameraactionletickerreset.cpp:
+	.text       start:0x800E6790 end:0x800E6818
+
+game/ccameraactionletickerdtor.cpp:
+	.text       start:0x800E6818 end:0x800E68C0
+
+game/ccameraactionletickerget.cpp:
+	.text       start:0x800E68C0 end:0x800E68D8
+
+game/ccameraactionletickerinit.cpp:
+	.text       start:0x800E68D8 end:0x800E6950
+	.ctors      start:0x801FD684 end:0x801FD688
+
+game/xobjarmydtor.cpp:
+	.text       start:0x800E6950 end:0x800E6A5C
+
+game/xobjarmysfx.cpp:
+	.text       start:0x800E6A5C end:0x800E6B70
+
+game/xobjarmyshot.cpp:
+	.text       start:0x800E6B70 end:0x800E6E78
+
+game/xobjarmyhit.cpp:
+	.text       start:0x800E6E78 end:0x800E6FD0
+
+game/xobjarmyshoot.cpp:
+	.text       start:0x800E7530 end:0x800E77F4
+
+game/xobjarmywait.cpp:
+	.text       start:0x800E8564 end:0x800E86F8
+
+game/xobjarmydraw.cpp:
+	.text       start:0x800E980C end:0x800E9B7C
+
+game/xobjarmy.cpp:
+	.text       start:0x800EA17C end:0x800EA2C0
+
+game/xobjarmyinit.cpp:
+	.text       start:0x800EA2C0 end:0x800EA30C
 	.ctors      start:0x801FD688 end:0x801FD68C
-	.data       start:0x8022A408 end:0x8022A92C
-	.bss        start:0x8037E458 end:0x8037E47C
-	.sdata      start:0x8065A728 end:0x8065A750
-	.sbss       start:0x8065B2A0 end:0x8065B2B8
+
+game/xobjspiderdtor.cpp:
+	.text       start:0x800EA30C end:0x800EA40C
+
+game/xobjspidercoin.cpp:
+	.text       start:0x800EA40C end:0x800EAB58
+
+game/xobjspidercarry.cpp:
+	.text       start:0x800EAB58 end:0x800EAF18
+
+game/xobjspiderarea.cpp:
+	.text       start:0x800EB928 end:0x800EBDBC
+
+game/xobjspiderbounds.cpp:
+	.text       start:0x800EBDBC end:0x800EBE20
+
+game/xobjspiderslot.cpp:
+	.text       start:0x800EDEE4 end:0x800EE050
+
+game/xobjspiderdist.cpp:
+	.text       start:0x800EF854 end:0x800EF958
+
+game/xobjspiderhit.cpp:
+	.text       start:0x800EFDAC end:0x800F0090
+
+game/xobjspidercmd.cpp:
+	.text       start:0x800F1730 end:0x800F1B10
+
+game/xobjspiderdamage.cpp:
+	.text       start:0x800F2350 end:0x800F2454
+
+game/xobjspidershadow.cpp:
+	.text       start:0x800F2E44 end:0x800F3180
+
+game/xobjspiderdraw.cpp:
+	.text       start:0x800F3180 end:0x800F31E0
 
 game/xobjspider.cpp:
-	.text       start:0x800EA30C end:0x800F49F0
+	.text       start:0x800F373C end:0x800F38F4
+
+game/xobjspiderstate.cpp:
+	.text       start:0x800F4818 end:0x800F49F0
 	.ctors      start:0x801FD68C end:0x801FD690
 
-game/xobjspidersmall.cpp:
-	.text       start:0x800F49F0 end:0x800FC930
-	.bss        start:0x8037E7D0 end:0x8037E970
+game/xobjspidersmalldtor.cpp:
+	.text       start:0x800F49F0 end:0x800F4AAC
 
-game/xobjspidersmallstate2.cpp:
+game/xobjspidersmallse.cpp:
+	.text       start:0x800F4AAC end:0x800F4DB8
+
+game/xobjspidersmallfx.cpp:
+	.text       start:0x800F4DB8 end:0x800F4F48
+
+game/xobjspidersmallgrab.cpp:
+	.text       start:0x800F53F8 end:0x800F5678
+
+game/xobjspidersmallgrip.cpp:
+	.text       start:0x800F5678 end:0x800F5690
+
+game/xobjspidersmalltarget.cpp:
+	.text       start:0x800F5690 end:0x800F57C0
+
+game/xobjspidersmallarea.cpp:
+	.text       start:0x800F57C0 end:0x800F5934
+
+game/xobjspidersmalldist.cpp:
+	.text       start:0x800F841C end:0x800F8634
+
+game/xobjspidersmallhide.cpp:
 	.text       start:0x800FC930 end:0x800FC970
 
-game/xobjspidersmall_tail.cpp:
-	.text       start:0x800FC970 end:0x800FFFA0
+game/xobjspidersmallhit.cpp:
+	.text       start:0x800FD9EC end:0x800FDBBC
+
+game/xobjspidersmallshadow.cpp:
+	.text       start:0x800FDBBC end:0x800FDEEC
+
+game/xobjspidersmalldraw.cpp:
+	.text       start:0x800FDEF0 end:0x800FE17C
+
+game/xobjspidersmallreset.cpp:
+	.text       start:0x800FEBB4 end:0x800FEDD0
+
+game/xobjspidersmallload.cpp:
+	.text       start:0x800FEDD0 end:0x800FF168
+
+game/xobjspidersmallclear.cpp:
+	.text       start:0x800FFB00 end:0x800FFFA0
 
 game/xobjspidersmallinit.cpp:
-	.text       start:0x800FFFA0 end:0x80100264
+	.text       start:0x800FFFA0 end:0x8010011C
 	.ctors      start:0x801FD690 end:0x801FD694
-	.data       start:0x8022B088 end:0x8022B2A8
-	.bss        start:0x8037E970 end:0x8037FD00
-	.sdata      start:0x8065A798 end:0x8065A7A0
+
+game/xobjspidersmallstatus.cpp:
+	.text       start:0x8010011C end:0x80100264
 
 game/xobjspiderbossdtor.cpp:
 	.text       start:0x80100264 end:0x801002DC
 
 game/xobjspiderbossse.cpp:
 	.text       start:0x801002DC end:0x80100430
-
-game/xobjspiderbossconstants.cpp:
-	.sdata2     start:0x8065E028 end:0x8065E02C
-
-game/xobjspiderbossstates34.cpp:
-	.text       start:0x80100430 end:0x80103B28
 
 game/xobjspiderbossstop.cpp:
 	.text       start:0x80103B28 end:0x80103B80
@@ -952,16 +1602,9 @@ game/xobjspiderbossgetup.cpp:
 
 game/xobjspiderbossstate.cpp:
 	.text       start:0x80103EC0 end:0x80103F54
-	.sdata2     start:0x8065E0B8 end:0x8065E0C4
-
-game/xobjspiderbossattack.cpp:
-	.text       start:0x80103F54 end:0x801051A0
 
 game/xobjspiderbosshit.cpp:
 	.text       start:0x801051A0 end:0x8010535C
-
-game/xobjspiderbossevent.cpp:
-	.text       start:0x8010535C end:0x80105CDC
 
 game/xobjspiderbossdraw.cpp:
 	.text       start:0x80105CDC end:0x80105D58
@@ -972,69 +1615,75 @@ game/xobjspiderbossupdate.cpp:
 game/xobjspiderbossload.cpp:
 	.text       start:0x80106000 end:0x80106088
 
-game/xobjspiderbossplacement.cpp:
-	.text       start:0x80106088 end:0x8010660C
-
 game/xobjspiderbossinit.cpp:
 	.text       start:0x8010660C end:0x801068D4
 
 game/xobjspiderbossreset.cpp:
-	.text       start:0x801068D4 end:0x8010697C
-
-game/xobjspiderbossdata.cpp:
-	.text       start:0x8010697C end:0x80106A14
+	.text       start:0x801068D4 end:0x80106A14
 	.ctors      start:0x801FD694 end:0x801FD698
-	.data       start:0x8022B8F0 end:0x8022BBB8
 
 game/xobjactordtor.cpp:
 	.text       start:0x80106A14 end:0x80106A8C
-	.data       start:0x8022BF30 end:0x8022C110
-	.sdata      start:0x8065A810 end:0x8065A838
 
 game/xobjactorse.cpp:
 	.text       start:0x80106A8C end:0x80106CA4
 
-game/xobjactorground.cpp:
-	.text       start:0x80106CA4 end:0x8010706C
-
 game/xobjactorstop.cpp:
 	.text       start:0x8010706C end:0x801070A4
 
-game/xobjactorconstants.cpp:
-	.sdata2     start:0x8065E120 end:0x8065E124
-
-game/xobjactorevent.cpp:
-	.text       start:0x801070A4 end:0x8010753C
-
 game/xobjactorlook.cpp:
 	.text       start:0x8010753C end:0x80107750
-
-game/xobjactorjointupdate.cpp:
-	.text       start:0x80107750 end:0x80107DE0
 
 game/xobjactorupdate.cpp:
 	.text       start:0x80107DE0 end:0x80108424
 
 game/xobjactor3dtor.cpp:
-	.text       start:0x80108424 end:0x80109004
+	.text       start:0x80108424 end:0x80108540
+
+game/xobjactor3se.cpp:
+	.text       start:0x80108540 end:0x80108794
 
 game/xobjactor3ptcl.cpp:
 	.text       start:0x80109004 end:0x8010904C
 
-game/xobjactor3panel.cpp:
-	.text       start:0x8010904C end:0x80109DD8
-
 game/xobjactor3draw.cpp:
 	.text       start:0x80109DD8 end:0x80109E80
-
-game/xobjactor3update.cpp:
-	.text       start:0x80109E80 end:0x8010A500
 
 game/xobjactor3release.cpp:
 	.text       start:0x8010A500 end:0x8010A574
 
-game/scrc.cpp:
-	.text       start:0x8010A574 end:0x801152A0
+game/xobjactor3reset.cpp:
+	.text       start:0x8010AD00 end:0x8010AF74
+
+game/xobjactor3ride.cpp:
+	.text       start:0x8010AF74 end:0x8010B394
+
+game/xobjactor3cmd.cpp:
+	.text       start:0x8010B394 end:0x8010B7B4
+
+game/xobjactor3slide.cpp:
+	.text       start:0x8010BC0C end:0x8010BF7C
+
+game/xobjactor3scale.cpp:
+	.text       start:0x8010BF7C end:0x8010C304
+
+game/xobjactor3spider.cpp:
+	.text       start:0x8010CDDC end:0x8010D65C
+
+game/xobjactor3spiderjank.cpp:
+	.text       start:0x8010EF70 end:0x8010F318
+
+game/xobjactor3mtjank.cpp:
+	.text       start:0x8010FB1C end:0x8010FF94
+
+game/xobjactor3nezumi.cpp:
+	.text       start:0x8011132C end:0x801115FC
+
+game/xobjactor3gacha.cpp:
+	.text       start:0x80114540 end:0x801147C0
+
+game/xobjactor3door.cpp:
+	.text       start:0x801151E0 end:0x801152A0
 
 game/xobjactor3init.cpp:
 	.text       start:0x801152A0 end:0x80115538
@@ -1044,60 +1693,130 @@ game/xobjactortoystate.cpp:
 	.text       start:0x80115538 end:0x801155B4
 
 game/xobjactortoydtor.cpp:
-	.text       start:0x801155B4 end:0x80115F18
+	.text       start:0x801155B4 end:0x8011566C
+
+game/xobjactortoysound.cpp:
+	.text       start:0x8011566C end:0x80115980
 
 game/xobjactortoycmd.cpp:
 	.text       start:0x80115F18 end:0x80115FD4
 
-game/xobjactortoy.cpp:
-	.text       start:0x80115FD4 end:0x8011B6C8
+game/xobjactortoyzobin.cpp:
+	.text       start:0x8011A050 end:0x8011A390
 
-game/cjobjattach.cpp:
+game/xobjactortoytrex.cpp:
 	.text       start:0x8011B6C8 end:0x8011B7EC
 
-game/xobjactortoy_tail.cpp:
-	.text       start:0x8011B7EC end:0x8011E3A4
+game/xobjactortoyattach.cpp:
+	.text       start:0x8011E3A4 end:0x8011E8DC
 
-game/xobjactortoybehavior.cpp:
-	.text       start:0x8011E3A4 end:0x8011F4BC
+game/xobjactortoyevent.cpp:
+	.text       start:0x8011E8DC end:0x8011EE8C
 
-game/xobjactortoy_pending.cpp:
-	.text       start:0x8011F4BC end:0x801220A8
+game/xobjactortoyupdate.cpp:
+	.text       start:0x8011F29C end:0x8011F4BC
+
+game/xobjactortoyut.cpp:
+	.text       start:0x801219B0 end:0x80121AB4
+
+game/cjobjctor.cpp:
+	.text       start:0x80121AB4 end:0x80121B08
 
 game/xobjactortoydraw.cpp:
 	.text       start:0x801220A8 end:0x8012214C
 
 game/xobjactortoyread.cpp:
-	.text       start:0x8012214C end:0x80122E0C
-	.data       start:0x8022C7E0 end:0x8022CFA4
+	.text       start:0x80122978 end:0x80122E88
 
-game/xobjactorjenny.cpp:
-	.text       start:0x80122E0C end:0x8012641C
+game/xobjactorjennydtor.cpp:
+	.text       start:0x80122E88 end:0x80122F14
 
-game/xobjactormama.cpp:
-	.text       start:0x8012641C end:0x80128210
-	.sdata2     start:0x8065E62C end:0x8065E630 align:4
+game/xobjactorjennyhead.cpp:
+	.text       start:0x80122F14 end:0x8012305C
+
+game/xobjactorjennycmd.cpp:
+	.text       start:0x8012305C end:0x801232AC
+
+game/xobjactorjennyanim.cpp:
+	.text       start:0x80124980 end:0x80124DB0
+
+game/xobjactorjennyhide.cpp:
+	.text       start:0x8012527C end:0x80125514
+
+game/xobjactorjennyreset.cpp:
+	.text       start:0x801262F0 end:0x80126498
+
+game/xobjactormamadtor.cpp:
+	.text       start:0x80126498 end:0x80126510
+
+game/xobjactormamahead.cpp:
+	.text       start:0x80126510 end:0x80126638
+
+game/xobjactormamacmd.cpp:
+	.text       start:0x80126638 end:0x8012684C
 
 game/xobjactormamaupdate.cpp:
 	.text       start:0x80128210 end:0x80128230
 
-game/mamadrop.cpp:
+game/xobjactormamahide.cpp:
 	.text       start:0x80128230 end:0x801285BC
 
-game/xobjactormamahide.cpp:
-	.text       start:0x801285BC end:0x8012926C
+game/xobjactormamareset.cpp:
+	.text       start:0x8012926C end:0x80129398
 
-game/mamareset.cpp:
-	.text       start:0x8012926C end:0x8012931C
+game/xobjactorpapadtor.cpp:
+	.text       start:0x80129398 end:0x80129410
 
-game/xobjactorpapa.cpp:
-	.text       start:0x8012931C end:0x8012C858
+game/xobjactorpapahead.cpp:
+	.text       start:0x80129410 end:0x80129508
 
-game/xobjactortao.cpp:
-	.text       start:0x8012C858 end:0x8012F428
+game/xobjactorpapafree.cpp:
+	.text       start:0x80129508 end:0x8012954C
 
-game/xobjactordeca.cpp:
-	.text       start:0x8012F428 end:0x80131BE8
+game/xobjactorpapapitch.cpp:
+	.text       start:0x8012954C end:0x8012955C
+
+game/xobjactorpapacmd.cpp:
+	.text       start:0x8012955C end:0x8012976C
+
+game/xobjactorpapastate.cpp:
+	.text       start:0x80129ED8 end:0x80129EDC
+
+game/xobjactorpapahide.cpp:
+	.text       start:0x8012BB5C end:0x8012BDE4
+
+game/xobjactorpapareset.cpp:
+	.text       start:0x8012C7A0 end:0x8012C8D4
+
+game/xobjactortaodtor.cpp:
+	.text       start:0x8012C8D4 end:0x8012C94C
+
+game/xobjactortaohead.cpp:
+	.text       start:0x8012C94C end:0x8012CA54
+
+game/xobjactortaofree.cpp:
+	.text       start:0x8012CA54 end:0x8012CA98
+
+game/xobjactortaostate.cpp:
+	.text       start:0x8012D86C end:0x8012D870
+
+game/xobjactortaohide.cpp:
+	.text       start:0x8012EFF4 end:0x8012F314
+
+game/xobjactortaoreset.cpp:
+	.text       start:0x8012F314 end:0x8012F4A4
+
+game/xobjactordecadtor.cpp:
+	.text       start:0x8012F4A4 end:0x8012F530
+
+game/xobjactordecahead.cpp:
+	.text       start:0x8012F530 end:0x8012F628
+
+game/xobjactordecacamera.cpp:
+	.text       start:0x8012F628 end:0x8012F940
+
+game/xobjactordecareset.cpp:
+	.text       start:0x80131AB0 end:0x80131BE8
 
 game/xobjreadanmdtor.cpp:
 	.text       start:0x80131BE8 end:0x80131C6C
@@ -1106,30 +1825,97 @@ game/xobjreadwait.cpp:
 	.text       start:0x80131C6C end:0x80132040
 
 game/xobjs.cpp:
-	.text       start:0x80132040 end:0x80135118
-	.ctors      start:0x801FD69C end:0x801FD6A0
+	.text       start:0x80132040 end:0x80132D08
 	.rodata     start:0x8020C458 end:0x8020C510
-	.data       start:0x8022E45C end:0x8022E4F8
-	.bss        start:0x8037FEB8 end:0x805A03F0
-	.sdata      start:0x8065AA20 end:0x8065AA38
-	.sbss       start:0x8065B308 end:0x8065B320
-	.sdata2     start:0x8065E828 end:0x8065E898
+	.data       start:0x8022DF60 end:0x8022DF6C
+	.bss        start:0x80380008 end:0x803860F0
+	.sdata      start:0x8065A9A8 end:0x8065A9B0
+	.sdata2     start:0x8065E828 end:0x8065E830
+
+game/xobjsreset.cpp:
+	.text       start:0x80132D08 end:0x80132D9C
+
+game/xobjfreector.cpp:
+	.text       start:0x80133B98 end:0x80133CB8
+
+game/xobjflagsctor.cpp:
+	.text       start:0x80133CB8 end:0x80133D7C
+
+game/xobjspidersmallctor.cpp:
+	.text       start:0x80133D7C end:0x80133E84
+
+game/xobjspiderctor.cpp:
+	.text       start:0x80133E84 end:0x80133F40
+
+game/xobjarmyctor.cpp:
+	.text       start:0x80133F40 end:0x80134014
+
+game/xobjactordecactor.cpp:
+	.text       start:0x80134014 end:0x80134100
+
+game/xobjactorfamilyctor.cpp:
+	.text       start:0x80134100 end:0x80134248
+
+game/xobjactortoyctor.cpp:
+	.text       start:0x80134248 end:0x80134300
+
+game/xobjletickerctor.cpp:
+	.text       start:0x80134300 end:0x80134380
+
+game/xobjitemctor.cpp:
+	.text       start:0x80134380 end:0x80134400
+
+game/xobjcoinctor.cpp:
+	.text       start:0x80134400 end:0x80134480
+
+game/xobjsoundctor.cpp:
+	.text       start:0x80134480 end:0x80134500
+
+game/xobjactor3pool.cpp:
+	.text       start:0x80134500 end:0x80134538
+
+game/xobjactor3ctor.cpp:
+	.text       start:0x80134538 end:0x80134694
+
+game/xobjchrctor.cpp:
+	.text       start:0x80134694 end:0x801349E8
+
+game/oxmenumarkctor.cpp:
+	.text       start:0x801349E8 end:0x80134A1C
+
+game/xobjattachmentctor.cpp:
+	.text       start:0x80134A1C end:0x80134B48
+
+game/xobjplugctor.cpp:
+	.text       start:0x80134B48 end:0x80134C20
+
+game/cscrncolorctor.cpp:
+	.text       start:0x80134C20 end:0x80134C64
+
+game/xactpoppershotctor.cpp:
+	.text       start:0x80134C64 end:0x80134CF8
+
+game/xobjmapctor.cpp:
+	.text       start:0x80134CF8 end:0x80134D8C
+
+game/xobjlightctor.cpp:
+	.text       start:0x80134D8C end:0x80134DE8
+
+game/xobjcameractor.cpp:
+	.text       start:0x80134DE8 end:0x80134E4C
+
+game/xobjreaddtor.cpp:
+	.text       start:0x80134E4C end:0x80135010
+
+game/xobjreadinit.cpp:
+	.text       start:0x80135010 end:0x80135118
+	.ctors      start:0x801FD69C end:0x801FD6A0
 
 game/cinterpolationeaseout.cpp:
 	.text       start:0x80135118 end:0x801353E4
-	.sdata2     start:0x8065E8D0 end:0x8065E8E0
-
-game/cameraareagroups.cpp:
-	.text       start:0x801353E4 end:0x801361C4
-
-game/cameraareadebug.cpp:
-	.text       start:0x801361C4 end:0x801371D0
 
 game/ccameraactionareaex.cpp:
-	.text       start:0x801371D0 end:0x80138154
-
-game/cameraareaentries.cpp:
-	.bss        start:0x805A4180 end:0x805C018C align:4
+	.text       start:0x801353E4 end:0x80138154
 
 game/ccameraactionareaexinit.cpp:
 	.text       start:0x80138154 end:0x801381C0
@@ -1138,9 +1924,6 @@ game/ccameraactionareaexinit.cpp:
 
 game/ccameraactionareaexdtor.cpp:
 	.text       start:0x801381C0 end:0x80138294
-	.rodata     start:0x8020C7A8 end:0x8020C7E8
-	.data       start:0x8022E548 end:0x8022E560
-	.sdata      start:0x8065AA50 end:0x8065AA60
 
 game/ccameraactionarea.cpp:
 	.text       start:0x80138294 end:0x80139E40
@@ -1152,7 +1935,7 @@ game/ccameraactionmap2.cpp:
 	.text       start:0x80139E40 end:0x80142438
 	.ctors      start:0x801FD6A4 end:0x801FD6A8
 	.rodata     start:0x8020C8C0 end:0x8020CDF0
-	.data       start:0x8022E610 end:0x8022E668
+	.data       start:0x8022E610 end:0x8022E6E8
 	.bss        start:0x805C0190 end:0x805C3FB8
 	.sdata      start:0x8065AA78 end:0x8065AAB0
 	.sbss       start:0x8065B330 end:0x8065B360
@@ -1168,7 +1951,7 @@ game/ccameraactionchase.cpp:
 game/ccameraactionevt.cpp:
 	.text       start:0x80142DE8 end:0x801439B4
 	.rodata     start:0x8020CE20 end:0x8020CE70
-	.data       start:0x8022E768 end:0x8022E7D8 align:8
+	.data       start:0x8022E768 end:0x8022E7D8
 	.sdata      start:0x8065AAC0 end:0x8065AAD0
 	.sdata2     start:0x8065EAE8 end:0x8065EAF8
 
@@ -1198,7 +1981,7 @@ game/ccameraactionanim.cpp:
 game/ccameraactionreset.cpp:
 	.text       start:0x80147630 end:0x80147EB8
 	.rodata     start:0x8020D018 end:0x8020D0B0
-	.data       start:0x8022EB20 end:0x8022EB50
+	.data       start:0x8022EB20 end:0x8022EBD0
 	.sdata      start:0x8065AB00 end:0x8065AB18
 	.sdata2     start:0x8065EC20 end:0x8065EC40
 
@@ -1209,8 +1992,17 @@ game/ccameraactionscroll.cpp:
 	.sdata      start:0x8065AB18 end:0x8065AB38
 	.sdata2     start:0x8065EC40 end:0x8065EC70
 
+game/ccameraactionsinit.cpp:
+	.text       start:0x8014861C end:0x801486D8
+
+game/cameramapdistance.cpp:
+	.text       start:0x801486D8 end:0x8014872C
+
+game/cameraareaheight.cpp:
+	.text       start:0x8014872C end:0x80148768
+
 game/cmotioncontrolcamera.cpp:
-	.text       start:0x8014861C end:0x8014AAFC
+	.text       start:0x80148768 end:0x8014AAFC
 	.ctors      start:0x801FD6A8 end:0x801FD6AC
 	.rodata     start:0x8020D108 end:0x8020D140
 	.bss        start:0x805C47D0 end:0x805C6BB8
@@ -1268,37 +2060,31 @@ TRK_MINNOW_DOLPHIN/mutex_TRK.c:
 TRK_MINNOW_DOLPHIN/notify.c:
 	.text       start:0x8014D48C end:0x8014D524
 
-TRK_MINNOW_DOLPHIN/flush_cache.s:
+TRK_MINNOW_DOLPHIN/flush_cache.c:
 	.text       start:0x8014D524 end:0x8014D55C
 
 TRK_MINNOW_DOLPHIN/mem_TRK.c:
 	.init       start:0x80003100 end:0x80003154
 	.text       start:0x8014D55C end:0x8014D614
 
-TRK_MINNOW_DOLPHIN/trk_target_context.s:
-	.text       start:0x8014D614 end:0x8014D9F0
-
 TRK_MINNOW_DOLPHIN/targimpl.c:
-	.text       start:0x8014D9F0 end:0x8014F1A0
+	.text       start:0x8014D614 end:0x8014F1A0
 	.rodata     start:0x8020D618 end:0x8020D6B0
 	.data       start:0x8022EDD0 end:0x8022EE00
 	.bss        start:0x805C85B8 end:0x805C8B38
 
-TRK_MINNOW_DOLPHIN/targsupp.s:
+TRK_MINNOW_DOLPHIN/targsupp.c: comment:0
 	.text       start:0x8014F1A0 end:0x8014F1C0
 
-TRK_MINNOW_DOLPHIN/mpc_7xx_603e.s:
+TRK_MINNOW_DOLPHIN/mpc_7xx_603e.c:
 	.text       start:0x8014F1C0 end:0x8014F530
 
-TRK_MINNOW_DOLPHIN/__exception.s:
+TRK_MINNOW_DOLPHIN/__exception.c: comment:0
 	.init       start:0x80003154 end:0x80005088
-
-TRK_MINNOW_DOLPHIN/trk_boot.s:
-	.text       start:0x8014F530 end:0x8014F65C
 
 TRK_MINNOW_DOLPHIN/dolphin_trk.c:
 	.init       start:0x80005088 end:0x800050B4
-	.text       start:0x8014F65C end:0x8014FB6C
+	.text       start:0x8014F530 end:0x8014FB6C
 	.data       start:0x8022EE00 end:0x8022EE40
 	.bss        start:0x805C8B38 end:0x805C8B40
 
@@ -1307,11 +2093,8 @@ TRK_MINNOW_DOLPHIN/main_TRK.c:
 	.rodata     start:0x8020D6B0 end:0x8020D6C0
 	.bss        start:0x805C8B40 end:0x805C8B48
 
-TRK_MINNOW_DOLPHIN/trk_context_load.s:
-	.text       start:0x8014FBC4 end:0x8014FC4C
-
 TRK_MINNOW_DOLPHIN/dolphin_trk_glue.c:
-	.text       start:0x8014FC4C end:0x8015011C
+	.text       start:0x8014FBC4 end:0x8015011C
 	.rodata     start:0x8020D6C0 end:0x8020D7C8
 	.data       start:0x8022EE40 end:0x8022EE68
 	.bss        start:0x805C8B48 end:0x805C8B50
@@ -1370,32 +2153,23 @@ Runtime.PPCEABI.H/NMWException.cp:
 	.sdata      start:0x8065AB48 end:0x8065AB50
 
 Runtime.PPCEABI.H/ptmf.c:
-	.text       start:0x80151434 end:0x801514A0
+	.text       start:0x80151434 end:0x801514C8
 	.rodata     start:0x8020D9A8 end:0x8020D9B8
 
-Runtime.PPCEABI.H/ptmf_call.s:
-	.text       start:0x801514A0 end:0x801514C8
-
-Runtime.PPCEABI.H/runtime.s:
+Runtime.PPCEABI.H/runtime.c:
 	.text       start:0x801514C8 end:0x80151BA4
 	.rodata     start:0x8020D9B8 end:0x8020D9D0
 
-Runtime.PPCEABI.H/get_sda2_base.s:
-	.text       start:0x80151BA4 end:0x80151BAC
-
 Runtime.PPCEABI.H/__init_cpp_exceptions.cpp:
-	.text       start:0x80151BAC end:0x80151C20
+	.text       start:0x80151BA4 end:0x80151C20
 	.ctors      start:0x801FD660 end:0x801FD664
 	.dtors      start:0x801FD6C0 end:0x801FD6C8
 	.sdata      start:0x8065AB50 end:0x8065AB58
 
-Runtime.PPCEABI.H/gecko_exception_context.s:
-	.text       start:0x80151C20 end:0x80151E68
-
 Runtime.PPCEABI.H/Gecko_ExceptionPPC.cp:
 	extab       start:0x80005698 end:0x8000570C
 	extabindex  start:0x800066EC end:0x80006740
-	.text       start:0x80151E68 end:0x80153058
+	.text       start:0x80151C20 end:0x80153058
 	.rodata     start:0x8020D9D0 end:0x8020DA68
 	.data       start:0x8022EE78 end:0x8022EF60
 	.bss        start:0x805C9898 end:0x805C98A8
@@ -1624,12 +2398,9 @@ MSL_C.PPCEABI.bare.H/MSL_Common_Embedded/Math/Double_precision/w_sqrt.c:
 	.text       start:0x8015CF24 end:0x8015CF44
 
 dolphin/OdemuExi2/DebuggerDriver.c:
-	.text       start:0x8015CF44 end:0x8015D41C
+	.text       start:0x8015CF44 end:0x8015D9C4
 	.sdata      start:0x8065AB90 end:0x8065AB98
 	.sbss       start:0x8065B3C8 end:0x8065B3E0
-
-dolphin/OdemuExi2/DebuggerTransport.c:
-	.text       start:0x8015D41C end:0x8015D9C4
 
 dolphin/exi/EXIBios.c:
 	.text       start:0x8015D9C4 end:0x8015F3A0
@@ -1654,30 +2425,18 @@ dolphin/si/SISamplingRate.c:
 	.data       start:0x8022F968 end:0x8022FA00
 	.sbss       start:0x8065B408 end:0x8065B410
 
-dolphin/base/ppc_registers.s:
-	.text       start:0x80161150 end:0x80161234
-
 dolphin/base/PPCArch.c:
-	.text       start:0x80161234 end:0x8016125C
-
-dolphin/base/ppc_fp_mode.s:
-	.text       start:0x8016125C end:0x80161264
-
-dolphin/db/db_exception.c:
-	.text       start:0x80161264 end:0x801612D4
-	.data       start:0x8022FA00 end:0x8022FA18
-	.sbss       start:0x8065B410 end:0x8065B418
-
-dolphin/db/db_exception_entry.s:
-	.text       start:0x801612D4 end:0x801612E4
+	.text       start:0x80161150 end:0x80161264
 
 dolphin/db/db.c:
-	.text       start:0x801612E4 end:0x80161350
+	.text       start:0x80161264 end:0x80161350
+	.data       start:0x8022FA00 end:0x8022FA18
+	.sbss       start:0x8065B410 end:0x8065B418
 
 dolphin/os/OS.c:
 	.text       start:0x80161350 end:0x80161E1C
 	.data       start:0x8022FA18 end:0x8022FC10
-	.bss        start:0x805C9FC0 end:0x805CA030 align:32
+	.bss        start:0x805C9FC0 end:0x805CA030
 	.sdata      start:0x8065ABA8 end:0x8065ABB8
 	.sbss       start:0x8065B418 end:0x8065B450
 
@@ -1701,14 +2460,8 @@ dolphin/os/OSAudioSystem.c:
 	.text       start:0x80162CD4 end:0x80162F68
 	.data       start:0x8022FFB8 end:0x80230038
 
-dolphin/os/os_cache_lines.s:
-	.text       start:0x80162F68 end:0x801630B8
-
-dolphin/os/OSLockedCache.c:
-	.text       start:0x801630B8 end:0x801632C8
-
 dolphin/os/OSCache.c:
-	.text       start:0x801632C8 end:0x801635B4
+	.text       start:0x80162F68 end:0x801635B4
 	.data       start:0x80230038 end:0x80230268
 
 dolphin/os/OSContext.c:
@@ -1740,36 +2493,21 @@ dolphin/os/OSFont.c:
 	.sbss       start:0x8065B478 end:0x8065B488
 	.sdata2     start:0x8065F270 end:0x8065F278
 
-dolphin/os/os_interrupt_mask.s:
-	.text       start:0x80166E50 end:0x80166E9C
-
 dolphin/os/OSInterrupt.c:
-	.text       start:0x80166E9C end:0x8016766C
+	.text       start:0x80166E50 end:0x801676BC
 	.data       start:0x80231280 end:0x802312B0
 	.sbss       start:0x8065B488 end:0x8065B4A0
 
-dolphin/os/os_interrupt_entry.s:
-	.text       start:0x8016766C end:0x801676BC
-
-dolphin/os/OSLinkNotify.c:
-	.text       start:0x801676BC end:0x801676C4
-
 dolphin/os/OSLink.c:
-	.text       start:0x801676C4 end:0x801680A8
+	.text       start:0x801676BC end:0x801680A8
 	.data       start:0x802312B0 end:0x80231300
 
 dolphin/os/OSMessage.c:
 	.text       start:0x801680A8 end:0x801682AC
 
 dolphin/os/OSMemory.c:
-	.text       start:0x801682AC end:0x80168360
+	.text       start:0x801682AC end:0x80168590
 	.data       start:0x80231300 end:0x80231310
-
-dolphin/os/os_memory_mapping.s:
-	.text       start:0x80168360 end:0x80168478
-
-dolphin/os/OSMemory_protection.c:
-	.text       start:0x80168478 end:0x80168590
 
 dolphin/os/OSMutex.c:
 	.text       start:0x80168590 end:0x80168600
@@ -1794,11 +2532,8 @@ dolphin/os/OSRtc.c:
 dolphin/os/OSStopwatch.c:
 	.text       start:0x80169BE0 end:0x80169DAC
 
-dolphin/os/os_syscall_vector.s:
-	.text       start:0x80169DAC end:0x80169DCC
-
 dolphin/os/OSSync.c:
-	.text       start:0x80169DCC end:0x80169E30
+	.text       start:0x80169DAC end:0x80169E30
 
 dolphin/os/OSThread.c:
 	.text       start:0x80169E30 end:0x8016B070
@@ -1806,11 +2541,8 @@ dolphin/os/OSThread.c:
 	.sdata      start:0x8065ABE8 end:0x8065ABF0
 	.sbss       start:0x8065B4D8 end:0x8065B4E8
 
-dolphin/os/os_timebase.s:
-	.text       start:0x8016B070 end:0x8016B090
-
 dolphin/os/OSTime.c:
-	.text       start:0x8016B090 end:0x8016B7CC
+	.text       start:0x8016B070 end:0x8016B7CC
 	.data       start:0x80231360 end:0x802313C0
 
 Runtime.PPCEABI.H/__mem.c:
@@ -1820,32 +2552,14 @@ dolphin/os/__start.c:
 	.init       start:0x800051EC end:0x800054EC
 	.sbss       start:0x8065B4E8 end:0x8065B4F0
 
-dolphin/os/os_boot_hardware.s:
-	.init       start:0x800054EC end:0x80005544
-
 dolphin/os/__ppc_eabi_init.cpp:
+	.init       start:0x800054EC end:0x80005544
 	.text       start:0x8016B7CC end:0x8016B860
 
-dolphin/mtx/mtx_paired.s:
-	.text       start:0x8016B860 end:0x8016BB9C
-	.sdata      start:0x8065ABF0 end:0x8065ABF8
-	.sdata2     start:0x8065F278 end:0x8065F288
-
 dolphin/mtx/mtx.c:
-	.text       start:0x8016BB9C end:0x8016BC0C
-
-dolphin/mtx/mtx_paired_rotation.s:
-	.text       start:0x8016BC0C end:0x8016BD6C
-
-dolphin/mtx/mtx_rot_axis.c:
-	.text       start:0x8016BD6C end:0x8016BDDC
-
-dolphin/mtx/mtx_paired_affine.s:
-	.text       start:0x8016BDDC end:0x8016BF4C
-
-dolphin/mtx/mtx_view.c:
-	.text       start:0x8016BF4C end:0x8016C2C0
-	.sdata2     start:0x8065F288 end:0x8065F298
+	.text       start:0x8016B860 end:0x8016C2C0
+	.sdata      start:0x8065ABF0 end:0x8065ABF8
+	.sdata2     start:0x8065F278 end:0x8065F298
 
 dolphin/mtx/mtxvec.c:
 	.text       start:0x8016C2C0 end:0x8016C3F4
@@ -1854,22 +2568,9 @@ dolphin/mtx/mtx44.c:
 	.text       start:0x8016C3F4 end:0x8016C5F8
 	.sdata2     start:0x8065F298 end:0x8065F2B0
 
-dolphin/mtx/vec_paired.s:
-	.text       start:0x8016C5F8 end:0x8016C71C
-	.sdata2     start:0x8065F2B0 end:0x8065F2B8
-
 dolphin/mtx/vec.c:
-	.text       start:0x8016C71C end:0x8016C768
-
-dolphin/mtx/vec_paired_cross.s:
-	.text       start:0x8016C768 end:0x8016C7A4
-
-dolphin/mtx/vec_reflect.c:
-	.text       start:0x8016C7A4 end:0x8016C878
-	.sdata2     start:0x8065F2B8 end:0x8065F2C0
-
-dolphin/mtx/vec_paired_distance.s:
-	.text       start:0x8016C878 end:0x8016C8CC
+	.text       start:0x8016C5F8 end:0x8016C8CC
+	.sdata2     start:0x8065F2B0 end:0x8065F2C0
 
 dolphin/dvd/dvdlow.c:
 	.text       start:0x8016C8CC end:0x8016D748
@@ -1894,12 +2595,9 @@ dolphin/dvd/dvdqueue.c:
 	.text       start:0x801703E4 end:0x801705DC
 	.bss        start:0x805CAF18 end:0x805CAF38
 
-dolphin/dvd/dvderrorcode.c:
-	.text       start:0x801705DC end:0x801706F8
-	.data       start:0x80231648 end:0x80231690
-
 dolphin/dvd/dvderror.c:
-	.text       start:0x801706F8 end:0x80170774
+	.text       start:0x801705DC end:0x80170774
+	.data       start:0x80231648 end:0x80231690
 
 dolphin/dvd/dvdidutils.c:
 	.text       start:0x80170774 end:0x8017086C
@@ -1978,13 +2676,13 @@ dolphin/ax/AXOut.c:
 
 dolphin/ax/AXSPB.c:
 	.text       start:0x80178940 end:0x80178E08
-	.bss        start:0x805D2FE0 end:0x805D3020 align:32
+	.bss        start:0x805D2FE0 end:0x805D3020
 	.sbss       start:0x8065B770 end:0x8065B798
 
 dolphin/ax/AXVPB.c:
 	.text       start:0x80178E08 end:0x8017A39C
 	.data       start:0x80232010 end:0x80232100
-	.bss        start:0x805D3020 end:0x805E4820 align:32
+	.bss        start:0x805D3020 end:0x805E4820
 	.sbss       start:0x8065B798 end:0x8065B7A8
 	.sdata2     start:0x8065F2C8 end:0x8065F2D0
 
@@ -2122,13 +2820,10 @@ dolphin/gx/GXLight.c:
 	.sdata2     start:0x8065F380 end:0x8065F3B0
 
 dolphin/gx/GXTexture.c:
-	.text       start:0x801890A8 end:0x80189BE0
+	.text       start:0x801890A8 end:0x8018A0B0
 	.data       start:0x80237260 end:0x80237488
 	.sdata      start:0x8065ACD0 end:0x8065AD10
 	.sdata2     start:0x8065F3B0 end:0x8065F3D8
-
-dolphin/gx/GXTextureState.c:
-	.text       start:0x80189BE0 end:0x8018A0B0
 
 dolphin/gx/GXBump.c:
 	.text       start:0x8018A0B0 end:0x8018A324
@@ -2170,13 +2865,21 @@ dolphin/odenotstub/odenotstub.c:
 	.text       start:0x8018D434 end:0x8018D43C
 
 game/ut.cpp:
-	extab       start:0x8000570C end:0x80005B68
-	extabindex  start:0x80006740 end:0x80006878
-	.text       start:0x8018D43C end:0x801913D8
+	extab       start:0x8000570C end:0x80005B60
+	extabindex  start:0x80006740 end:0x8000686C
+	.text       start:0x8018D43C end:0x80191268
 	.rodata     start:0x8020E2F0 end:0x8020E508
 	.bss        start:0x805E5318 end:0x805E5498
 	.sdata      start:0x8065AD18 end:0x8065AD20
 	.sdata2     start:0x8065F478 end:0x8065F4C8
+
+game/uttextwidth.cpp:
+	.text       start:0x80191268 end:0x80191310
+
+game/utparsehex.cpp:
+	extab       start:0x80005B60 end:0x80005B68
+	extabindex  start:0x8000686C end:0x80006878
+	.text       start:0x80191310 end:0x801913D8
 
 game/mem.cpp:
 	extab       start:0x80005B68 end:0x80005BA8
@@ -2214,30 +2917,15 @@ game/cshadow.cpp:
 	.sdata2     start:0x8065F580 end:0x8065F5A0
 
 game/cgs.cpp:
-	extab       start:0x80005CC0 end:0x80005D28
-	extabindex  start:0x80006A7C end:0x80006AE8
-	.text       start:0x801943FC end:0x80196C28
+	extab       start:0x80005CC0 end:0x80005E10
+	extabindex  start:0x80006A7C end:0x80006C44
+	.text       start:0x801943FC end:0x8019B8F0
 	.rodata     start:0x8020E818 end:0x8020EAF8
 	.data       start:0x80237728 end:0x80237A08
 	.bss        start:0x80609498 end:0x8064A4A8
 	.sbss       start:0x8065B850 end:0x8065B858
 	.sdata2     start:0x8065F5A0 end:0x8065F638
 	.sbss2      start:0x806602A0 end:0x806602C8
-
-game/cgsprimitive.cpp:
-	extab       start:0x80005D28 end:0x80005DA0
-	extabindex  start:0x80006AE8 end:0x80006B9C
-	.text       start:0x80196C28 end:0x8019957C
-
-game/cgsinit.cpp:
-	extab       start:0x80005DA0 end:0x80005DD8
-	extabindex  start:0x80006B9C end:0x80006BF0
-	.text       start:0x8019957C end:0x8019ADDC
-
-game/cgsstate.cpp:
-	extab       start:0x80005DD8 end:0x80005E10
-	extabindex  start:0x80006BF0 end:0x80006C44
-	.text       start:0x8019ADDC end:0x8019B8F0
 
 game/cprimitive.cpp:
 	extab       start:0x80005E10 end:0x80005ED0
@@ -2248,22 +2936,32 @@ game/cprimitive.cpp:
 	.sdata      start:0x8065AD40 end:0x8065AD60
 	.sdata2     start:0x8065F638 end:0x8065F670
 
+game/cpadctor.cpp:
+	.text       start:0x8019E3C8 end:0x8019E3F0
+	.sdata2     start:0x8065F670 end:0x8065F678
+
+game/cpadinput.cpp:
+	extab       start:0x80005ED0 end:0x80005EE8
+	extabindex  start:0x80006D64 end:0x80006D88
+	.text       start:0x8019E3F0 end:0x8019E570
+	.sdata2     start:0x8065F678 end:0x8065F67C
+
 game/cpad.cpp:
-	extab       start:0x80005ED0 end:0x80005F00
-	extabindex  start:0x80006D64 end:0x80006DAC
-	.text       start:0x8019E3C8 end:0x8019E8F4
+	extab       start:0x80005EE8 end:0x80005F00
+	extabindex  start:0x80006D88 end:0x80006DAC
+	.text       start:0x8019E570 end:0x8019E8F4
 	.rodata     start:0x8020EC98 end:0x8020ECA8
 	.data       start:0x80237A70 end:0x80237AA0
 	.sdata      start:0x8065AD60 end:0x8065AD68
 	.sbss       start:0x8065B858 end:0x8065B860
-	.sdata2     start:0x8065F670 end:0x8065F680
+	.sdata2     start:0x8065F67C end:0x8065F680
 
 game/cfont.cpp:
 	extab       start:0x80005F00 end:0x80005F10
 	extabindex  start:0x80006DAC end:0x80006DC4
 	.text       start:0x8019E8F4 end:0x8019F378
 	.rodata     start:0x8020ECA8 end:0x8020EE38
-	.data       start:0x80237AA0 end:0x80258708 align:32
+	.data       start:0x80237AA0 end:0x80258708
 	.sdata      start:0x8065AD68 end:0x8065AD70
 	.sbss       start:0x8065B860 end:0x8065B878
 	.sdata2     start:0x8065F680 end:0x8065F6A8
@@ -2291,15 +2989,10 @@ game/cobj.cpp:
 	extab       start:0x80005FE8 end:0x80006110
 	extabindex  start:0x80006EF0 end:0x80007094
 	.text       start:0x801A0774 end:0x801A43B8
-	.rodata     start:0x8020F030 end:0x8020F0F4
-	.data       start:0x80258800 end:0x8025888C
-	.sdata      start:0x8065ADB0 end:0x8065ADD8
+	.rodata     start:0x8020F030 end:0x8020F100
+	.data       start:0x80258800 end:0x802589C8
+	.sdata      start:0x8065ADB0 end:0x8065ADE0
 	.sdata2     start:0x8065F6E8 end:0x8065F758
-
-game/cjarchive_rtti.cpp:
-	.rodata     start:0x8020F0F4 end:0x8020F100
-	.data       start:0x802589AC end:0x802589C8
-	.sdata      start:0x8065ADD8 end:0x8065ADE0
 
 game/ctrigon.cpp:
 	extab       start:0x80006110 end:0x800061B8
@@ -2420,14 +3113,10 @@ game/THPDraw.cpp:
 	.sdata2     start:0x8065F9F8 end:0x8065FA10
 
 sysdolphin/baselib/dobj.c:
-	.text       start:0x801B7988 end:0x801B80B4
-	.data       start:0x80259200 end:0x80259248
+	.text       start:0x801B7988 end:0x801B8134
+	.data       start:0x80259200 end:0x80259320
 	.sdata      start:0x8065AE10 end:0x8065AE28
 	.sbss       start:0x8065B970 end:0x8065B978
-
-sysdolphin/baselib/dobj_class.c:
-	.text       start:0x801B80B4 end:0x801B8134
-	.data       start:0x80259248 end:0x80259320 align:8
 
 sysdolphin/baselib/tev.c:
 	.text       start:0x801B8134 end:0x801B8E54
@@ -2526,7 +3215,6 @@ sysdolphin/baselib/spline.c:
 
 sysdolphin/baselib/mtx.c:
 	.text       start:0x801CEC78 end:0x801D04B8
-	.data       start:0x8025A638 end:0x8025A668
 	.bss        start:0x8064C7A8 end:0x8064C800
 	.sdata      start:0x8065AF40 end:0x8065AF50
 	.sdata2     start:0x8065FC28 end:0x8065FC70
@@ -2637,22 +3325,22 @@ sysdolphin/baselib/texpopt.c:
 	.data       start:0x8025B088 end:0x8025B0C8
 	.sdata      start:0x8065B068 end:0x8065B070
 
-sysdolphin/baselib/debug_context.s:
-	.text       start:0x801DD1B0 end:0x801DD248
-
 sysdolphin/baselib/debug.c:
-	.text       start:0x801DD248 end:0x801DD33C
+	.text       start:0x801DD1B0 end:0x801DD33C
 	.data       start:0x8025B0C8 end:0x8025B0F8
 	.bss        start:0x8064CA88 end:0x8064CD50
 	.sdata      start:0x8065B070 end:0x8065B078
 	.sbss       start:0x8065BA78 end:0x8065BA80
 
 sysdolphin/baselib/particle.c:
-	.text       start:0x801DD33C end:0x801DE4F0
+	.text       start:0x801DD33C end:0x801DE3D4
 	.data       start:0x8025B0F8 end:0x8025B190
 	.bss        start:0x8064CD50 end:0x8064D370
 	.sbss       start:0x8065BA80 end:0x8065BA90
 	.sdata2     start:0x8065FD68 end:0x8065FD70
+
+sysdolphin/baselib/particlecleanup.c:
+	.text       start:0x801DE3D4 end:0x801DE4F0
 
 sysdolphin/baselib/psinterpret.c:
 	.text       start:0x801DE4F0 end:0x801E2434
@@ -2705,24 +3393,17 @@ sysdolphin/baselib/dvdsche.c:
 	.sdata      start:0x8065B0E0 end:0x8065B0E8
 	.sbss       start:0x8065BB58 end:0x8065BB78
 
-sysdolphin/baselib/synth_bank.c:
-	.text       start:0x801EC2AC end:0x801ECC54
-
-sysdolphin/baselib/synth_mix.c:
-	.text       start:0x801EDED4 end:0x801F09A8
-
-sysdolphin/baselib/synth_hako.c:
-	.text       start:0x801F09A8 end:0x801F1078
-
-sysdolphin/baselib/synth_stream.c:
-	.text       start:0x801F1078 end:0x801F2E10
+sysdolphin/baselib/synthaudio.c:
+	.text       start:0x801EC2AC end:0x801EC324
+	.data       start:0x8025B868 end:0x8025B888
+	.sdata      start:0x8065B0E8 end:0x8065B0F4
 
 sysdolphin/baselib/synth.c:
-	.text       start:0x801ECC54 end:0x801EDED4
+	.text       start:0x801EC324 end:0x801F2E10
 	.rodata     start:0x8020FB10 end:0x8020FB20
-	.data       start:0x8025B868 end:0x8025C170
+	.data       start:0x8025B888 end:0x8025C170
 	.bss        start:0x80655F40 end:0x806599C8
-	.sdata      start:0x8065B0E8 end:0x8065B128
+	.sdata      start:0x8065B0F4 end:0x8065B128
 	.sbss       start:0x8065BB78 end:0x8065BBF8
 	.sdata2     start:0x8065FE90 end:0x8065FF28
 
@@ -2741,136 +3422,10 @@ dolphin/thp/THPDec.c:
 	.text       start:0x801F5C7C end:0x801FD1E4
 	.rodata     start:0x8020FB20 end:0x8020FBB0
 	.data       start:0x8025C1B0 end:0x8025C1F5
-	.bss        start:0x80659D80 end:0x80659EB0 align:32
+	.bss        start:0x80659D80 end:0x80659EB0
 	.sdata      start:0x8065B128 end:0x8065B12C
-	.sbss       start:0x8065BC20 end:0x8065BD38 align:32
+	.sbss       start:0x8065BC20 end:0x8065BD38
 	.sdata2     start:0x8065FF28 end:0x8065FF44
 
 dolphin/thp/THPAudio.c:
 	.text       start:0x801FD1E4 end:0x801FD660
-
-game/logo_rtti.cpp:
-	.data       start:0x80210338 end:0x80210390
-	.sdata      start:0x8065A0F8 end:0x8065A120
-
-game/oxmenu_rtti.cpp:
-	.data       start:0x80228254 end:0x80228260
-	.sdata      start:0x8065A5D0 end:0x8065A5D8
-
-game/title_title_vtable.cpp:
-	.data       start:0x802100C8 end:0x802100D4
-
-game/title_cursor_vtable.cpp:
-	.data       start:0x802114E8 end:0x80211630
-
-game/title_xobjdemo_vtable.cpp:
-	.data       start:0x802119FC end:0x80211B44
-
-game/title_xobj_vtable.cpp:
-	.data       start:0x80225984 end:0x80225ACC
-
-game/title_cxobj_vtables.cpp:
-	.data       start:0x8025888C end:0x802589AC
-
-game/menuex_vtable.cpp:
-	.data       start:0x80210020 end:0x8021002C
-
-game/menucursor_vtable.cpp:
-	.data       start:0x80212AB8 end:0x80212C00
-
-game/cmsg_vtable.cpp:
-	.data       start:0x8020FFF0 end:0x8020FFFC
-
-game/drsmenu_vtable.cpp:
-	.data       start:0x80227B18 end:0x80227B48
-
-game/atcmenu_vtables.cpp:
-	.data       start:0x80227E28 end:0x80227E88
-
-game/cscrnwipecircle_rtti.cpp:
-	.data       start:0x802102A8 end:0x802102D4
-	.sdata      start:0x8065A0B8 end:0x8065A0C8
-
-game/cscrnwipe_rtti.cpp:
-	.data       start:0x8021134C end:0x80211428
-	.sdata      start:0x8065A200 end:0x8065A230
-
-game/cfboutline_rtti.cpp:
-	.data       start:0x802102D4 end:0x802102EC
-	.sdata      start:0x8065A0C8 end:0x8065A0D8
-
-game/cthread_vtable.cpp:
-	.data       start:0x802104A4 end:0x802104B4
-
-game/arprecache_vtable.cpp:
-	.data       start:0x802104E4 end:0x802104F0
-
-game/arcacheinfo_vtable.cpp:
-	.data       start:0x802104F0 end:0x80210500
-
-game/memcard_vtable.cpp:
-	.data       start:0x802103E4 end:0x802103FC
-
-game/cgenerator_vtable.cpp:
-	.data       start:0x80210014 end:0x80210020
-
-game/cmovie_vtable.cpp:
-	.data       start:0x802103FC end:0x80210408
-
-game/ctrigon_vtable.cpp:
-	.data       start:0x802260BC end:0x802260C8
-
-game/xobjactor3_vtable.cpp:
-	.data       start:0x8022C480 end:0x8022C5CC
-
-game/cfbtexeff_vtable.cpp:
-	.data       start:0x802102EC end:0x80210308
-
-game/fbsubwin_vtable.cpp:
-	.data       start:0x80210414 end:0x80210430
-
-game/fbmirror_vtable.cpp:
-	.data       start:0x8021043C end:0x80210458
-
-game/csound_vtable.cpp:
-	.data       start:0x802103C0 end:0x802103CC
-
-game/xsound_vtable.cpp:
-	.data       start:0x802103D8 end:0x802103E4
-
-game/cjointrot_vtable.cpp:
-	.data       start:0x802281EC end:0x802281F8
-
-game/params_vtable.cpp:
-	.data       start:0x80228224 end:0x80228230
-
-game/xpad_vtable.cpp:
-	.data       start:0x8022823C end:0x80228254
-
-game/xobjsound_vtable.cpp:
-	.data       start:0x802290A0 end:0x802291EC
-
-game/cmotioncontrolcamera_vtable.cpp:
-	.data       start:0x8020FFCC end:0x8020FFD8
-
-game/ccameraactions_vtable.cpp:
-	.data       start:0x8020FFB4 end:0x8020FFC0
-
-game/ccameraactionarea_vtable.cpp:
-	.data       start:0x8022E58C end:0x8022E610
-
-game/ccameraactionmap_vtable.cpp:
-	.data       start:0x8022E668 end:0x8022E6E8
-
-game/ccameraactionreset_vtable.cpp:
-	.data       start:0x8022EB50 end:0x8022EBD0
-
-game/memcardscan_format.cpp:
-	.rodata     start:0x802091D8 end:0x802091E8
-
-game/memcardscan_buffer.cpp:
-	.bss        start:0x80378000 end:0x80378080
-
-
-game/memcardpreview_buffers.cpp:
-	.bss        start:0x8036BF38 end:0x80378000

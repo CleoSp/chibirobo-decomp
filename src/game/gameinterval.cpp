@@ -1,13 +1,36 @@
 #include "game/cgame.h"
 
+// todo: cleanup
+static inline u8 LogoActive(CGame* game)
+{
+	s32 state = game->_472C;
+	return (u8)(state >= 1 && state < 15);
+}
+
+// todo: cleanup
+static inline u8 TitleActive(CGame* game)
+{
+	s32 state = game->_4930;
+	return (u8)(state >= 1 && state < 23);
+}
+
+// todo: cleanup
+static inline u8 IntroActive(CGame* game)
+{
+	u8 active = 0;
+	if (LogoActive(game) || TitleActive(game))
+		active = 1;
+	return active;
+}
+
 /**
  * @note Address: 0x8000A4B8
  * @note Size: 0x68
  */
 // CGame's FrameInterval, the logo and title run at 60, the game at 30
-s32 CGame::FrameInterval()
+extern "C" s32 fn_8000A4B8(CGame* game)
 {
-	return IsIntroActive() ? 1 : 2;
+	return IntroActive(game) ? 1 : 2;
 }
 
 /**
@@ -15,45 +38,45 @@ s32 CGame::FrameInterval()
  * @note Size: 0xC
  */
 // CGame's GetCamera
-CCamera* CGame::GetCamera()
+extern "C" void* fn_8000A520(CGame* game)
 {
-	return &mMotionControlCamera.mCamera;
+	return game->mCamera;
 }
 
 /**
  * @note Address: 0x8000A52C
  * @note Size: 0xC
  */
-CLight* CGame::GetLight()
+extern "C" CLight* fn_8000A52C(CGame* game)
 {
-	return mLightList;
+	return game->_E7E20;
 }
 
 /**
  * @note Address: 0x8000A538
  * @note Size: 0x8
  */
-u32 CBase::GetRetraceStep()
+extern "C" u32 fn_8000A538(CBase* base)
 {
-	return mRetraceStep;
+	return base->mRetraceStep;
 }
 
 /**
  * @note Address: 0x8000A540
  * @note Size: 0x8
  */
-CCamera* CBase::GetPerspectiveCamera()
+extern "C" void* fn_8000A540(CBase* base)
 {
-	return &mCameras[0];
+	return base->mCameras[0];
 }
 
 /**
  * @note Address: 0x8000A548
  * @note Size: 0x8
  */
-CCamera* CBase::GetScreenCamera()
+extern "C" void* fn_8000A548(CBase* base)
 {
-	return &mCameras[1];
+	return base->mCameras[1];
 }
 
 /**
@@ -62,7 +85,7 @@ CCamera* CBase::GetScreenCamera()
  */
 CLight* CBase::GetDefaultLight()
 {
-	return &mLights[0];
+	return reinterpret_cast<CLight*>(mLights[0]);
 }
 
 /**
@@ -71,5 +94,5 @@ CLight* CBase::GetDefaultLight()
  */
 CLight* CBase::GetScreenLight()
 {
-	return &mLights[4];
+	return reinterpret_cast<CLight*>(mLights[4]);
 }

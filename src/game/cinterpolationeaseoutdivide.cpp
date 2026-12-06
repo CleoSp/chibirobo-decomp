@@ -1,18 +1,19 @@
-#include "game/cgame.h"
+#include "game/hsd_jobj.h"
+#include "game/ccameraaction.h"
 
 /**
  * @note Address: 0x800169E4
  * @note Size: 0xD8
  */
-bool CVectorEaseOutDivideInterpolation::Start(Vec from, Vec to, f32 time)
+extern "C" bool fn_800169E4(CVectorEaseOutDivideInterpolation* interp, Vec from, Vec to, f32 divisor)
 {
-	if (time <= 0.0f) {
+	if (divisor <= 0.0f) {
 		return false;
 	}
-	mAxes[0].Start(from.x, to.x, time);
-	mAxes[1].Start(from.y, to.y, time);
-	mAxes[2].Start(from.z, to.z, time);
-	mXZDone = FALSE;
+	interp->mAxes[0].Start(from.x, to.x, divisor);
+	interp->mAxes[1].Start(from.y, to.y, divisor);
+	interp->mAxes[2].Start(from.z, to.z, divisor);
+	interp->mXZDone = FALSE;
 	return true;
 }
 
@@ -20,14 +21,14 @@ bool CVectorEaseOutDivideInterpolation::Start(Vec from, Vec to, f32 time)
  * @note Address: 0x80016ABC
  * @note Size: 0x2C
  */
-bool CInterpolationEaseOutDivide::Start(f32 from, f32 to, f32 time)
+extern "C" bool fn_80016ABC(CInterpolationEaseOutDivide* interp, f32 from, f32 to, f32 divisor)
 {
-	if (time <= 0.0f) {
+	if (divisor <= 0.0f) {
 		return false;
 	}
-	mValue   = from;
-	mTarget  = to;
-	mDivisor = time;
+	interp->mValue   = from;
+	interp->mTarget  = to;
+	interp->mDivisor = divisor;
 	return true;
 }
 
@@ -35,13 +36,13 @@ bool CInterpolationEaseOutDivide::Start(f32 from, f32 to, f32 time)
  * @note Address: 0x80016AE8
  * @note Size: 0xE0
  */
-bool CVectorEaseOutDivideInterpolation::Update(u32 step, f32 dt)
+extern "C" bool fn_80016AE8(CVectorEaseOutDivideInterpolation* interp, u32 step, f32 dt)
 {
-	bool x = mAxes[0].Update(step, dt);
-	bool y = mAxes[1].Update(step, dt);
-	bool z = mAxes[2].Update(step, dt);
+	bool x = interp->mAxes[0].Update(step, dt);
+	bool y = interp->mAxes[1].Update(step, dt);
+	bool z = interp->mAxes[2].Update(step, dt);
 	if (x && z) {
-		mXZDone = TRUE;
+		interp->mXZDone = TRUE;
 	}
 	return x && y && z;
 }
@@ -50,11 +51,11 @@ bool CVectorEaseOutDivideInterpolation::Update(u32 step, f32 dt)
  * @note Address: 0x80016BC8
  * @note Size: 0x84
  */
-bool CInterpolationEaseOutDivide::Update(u32 step, f32 dt)
+extern "C" bool fn_80016BC8(CInterpolationEaseOutDivide* interp, u32 step, f32 dt)
 {
 	bool done = false;
-	for (u32 i = 0; i < step; i++) {
-		done = Step(dt);
+	for (u32 i = 0; i < step; ++i) {
+		done = interp->Step(dt);
 		if (done == true) {
 			break;
 		}
@@ -66,27 +67,24 @@ bool CInterpolationEaseOutDivide::Update(u32 step, f32 dt)
  * @note Address: 0x80016C4C
  * @note Size: 0x58
  */
-bool CInterpolationEaseOutDivide::Step(f32 dt)
+extern "C" bool fn_80016C4C(CInterpolationEaseOutDivide* interp, f32 dt)
 {
-	f32 last = mValue;
-	if (mDivisor > 0.0f) {
-		mValue = (last * (mDivisor - 1.0f) + mTarget) / mDivisor;
+	f32 prev = interp->mValue;
+	if (interp->mDivisor > 0.0f) {
+		interp->mValue = (prev * (interp->mDivisor - 1.0f) + interp->mTarget) / interp->mDivisor;
 	}
-	if ((f32)fabs(mValue - last) < 0.001f) {
-		return true;
-	}
-	return false;
+	return (f32)fabs(interp->mValue - prev) < 0.001f;
 }
 
 /**
  * @note Address: 0x80016CA4
  * @note Size: 0xB4
  */
-bool CVectorEaseOutDivideInterpolation::Step(f32 dt)
+extern "C" bool fn_80016CA4(CVectorEaseOutDivideInterpolation* interp, f32 dt)
 {
-	bool x = mAxes[0].Step(dt);
-	bool y = mAxes[1].Step(dt);
-	bool z = mAxes[2].Step(dt);
+	bool x = interp->mAxes[0].Step(dt);
+	bool y = interp->mAxes[1].Step(dt);
+	bool z = interp->mAxes[2].Step(dt);
 	return x && y && z;
 }
 
@@ -94,16 +92,16 @@ bool CVectorEaseOutDivideInterpolation::Step(f32 dt)
  * @note Address: 0x80016D58
  * @note Size: 0xBC
  */
-Vec CVectorEaseOutDivideInterpolation::Get()
+extern "C" Vec fn_80016D58(CVectorEaseOutDivideInterpolation* interp)
 {
-	return CVec(mAxes[0].Get(), mAxes[1].Get(), mAxes[2].Get());
+	return CVec(interp->mAxes[0].Get(), interp->mAxes[1].Get(), interp->mAxes[2].Get());
 }
 
 /**
  * @note Address: 0x80016E14
  * @note Size: 0x8
  */
-f32 CInterpolationEaseOutDivide::Get()
+extern "C" f32 fn_80016E14(CInterpolationEaseOutDivide* interp)
 {
-	return mValue;
+	return interp->mValue;
 }

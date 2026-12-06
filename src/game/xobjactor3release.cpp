@@ -4,13 +4,13 @@
  * @note Address: 0x8010A500
  * @note Size: 0x74
  */
-void XObjActor3::Release()
+extern "C" void fn_8010A500(XObjActor3* actor)
 {
-	switch (GetKind()) {
+	switch (actor->GetKind()) {
 	case 0x149:
 	case 0x42B:
-		mPanelTpl.Close();
+		actor->_980.Close();
 		break;
 	}
-	XObj::Release();
+	fn_800911C0(actor);
 }

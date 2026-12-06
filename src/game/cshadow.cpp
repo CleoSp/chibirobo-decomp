@@ -111,5 +111,5 @@ CCamera* CShadow::StartRender()
 void CShadow::EndRender()
 {
 	HSD_ShadowEndRender(mShadow);
-	HSD_EndRender();
+	fn_801CAFC0();
 }

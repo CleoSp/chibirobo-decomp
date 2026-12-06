@@ -1,36 +1,21 @@
 #ifndef _GAME_LOGO_H
 #define _GAME_LOGO_H
 
-#include "game/ctpl.h"
+#include "game/cscrn.h"
+#include "game/infoscrn.h"
 
-// the boot logos, CGame holds one. they come from one tpl, each fades in, waits and fades
-// out, the first can be skipped with a button. class name from RTTI, layout is partial
+// the boot logos, CGame holds one. the info screen is in infoscrn.h. class names from RTTI,
+// layouts are partial
+
 class Logo {
 public:
-	s32 mState; // _00, 0 off, 15 done
+	s32 mState; // _00
 	CTpl mTpl;  // _04
-	f32 mAlpha; // _1F4
-	f32 mAngle; // _1F8, turns the first logo's shine
-	f32 mTimer; // _1FC, frames the current logo has shown
+	Vec _1F4;   // _1F4, zeroed with the state
 	// _200 vtable
 
-	virtual ~Logo(); // _08
-
-	void ResetFade()
-	{
-		mAlpha = 0.0f;
-		mAngle = 0.0f;
-		mTimer = 0.0f;
-	}
-	bool IsActive() const { return mState >= 1 && mState < 15; }
-	TPLDescriptor* GetDesc(s32 i) { return &((TPLPalette*)mTpl.mBuffer)->descriptorArray[i]; }
+	virtual ~Logo() { } // _08 (weak)
 };
-STATIC_ASSERT(sizeof(Logo) == 0x204);
-
-extern "C" {
-void DrawCurrentLogo(Logo* logo);
-void UpdateBootLogos(Logo* logo, u32 frames);
-void ResetLogoFadeState(Logo* logo);
-}
+typedef char Logo_size_check[sizeof(Logo) == 0x204 ? 1 : -1];
 
 #endif

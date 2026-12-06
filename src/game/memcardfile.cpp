@@ -1,4 +1,3 @@
-#include "Dolphin/mtx.h"
 #include "game/ccard.h"
 #include "game/memcard.h"
 
@@ -9,13 +8,13 @@
 extern "C" BOOL OpenOrCreateSaveFile(Memcard* card, char* name, BOOL create)
 {
 	if (create) {
-		card->mState = Memcard::CreatingFile;
+		card->mState = 7;
 		card->mCard.Create(name, 0xC000);
 		card->LogResult();
 		if (card->mCard.mResult != CARD_RESULT_READY) {
 			switch (card->mCard.mResult) {
 			case CARD_RESULT_EXIST:
-				card->mState = Memcard::OpeningFile;
+				card->mState = 8;
 				card->mCard.Open(name);
 				card->LogResult();
 				if (card->mCard.mResult != CARD_RESULT_READY) {
@@ -29,7 +28,7 @@ extern "C" BOOL OpenOrCreateSaveFile(Memcard* card, char* name, BOOL create)
 			}
 		}
 	} else {
-		card->mState = Memcard::OpeningFile;
+		card->mState = 8;
 		card->mCard.Open(name);
 		card->LogResult();
 		if (card->mCard.mResult != CARD_RESULT_READY) {
@@ -38,7 +37,7 @@ extern "C" BOOL OpenOrCreateSaveFile(Memcard* card, char* name, BOOL create)
 		}
 	}
 
-	card->mState = Memcard::ReadingStatus;
+	card->mState = 10;
 	card->mCard.GetStatus(&card->mStat);
 	card->LogResult();
 	if (card->mCard.mResult != CARD_RESULT_READY) {
@@ -47,7 +46,7 @@ extern "C" BOOL OpenOrCreateSaveFile(Memcard* card, char* name, BOOL create)
 		return TRUE;
 	}
 	if (!create && card->mStat.length != 0xC000) {
-		card->mCard.mResult = CARD_RESULT_FATAL_ERROR;
+		card->mCard.mResult = -128;
 		card->mCard.Close();
 		card->mCard.Unmount();
 		return TRUE;

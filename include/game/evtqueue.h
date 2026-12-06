@@ -13,17 +13,16 @@ struct EvtObjIdEntry {
 
 struct EvtObjIdTable {
 	s32 mCount;                // _00
-	EvtObjIdEntry mEntry[128]; // _04
+	EvtObjIdEntry mEntry[275]; // _04
 };
-STATIC_ASSERT(sizeof(EvtObjIdTable) == 0x204);
 
 extern "C" {
-extern CEvtQueueEx gEventScriptQueue;
+extern CEvtQueueEx lbl_80369A3C;
 extern CEvtTimer gEventTimers;
-// The event system constructs its own XObj at startup.
-extern XObj gEventScriptObject;
+// the event's own object, dtk has it inside gEventTimers
+extern XObj lbl_8036A0B0;
 // script names for objects
-extern EvtObjIdTable gEventObjectIds;
+extern EvtObjIdTable lbl_802247B0;
 }
 
 #endif

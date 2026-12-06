@@ -5,10 +5,14 @@
 #include "game/hsd_jobj.h"
 #include "game/ut.h"
 
-// the dol's jobj wrapper, name from RTTI in shun and stage07. the three setters that build
-// a Vec on the stack are in game/cjobjset.h, only the files that use them include it
+// the dol's jobj wrapper, name from RTTI in shun and stage07. the three setters that leave
+// 0x24 bytes of .rodata in every file that sees them are in game/cjobjset.h, hori has none
 
 extern "C" s32 EulerToQuat(Vec* euler, Quaternion* q);
+
+// CJObj methods pool data addresses in shun and stage07, the REL code around them doesn't
+#pragma push
+#pragma pool_data on
 
 class CJObj {
 public:
@@ -16,7 +20,7 @@ public:
 	CVec mTranslate; // _04
 	CVec mRotate;    // _14
 	CVec mScale;     // _24
-	                 // _34 vtable
+	// _34 vtable
 
 	CJObj()
 	{
@@ -34,7 +38,7 @@ public:
 
 	CJObj(HSD_JObj* jobj); // in the dol, 0x80084C78, game/msg.cpp
 
-	virtual ~CJObj(); // _08
+	virtual ~CJObj() { } // _08
 
 	virtual void SetTranslateX(f32 x, s32 force) // _0C
 	{
@@ -153,8 +157,17 @@ public:
 		if (force == 0 && !(mRotate != v)) {
 			return;
 		}
-		mRotate.Set(v);
-		UpdateRotation();
+		mRotate.x = v.x;
+		mRotate.y = v.y;
+		mRotate.z = v.z;
+		if (mJObj->flags & USE_QUATERNION) {
+			Quaternion q;
+			EulerToQuat(&mRotate, &q);
+			HSD_JObjSetRotation(mJObj, &q);
+		} else {
+			// a CVec passed off as a quaternion, w ends up being its vtable pointer
+			HSD_JObjSetRotation(mJObj, (Quaternion*)&mRotate);
+		}
 	}
 	virtual void SetRotation(f32 x, f32 y, f32 z, s32 force); // _44, in game/cjobjset.h
 	virtual void SetAnimRate(f32 rate, u32 mask)              // _48
@@ -171,38 +184,26 @@ public:
 
 	void UpdateRotation()
 	{
-		Quaternion rotation;
 		if (mJObj->flags & USE_QUATERNION) {
-			EulerToQuat(&mRotate, &rotation);
+			Quaternion q;
+			EulerToQuat(&mRotate, &q);
+			HSD_JObjSetRotation(mJObj, &q);
 		} else {
-			// Euler joints use only the first three rotation components.
-			rotation.x = mRotate.x;
-			rotation.y = mRotate.y;
-			rotation.z = mRotate.z;
-			rotation.w = mJObj->rotate.w;
+			// a CVec passed off as a quaternion, w ends up being its vtable pointer
+			HSD_JObjSetRotation(mJObj, (Quaternion*)&mRotate);
 		}
-		HSD_JObjSetRotation(mJObj, &rotation);
 	}
 
-	void Attach(HSD_JObj* jobj);
-
-	// the joint's own values, read straight from it
-	f32 GetTranslateX() const { return HSD_JObjGetTranslationX(mJObj); }
-	f32 GetTranslateY() const { return HSD_JObjGetTranslationY(mJObj); }
-	f32 GetTranslateZ() const { return HSD_JObjGetTranslationZ(mJObj); }
-	f32 GetScaleX() const { return HSD_JObjGetScaleX(mJObj); }
-	f32 GetScaleY() const { return HSD_JObjGetScaleY(mJObj); }
-	f32 GetScaleZ() const { return HSD_JObjGetScaleZ(mJObj); }
-	f32 GetRotationY() const { return HSD_JObjGetRotationY(mJObj); }
-	MtxPtr GetMtx() const { return HSD_JObjGetMtxPtr(mJObj); }
-	Vec GetPos() const { return GetJointPosition(mJObj); }
+	void Attach(HSD_JObj* jobj)
+	{
+		mJObj = jobj;
+		HSD_JObjGetTranslation(mJObj, &mTranslate);
+		HSD_JObjGetRotation(mJObj, (Quaternion*)&mRotate);
+		HSD_JObjGetScale(mJObj, &mScale);
+	}
 };
 typedef char CJObj_size_check[sizeof(CJObj) == 0x38 ? 1 : -1];
 
-extern "C" {
-HSD_JObj* GetObjectJointByPath(const CJObj* object, s32 depth, s32* path);
-f32 GetJointAnimationCurrentFrame(CJObj* object);
-f32 GetJointAnimationEndFrame(CJObj* object);
-}
+#pragma pop
 
 #endif

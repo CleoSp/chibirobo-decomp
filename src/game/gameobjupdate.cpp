@@ -7,15 +7,15 @@
  * @note Address: 0x8000C398
  * @note Size: 0xB8
  */
-// CGame's DrawHud, every live object's DrawScreenOverlay, then the stage's function 4
-void CGame::DrawHud()
+// CGame's vf24, every live object's vfC8, then the stage's function 4
+extern "C" void fn_8000C398(CGame* game)
 {
-	if (mStatus.mFlags & 1ULL) {
-		for (s32 i = 0; i < mXObjs.mObjectCount; ++i) {
-			XObj* object = mXObjs.mObjects[i];
+	if (game->mStatus.mFlags & 1ULL) {
+		for (s32 i = 0; i < game->mObjectCount; ++i) {
+			XObj* object = game->mObjects[i];
 			if (object->mStatus.mFlags & 1ULL)
-				object->DrawScreenOverlay();
+				object->vfC8();
 		}
-		CallStageModule(4, 0, NULL);
+		fn_8006F338(4, 0, NULL);
 	}
 }

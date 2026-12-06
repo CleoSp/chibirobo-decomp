@@ -1,31 +1,32 @@
 #include "game/xobjspiderboss.h"
 
-const f32 XObjSpiderBoss::sEscapeInputStrength = 8.0f;
-const f32 XObjSpiderBoss::sDefaultPatrolMin    = -200.0f;
-const f32 XObjSpiderBoss::sDefaultPatrolSize   = 400.0f;
-
 /**
  * @note Address: 0x80103EC0
  * @note Size: 0x94
  */
-void XObjSpiderBoss::State0(u32 frames)
+extern "C" void fn_80103EC0(XObjSpiderBoss* spider)
 {
-	mSpiderStatus.mFlags &= ~0x80000U;
-	u32 flags = mSpiderStatus.mFlags;
+	spider->mSpiderStatus.mFlags &= ~0x80000U;
+	u32 flags = spider->mSpiderStatus.mFlags;
 	if ((flags >> 25) & 1) {
 		return;
 	}
 	if (flags & 0x40000000) {
-		mStep      = 0;
-		mTimer     = 0;
-		mPrevState = mState;
-		mState     = 4;
-		ResetPatrolArea();
+		spider->mStep      = 0;
+		spider->mTimer     = 0;
+		spider->mPrevState = spider->mState;
+		spider->mState     = 4;
+		spider->mAreaPos.x = -200.0f;
+		spider->mAreaPos.y = 0.0f;
+		spider->mAreaPos.z = -200.0f;
+		spider->mAreaWidth = 400.0f;
+		spider->mAreaDepth = 400.0f;
 	} else {
-		mTimer     = 0;
-		mPrevState = mState;
-		mState     = 3;
-		mStep      = 100;
+		spider->mStep      = 0;
+		spider->mTimer     = 0;
+		spider->mPrevState = spider->mState;
+		spider->mState     = 3;
+		spider->mStep      = 100;
 	}
-	mSpiderStatus.mFlags &= ~0x8000U;
+	spider->mSpiderStatus.mFlags &= ~0x8000U;
 }

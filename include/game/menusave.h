@@ -5,7 +5,7 @@
 
 // a save file as the save and title menus list it
 struct MenuSaveSlot {
-	u32 mUsed;           // _00
+	s32 mUsed;           // _00
 	s32 mLevel;          // _04
 	f32 mBattery;        // _08
 	f32 mMaxBattery;     // _0C
@@ -15,7 +15,7 @@ struct MenuSaveSlot {
 	u32 mRank;           // _1C
 	u32 mHours;          // _20
 	u32 mMinutes;        // _24
-	s32 mStage;          // _28
+	u32 mStage;          // _28
 	u32 mTimeMode;       // _2C
 	u8 _30[0x40 - 0x30]; // _30
 	s32 mState;          // _40, 1 when the file is broken
@@ -42,12 +42,11 @@ inline void ClearSaveSlot(MenuSaveSlot* slot)
 }
 
 extern "C" {
-const char* GetTitleAndSaveMenuText(s32 id);
-bool IsSaveSlotIntact(const MenuSaveSlot* slot);
-void ResetSaveSlotRecord(MenuSaveSlot* slot);
+bool fn_8003D7C4(const MenuSaveSlot* slot);
+void fn_8003D7DC(MenuSaveSlot* slot);
 
 // the three save files as the card menus last read them
-extern MenuSaveSlot gTitleSaveSlots[3];
+extern MenuSaveSlot lbl_80361E8C[3];
 }
 
 #endif

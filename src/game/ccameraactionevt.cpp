@@ -5,7 +5,14 @@ extern "C" {
 }
 #include "Version.h"
 
-// these come out in reverse, deferred inlining
+namespace {
+enum InterpolationMode {
+	INTERP_LINEAR      = 0,
+	INTERP_EASE_IN_OUT = 1,
+	INTERP_EASE_OUT    = 2,
+	INTERP_SNAP        = 3,
+};
+}
 
 /**
  * @note Address: 0x80143920
@@ -13,22 +20,22 @@ extern "C" {
  */
 void CCameraActionEvt::Init()
 {
-	mEyeInterps[0]      = &mEyeLinear; // slot 0 linear, 1 ease-in-out, 2 ease-out
-	mEyeInterps[1]      = &mEyeEaseInOut;
-	mEyeInterps[2]      = &mEyeEaseOut;
-	mInterestInterps[0] = &mInterestLinear;
-	mInterestInterps[1] = &mInterestEaseInOut;
-	mInterestInterps[2] = &mInterestEaseOut;
-	mFovInterps[0]      = &mFovLinear;
-	mFovInterps[1]      = &mFovEaseInOut;
-	mFovInterps[2]      = &mFovEaseOut;
-	mDistanceInterps[0] = &mDistanceLinear;
-	mDistanceInterps[1] = &mDistanceEaseInOut;
-	mDistanceInterps[2] = &mDistanceEaseOut;
-	mAngleInterps[0]    = &mAngleLinear;
-	mAngleInterps[1]    = &mAngleEaseInOut;
-	mAngleInterps[2]    = &mAngleEaseOut;
-	mTarget             = NULL;
+	mEyeInterps[INTERP_LINEAR]           = &mEyeLinear;
+	mEyeInterps[INTERP_EASE_IN_OUT]      = &mEyeEaseInOut;
+	mEyeInterps[INTERP_EASE_OUT]         = &mEyeEaseOut;
+	mInterestInterps[INTERP_LINEAR]      = &mInterestLinear;
+	mInterestInterps[INTERP_EASE_IN_OUT] = &mInterestEaseInOut;
+	mInterestInterps[INTERP_EASE_OUT]    = &mInterestEaseOut;
+	mFovInterps[INTERP_LINEAR]           = &mFovLinear;
+	mFovInterps[INTERP_EASE_IN_OUT]      = &mFovEaseInOut;
+	mFovInterps[INTERP_EASE_OUT]         = &mFovEaseOut;
+	mDistanceInterps[INTERP_LINEAR]      = &mDistanceLinear;
+	mDistanceInterps[INTERP_EASE_IN_OUT] = &mDistanceEaseInOut;
+	mDistanceInterps[INTERP_EASE_OUT]    = &mDistanceEaseOut;
+	mAngleInterps[INTERP_LINEAR]         = &mAngleLinear;
+	mAngleInterps[INTERP_EASE_IN_OUT]    = &mAngleEaseInOut;
+	mAngleInterps[INTERP_EASE_OUT]       = &mAngleEaseOut;
+	mTarget                              = NULL;
 }
 
 /**
@@ -42,7 +49,7 @@ void CCameraActionEvt::SetCamera(CCamera* camera)
 	SetDistance(camera->mDistance);
 	SetFov(camera->mFov);
 	SetAngle(camera->mAngle);
-	mCameraFlags = 0;
+	_38 = 0;
 	mAxes.mFlags &= ~7;
 	mTarget         = NULL;
 	mEyeInterp      = NULL;
@@ -71,7 +78,8 @@ void CCameraActionEvt::Update(u32 step)
 		} else {
 			mInterestInterp = NULL;
 		}
-	} else if (mTarget != NULL) { // no interp: keep tracking the target
+	} else if (mTarget != NULL) {
+		// Follow the target after the interest interpolation ends.
 		SetInterest(mTarget->GetCameraTarget());
 	}
 	if (mDistanceInterp != NULL) {
@@ -103,7 +111,7 @@ void CCameraActionEvt::Update(u32 step)
  */
 void CCameraActionEvt::SetEye_Interp(s32 mode, const Vec& eye, f32 time)
 {
-	if (mode == 3 || time <= 0.0f) { // mode 3 or no time means snap
+	if (mode == INTERP_SNAP || time <= 0.0f) {
 		mEyeInterp = NULL;
 		SetEye(eye);
 		return;
@@ -137,7 +145,7 @@ void CCameraActionEvt::SetInterest_Interp(s32 mode, XObj* target, f32 time)
  */
 void CCameraActionEvt::SetInterest_Interp(s32 mode, const Vec& interest, f32 time)
 {
-	if (mode == 3 || time <= 0.0f) {
+	if (mode == INTERP_SNAP || time <= 0.0f) {
 		mInterestInterp = NULL;
 		SetInterest(interest);
 		return;
@@ -154,7 +162,7 @@ void CCameraActionEvt::SetInterest_Interp(s32 mode, const Vec& interest, f32 tim
  */
 void CCameraActionEvt::SetFov_Interp(s32 mode, f32 fov, f32 time)
 {
-	if (mode == 3 || time <= 0.0f) {
+	if (mode == INTERP_SNAP || time <= 0.0f) {
 		mFovInterp = NULL;
 		SetFov(fov);
 		return;
@@ -165,15 +173,26 @@ void CCameraActionEvt::SetFov_Interp(s32 mode, f32 fov, f32 time)
 	}
 }
 
-static inline void TurnShortWay(f32& to, f32& from)
+static void TurnShortWay(f32& to, f32& from)
 {
-	from = WrapAngle(from);
-	to   = WrapAngle(to);
-	if (Abs(to - from) > PI) {
-		if (to < from) {
-			to += TWO_PI;
-		} else {
-			to -= TWO_PI;
+	f32 fromAngle = WrapAngle(from);
+	f32 toAngle   = WrapAngle(to);
+	from          = fromAngle;
+	to            = toAngle;
+	if (toAngle != fromAngle) {
+		f32 delta = toAngle - fromAngle;
+		if (delta < 0.0f) {
+			delta = -delta;
+		}
+		if (delta >= TWO_PI) {
+			delta -= TWO_PI;
+		}
+		if (delta > PI) {
+			if (toAngle < fromAngle) {
+				to = TWO_PI + toAngle;
+			} else {
+				to = toAngle - TWO_PI;
+			}
 		}
 	}
 }
@@ -188,14 +207,15 @@ void CCameraActionEvt::SetAngle_Interp(s32 mode, const Vec& angle, u32 axes, u32
 	CVec from;
 
 	if (type == 1) {
-		mCameraFlags = 0x20012;
+		_38 = 0x20012;
 	} else if (type == 2) {
-		mCameraFlags = 0x20011;
+		_38 = 0x20011;
 	}
-	if (relative) { // relative angles add to the current ones
+	if (relative) {
 		dest = mAngle;
 		PSVECAdd(&dest, (Vec*)&angle, &dest);
-	} else {
+	}
+	if (!relative) {
 		dest = CVec(angle);
 	}
 
@@ -209,8 +229,8 @@ void CCameraActionEvt::SetAngle_Interp(s32 mode, const Vec& angle, u32 axes, u32
 		to.y = dest.y;
 	}
 	if (mAxes.mFlags & 4) {
-		to.z         = dest.z;
-		mCameraFlags = 0x40010;
+		to.z = dest.z;
+		_38  = 0x40010;
 	}
 
 	from = mAngle;
@@ -218,7 +238,7 @@ void CCameraActionEvt::SetAngle_Interp(s32 mode, const Vec& angle, u32 axes, u32
 	TurnShortWay(to.y, from.y);
 	TurnShortWay(to.z, from.z);
 
-	if (mode == 3 || time <= 0.0f) {
+	if (mode == INTERP_SNAP || time <= 0.0f) {
 		mAngleInterp = NULL;
 		SetAngle(to);
 		return;

@@ -4,17 +4,17 @@
  * @note Address: 0x80115538
  * @note Size: 0x24
  */
-void XObjActorToy::ClearStateHandler()
+extern "C" void fn_80115538(XObjActorToy* object)
 {
-	mState = NULL;
+	object->mState = NULL;
 }
 
 /**
  * @note Address: 0x8011555C
  * @note Size: 0x58
  */
-void XObjActorToy::RunStateHandler(u32 frames)
+extern "C" void fn_8011555C(XObjActorToy* object, u32 frames)
 {
-	if (mState != NULL)
-		(this->*mState)(frames);
+	if (object->mState != NULL)
+		(object->*object->mState)(frames);
 }

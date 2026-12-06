@@ -12,7 +12,7 @@ struct FbTexture {
 	u16 mWidth;       // _04
 	u16 mHeight;      // _06
 	GXTexFmt mFormat; // _08
-	u32 _0C;          // _0C, written 0 when the subwindow and mirror textures are set up, never read
+	u32 _0C;          // _0C
 	f32 mX;           // _10
 	f32 mY;           // _14
 	u8 mMipmap;       // _18, copies the efb at twice the size
@@ -39,22 +39,21 @@ STATIC_ASSERT(sizeof(CFbTexEff) == 0x124);
 // the small window the camera's second view goes in, CGame keeps it at _42AC
 class FbSubwin : public CFbTexEff {
 public:
-	BOOL mEnabled;   // _124, fades in while set, out while not
-	CStatus mFlags;  // _128
-	f32 mAmount;     // _130, 0 to 1
-	f32 mRectX;      // _134, centre x of the window's rect on screen
-	f32 mRectY;      // _138, centre y of the window's rect on screen
-	f32 mRectWidth;  // _13C, window width, NaN (with mRectHeight) picks the round frame
-	f32 mRectHeight; // _140, window height, NaN picks the round frame
-	CCamera mCamera; // _144
+	BOOL mEnabled;          // _124, fades in while set, out while not
+	CStatus mFlags;         // _128
+	f32 mAmount;            // _130, 0 to 1
+	u8 _134[0x144 - 0x134]; // _134
+	CCamera mCamera;        // _144
 
-	virtual void Init();             // _08, Init__8FbSubwinFv
-	virtual void Reset();            // _0C, Reset__8FbSubwinFv
-	virtual void Copy();             // _10, Copy__8FbSubwinFv
-	virtual void Update(u32 frames); // _14, Update__8FbSubwinFUl
-	virtual void Draw();             // _18, Draw__8FbSubwinFv
+	virtual void Init();             // _08, fn_80014978
+	virtual void Reset();            // _0C, fn_80014964
+	virtual void Copy();             // _10, fn_800146D0
+	virtual void Update(u32 frames); // _14, fn_800148C0
+	virtual void Draw();             // _18, fn_800137C0
 };
 STATIC_ASSERT(sizeof(FbSubwin) == 0x2D8);
+
+extern "C" void ConfigureSubwindowCamera(FbSubwin* subwin, const Vec& interest, f32 angleY, f32 angleX, f32 distance, f32 fov);
 
 // a mirror, renders the scene again through a camera reflected in a joint's plane
 class FbMirror : public CFbTexEff {
@@ -64,13 +63,11 @@ public:
 	BOOL mVisible;    // _2BC, the eye is in front of the mirror
 	Mtx mView;        // _2C0
 
-	virtual void Init();             // _08, Init__8FbMirrorFv
-	virtual void Reset();            // _0C, Reset__8FbMirrorFv
-	virtual void Copy();             // _10, Copy__8FbMirrorFv
-	virtual void Update(u32 frames); // _14, Update__8FbMirrorFUl
-	virtual void Draw();             // _18, Draw__8FbMirrorFv
-
-	bool IsUsed() const { return mJoint ? true : false; }
+	virtual void Init();             // _08, fn_800151E0
+	virtual void Reset();            // _0C, fn_800151DC
+	virtual void Copy();             // _10, fn_80014BA8
+	virtual void Update(u32 frames); // _14, fn_80014DA4
+	virtual void Draw();             // _18, fn_80014A64
 };
 STATIC_ASSERT(sizeof(FbMirror) == 0x2F0);
 
@@ -87,6 +84,6 @@ public:
 STATIC_ASSERT(sizeof(FbMirrorEx) == 0x2F4);
 
 // the game's mirrors
-extern "C" FbMirrorEx gFramebufferMirrors[5];
+extern "C" FbMirrorEx lbl_8035FA24[5];
 
 #endif

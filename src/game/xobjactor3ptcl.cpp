@@ -4,7 +4,7 @@
  * @note Address: 0x80109004
  * @note Size: 0x4
  */
-void XObjActor3::DrawDebugStatus()
+extern "C" void fn_80109004(XObjActor3* actor)
 {
 }
 
@@ -12,9 +12,9 @@ void XObjActor3::DrawDebugStatus()
  * @note Address: 0x80109008
  * @note Size: 0x44
  */
-void XObjActor3::DrawObjectEffects()
+extern "C" void fn_80109008(XObjActor3* actor)
 {
-	if (GetKind() == 0x31B) {
-		DrawParticlePool(&mDust.mPtcl);
+	if (actor->GetKind() == 0x31B) {
+		fn_80024CA0(&actor->mPtcl);
 	}
 }

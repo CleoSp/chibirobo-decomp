@@ -1,7 +1,7 @@
 #ifndef _DOLPHIN_OSMESSAGE_H_
 #define _DOLPHIN_OSMESSAGE_H_
 
-#include <sdk/dolphin/os/OSThread.h>
+#include <dolphin/os/OSThread.h>
 
 #ifdef __cplusplus
 extern "C" {
@@ -9,25 +9,25 @@ extern "C" {
 
 typedef void* OSMessage;
 
-typedef struct OSMessageQueue {
+#define OS_MESSAGE_NOBLOCK 0
+#define OS_MESSAGE_BLOCK   1
+
+typedef struct {
     OSThreadQueue queueSend;
     OSThreadQueue queueReceive;
-    OSMessage* msgArray;
+    void* msgArray;
     s32 msgCount;
     s32 firstIndex;
     s32 usedCount;
 } OSMessageQueue;
 
-#define OS_MESSAGE_NOBLOCK 0
-#define OS_MESSAGE_BLOCK   1
-
-void OSInitMessageQueue(OSMessageQueue* queue, OSMessage* msgArray, s32 msgCount);
-BOOL OSSendMessage(OSMessageQueue* queue, OSMessage msg, s32 flags);
-BOOL OSReceiveMessage(OSMessageQueue* queue, OSMessage* msgPtr, s32 flags);
-BOOL OSJamMessage(OSMessageQueue* queue, OSMessage msg, s32 flags);
+void OSInitMessageQueue(OSMessageQueue* mq, void* msgArray, s32 msgCount);
+int OSSendMessage(OSMessageQueue* mq, void* msg, s32 flags);
+int OSReceiveMessage(OSMessageQueue* mq, void* msg, s32 flags);
+int OSJamMessage(OSMessageQueue* mq, void* msg, s32 flags);
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif
+#endif // _DOLPHIN_OSMESSAGE_H_

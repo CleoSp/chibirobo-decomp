@@ -1,54 +1,5 @@
 #include "Dolphin/os.h"
 
-// Append a mutex to its owner's queue.
-#define AddTailMutex(queue, mutex)     \
-	do {                               \
-		OSMutex* prev;                 \
-                                       \
-		prev = (queue)->tail;          \
-		if (prev == nullptr)           \
-			(queue)->head = (mutex);   \
-		else                           \
-			prev->link.next = (mutex); \
-		(mutex)->link.prev = prev;     \
-		(mutex)->link.next = nullptr;  \
-		(queue)->tail      = (mutex);  \
-	} while (0)
-
-// Remove the first mutex from a nonempty owner queue.
-#define RemoveHeadMutex(queue, mutex)  \
-	do {                               \
-		OSMutex* next;                 \
-                                       \
-		(mutex) = (queue)->head;       \
-		next    = (mutex)->link.next;  \
-		if (next == nullptr)           \
-			(queue)->tail = nullptr;   \
-		else                           \
-			next->link.prev = nullptr; \
-		(queue)->head = next;          \
-	} while (0)
-
-// Remove a mutex from its owner's queue.
-#define RemoveItemMutex(queue, mutex) \
-	do {                              \
-		OSMutex* next;                \
-		OSMutex* prev;                \
-                                      \
-		next = (mutex)->link.next;    \
-		prev = (mutex)->link.prev;    \
-                                      \
-		if (next == nullptr)          \
-			(queue)->tail = prev;     \
-		else                          \
-			next->link.prev = prev;   \
-                                      \
-		if (prev == nullptr)          \
-			(queue)->head = next;     \
-		else                          \
-			prev->link.next = next;   \
-	} while (0)
-
 /**
  * @note Address: N/A
  * @note Size: 0x38
@@ -75,7 +26,7 @@ void OSLockMutex(OSMutex* mutex)
 		if (ownerThread == 0) {
 			mutex->thread = currentThread;
 			mutex->count++;
-			AddTailMutex(&currentThread->queueMutex, mutex);
+			AddTailMutex(&currentThread->queueMutex, mutex, link);
 			break;
 		} else if (ownerThread == currentThread) {
 			mutex->count++;
@@ -100,7 +51,7 @@ void OSUnlockMutex(OSMutex* mutex)
 	OSThread* currentThread = OSGetCurrentThread();
 
 	if (mutex->thread == currentThread && --mutex->count == 0) {
-		RemoveItemMutex(&currentThread->queueMutex, mutex);
+		RemoveItemMutex(&currentThread->queueMutex, mutex, link);
 		mutex->thread = nullptr;
 		if (currentThread->priority < currentThread->base) {
 			currentThread->priority = __OSGetEffectivePriority(currentThread);
@@ -120,7 +71,7 @@ void __OSUnlockAllMutex(OSThread* thread)
 	OSMutex* mutex;
 
 	while (thread->queueMutex.head) {
-		RemoveHeadMutex(&thread->queueMutex, mutex);
+		RemoveHeadMutex(&thread->queueMutex, mutex, link);
 		mutex->count  = 0;
 		mutex->thread = nullptr;
 		OSWakeupThread(&mutex->queue);
@@ -140,7 +91,7 @@ BOOL OSTryLockMutex(OSMutex* mutex)
 	if (mutex->thread == nullptr) {
 		mutex->thread = currentThread;
 		mutex->count++;
-		AddTailMutex(&currentThread->queueMutex, mutex);
+		AddTailMutex(&currentThread->queueMutex, mutex, link);
 		locked = TRUE;
 
 	} else if (mutex->thread == currentThread) {
@@ -177,7 +128,7 @@ void OSWaitCond(OSCond* cond, OSMutex* mutex)
 	if (mutex->thread == currentThread) {
 		count        = mutex->count;
 		mutex->count = 0;
-		RemoveItemMutex(&currentThread->queueMutex, mutex);
+		RemoveItemMutex(&currentThread->queueMutex, mutex, link);
 		mutex->thread = nullptr;
 
 		if (currentThread->priority < currentThread->base) {

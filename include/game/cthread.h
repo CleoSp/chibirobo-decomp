@@ -3,6 +3,7 @@
 
 #include "Dolphin/OS/OSThread.h"
 
+// An OS thread with storage for its stack pointer and size.
 class CThread {
 public:
 	CThread()
@@ -15,8 +16,8 @@ public:
 	u32 mStackSize;   // _31C
 	// _320 vtable
 
-	virtual ~CThread();                                                                                       // _08
-	virtual BOOL Create(OSThreadStartFunction func, void* arg, u32 stackSize, OSPriority priority, u16 attr); // _0C
+	virtual ~CThread();
+	virtual BOOL Create(OSThreadStartFunction entry, void* argument, u32 stackSize, OSPriority priority, u16 attributes);
 
 	// todo: cleanup, card jobs and the movie all start threads like this
 	inline void Start(OSThreadStartFunction entry, void* arg, u8* stack, u32 size)
@@ -27,15 +28,12 @@ public:
 		OSResumeThread(&mThread);
 	}
 };
-
 typedef char CThread_size_check[sizeof(CThread) == 0x328 ? 1 : -1];
 
 extern "C" {
 // the memory card jobs run on this one
 extern CThread gMemoryCardThread;
 extern u8 gMemoryCardThreadStack[0x1000];
-extern CThread gMovieUpdateThread;
-extern u8 gMovieUpdateThreadStack[0x1000];
 }
 
 #endif

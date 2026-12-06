@@ -6,28 +6,37 @@
  * @note Address: 0x800DBC98
  * @note Size: 0x144
  */
-extern "C" void UpdatePlugCordNodes(XObjPlugCordNodes* nodes, XObjPlugCordPoint* points, s32 count, u32)
+extern "C" void fn_800DBC98(XObjPlugCordNodes* nodes, XObjPlugCordPoint* points, s32 count)
 {
 	if (nodes->mEnabled) {
-		if (nodes->mCount > 0 && nodes->mCount <= ARRAY_SIZE(nodes->mNode) && nodes->mNode[nodes->mCount - 1].mState == 0) {
+		if (nodes->mNode[nodes->mCount - 1].mState == 0) {
 			for (u32 i = 0; i < nodes->mCount; ++i) {
 				if (nodes->mNode[i].mState == 0) {
-					StartPlugCordNode(&nodes->mNode[i], points, count, 20.0f, nodes->mMode);
+					fn_800DC43C(&nodes->mNode[i], points, count, 20.0f, (s32)nodes->mMode);
 					break;
 				}
 			}
 		}
 	} else {
-		for (u32 i = 0; i < ARRAY_SIZE(nodes->mNode); ++i)
-			nodes->mNode[i].mState = 0;
+		nodes->mNode[0].mState = 0;
+		nodes->mNode[1].mState = 0;
+		nodes->mNode[2].mState = 0;
+		nodes->mNode[3].mState = 0;
+		nodes->mNode[4].mState = 0;
+		nodes->mNode[5].mState = 0;
+		nodes->mNode[6].mState = 0;
+		nodes->mNode[7].mState = 0;
+		nodes->mNode[8].mState = 0;
+		nodes->mNode[9].mState = 0;
 	}
-
-	for (u32 i = 0; i < ARRAY_SIZE(nodes->mNode); ++i) {
-		if (nodes->mNode[i].mState == 1) {
-			UpdatePlugCordSpark(&nodes->mNode[i], points, count, 0.0f);
+	XObjPlugCordNode* node = nodes->mNode;
+	for (s32 i = 0; i < 10; ++i, ++node) {
+		if (node->mState == 1) {
+			fn_800DBDDC(node, points, count, 0.0f);
 		}
 	}
 	if (nodes->mNode[0].mState == 1) {
-		gGame.GetPlayer()->mPlug.mWire.SetPos(nodes->mNode[0].mPos, 0);
+		XObj* object = &lbl_8025C400.mPlayer->mPlug.mWire;
+		object->SetPos(nodes->mNode[0].mPos, 0);
 	}
 }

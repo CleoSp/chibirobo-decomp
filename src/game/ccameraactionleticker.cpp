@@ -1,68 +1,64 @@
-#include "game/leticker_camera.h"
+#include "game/ccameraaction.h"
 #include "game/cgame.h"
-#include "game/cpad.h"
-#include <sysdolphin/controller.h>
+#include "game/gmath.h"
+
+#if !defined(VERSION_PAL)
+extern "C" {
+extern const char lbl_8020AA7C[];
+extern const char lbl_8020AA8C[];
+}
+#endif
+
+static inline bool CanTurn(CCameraActionLeticker* camera, f32 angle)
+{
+	if (!camera->mBounded)
+		return true;
+	Vec eye;
+	camera->CalcEye(&eye, angle);
+#if !defined(VERSION_PAL)
+	OSReport(lbl_8020AA7C, eye.x, eye.z);
+#endif
+	if (eye.x < camera->mMinX || camera->mMaxX < eye.x || eye.z < camera->mMinZ || camera->mMaxZ < eye.z) {
+#if !defined(VERSION_PAL)
+		OSReport(lbl_8020AA8C, (s32)(RAD2DEG * camera->mTurnTo), eye.x, eye.z);
+#endif
+		return false;
+	}
+	return true;
+}
 
 /**
  * @note Address: 0x800E64A8
  * @note Size: 0x2E8
  */
-void CCameraActionLeticker::Update(u32 step)
+extern "C" void fn_800E64A8(CCameraActionLeticker* camera, u32 frames)
 {
 	CPad pad(0);
-	u64 buttons     = gGame.mStatus.mFlags & 0x80000000;
-	u32 leftButton  = buttons ? HSD_PAD_DPADLEFT : HSD_PAD_CSTICK_LEFT;
-	u32 rightButton = buttons ? HSD_PAD_DPADRIGHT : HSD_PAD_CSTICK_RIGHT;
-
-	if (mTurnFrames == 0) {
-		if (pad.mPad->mTrigger & leftButton) {
-			if (CanTurnLetickerCamera(*this, mTurnTo - HALF_PI)) {
-				mTurnTo -= HALF_PI;
-				mTurnSpeed  = -0.08726646f; // five degrees a frame, a quarter in 18
-				mTurnFrames = 18;
+	u64 flags = lbl_8025C400.mStatus.mFlags;
+	u32 left  = (flags & 0x80000000ULL) ? 1 : 0x400000;
+	u32 right = (flags & 0x80000000ULL) ? 2 : 0x800000;
+	if (camera->mTurnFrames == 0) {
+		if (pad.mPad->mTrigger & left) {
+			if (CanTurn(camera, camera->mTurnTo - HALF_PI)) {
+				camera->mTurnTo -= HALF_PI;
+				camera->mTurnSpeed  = -(5.0f * DEG2RAD);
+				camera->mTurnFrames = 18;
 			}
-		} else if (pad.mPad->mTrigger & rightButton) {
-			if (CanTurnLetickerCamera(*this, HALF_PI + mTurnTo)) {
-				mTurnTo += HALF_PI;
-				mTurnSpeed  = 0.08726646f;
-				mTurnFrames = 18;
+		} else if (pad.mPad->mTrigger & right) {
+			if (CanTurn(camera, HALF_PI + camera->mTurnTo)) {
+				camera->mTurnTo += HALF_PI;
+				camera->mTurnSpeed  = (5.0f * DEG2RAD);
+				camera->mTurnFrames = 18;
 			}
 		}
 	} else {
-		mTurnFrames -= step;
-		if (mTurnFrames <= 0) {
-			mAngle      = mTurnTo;
-			mTurnFrames = 0;
+		camera->mTurnFrames -= frames;
+		if (camera->mTurnFrames <= 0) {
+			camera->mAngle      = camera->mTurnTo;
+			camera->mTurnFrames = 0;
 		} else {
-			mAngle += mTurnSpeed * step;
+			camera->mAngle += camera->mTurnSpeed * frames;
 		}
 	}
-	CCameraActionLadr::Update(step);
+	camera->CCameraActionLadr::Update(frames);
 }
-
-/**
- * @note Address: 0x800E6790
- * @note Size: 0x68
- */
-void CCameraActionLeticker::Reset()
-{
-#if !defined(VERSION_PAL)
-	OSReport("CCameraActionLeticker::Reset\n");
-#endif
-	CCameraActionLadr::Reset();
-	mTurnTo     = 0.0f;
-	mTurnFrames = 0;
-	mBounded    = false;
-	gGame.mStatus.mFlags |= 0x80;
-}
-
-/**
- * @note Address: 0x800E67F8
- * @note Size: 0x20
- */
-Vec CCameraActionLeticker::GetCameraTarget()
-{
-	return *mTarget;
-}
-
-CCameraActionLeticker gLetickerCameraAction;

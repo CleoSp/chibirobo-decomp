@@ -20,7 +20,6 @@ public:
 	s32 mRefCount; // _130
 	// _134 vtable
 
-	CObjArchive();
 	virtual ~CObjArchive() { } // _08 (weak)
 
 	// inlined:
@@ -37,16 +36,15 @@ struct CJArchiveModel {
 };
 
 struct CJArchiveDesc {
-	void* mObjectDesc;  // _00
-	void** mAnimations; // _04, null terminated
+	u32 _00;    // _00
+	void** _04; // _04, null terminated
 };
 
 struct CJArchiveScene {
 	CJArchiveModel** mModels; // _00
-	CJArchiveDesc* mCamera;   // _04
-	CJArchiveDesc** mLights;  // _08, 8 of them
-	CJArchiveDesc* _0C;       // _0C, a fourth desc after mCamera and mLights; SetupScene copies it into CJArchive::mDesc[9] outside japan,
-	                          // nothing reads that afterwards
+	CJArchiveDesc* _04;       // _04
+	CJArchiveDesc** _08;      // _08, 8 of them
+	CJArchiveDesc* _0C;       // _0C
 };
 
 // japan has one desc list fewer, the last one, which the usa SetupScene fills in wrong
@@ -73,7 +71,7 @@ public:
 	s32 mNum[CJARCHIVE_DESC_NUM + 1];         // _50, the anim count, then one per mDesc list
 	// _7C vtable
 
-	virtual ~CJArchive();
+	virtual ~CJArchive() { }                                                                               // _08 (weak)
 	virtual void Clear();                                                                                  // _0C
 	virtual BOOL ReadAsync(CObjArchive* archive, const char* path, u32 flags, u32 aramAddr, u32 aramSize); // _10
 	virtual BOOL ReadCheck();                                                                              // _14
@@ -132,16 +130,11 @@ typedef char CJArchive_size_check[sizeof(CJArchive) == 0x80 ? 1 : -1];
 class CJAnim : public CJArchive {
 public:
 	// _00-_80 = CJArchive
-	s32 mLoading; // _80, LoadJointAnimationAsync's step
+	s32 mLoading; // _80
 
 	virtual ~CJAnim();      // _08
 	virtual void Clear();   // _0C
 	virtual void Release(); // _18
-
-	// anims past 1000 come from this archive instead of the model's
-	void* GetAnimJoint(s32 id) { return mAnimJoint != NULL ? mAnimJoint[id % 1000] : NULL; }
-	void* GetMatAnimJoint(s32 id) { return mMatAnimJoint != NULL ? mMatAnimJoint[id % 1000] : NULL; }
-	void* GetShapeAnimJoint(s32 id) { return mShapeAnimJoint != NULL ? mShapeAnimJoint[id % 1000] : NULL; }
 };
 
 // a value with a target and a per frame speed to step it there
@@ -150,9 +143,7 @@ public:
 	CVec mTarget; // _10
 	CVec mSpeed;  // _20
 
-	virtual ~CObjVec();
-
-	u8 Step(u32 frames);
+	bool Step(u32 frames);
 
 	// puts it at a value with nowhere to go
 	void Reset(f32 x, f32 y, f32 z)
@@ -207,16 +198,6 @@ public:
 	s32 mQueued;                // _16C
 	CXObjQueueEntry mQueue[10]; // _170
 
-	CXObj()
-	{
-		mMoveTranslate.Reset(0.0f, 0.0f, 0.0f);
-		mMoveRotate.Reset(0.0f, 0.0f, 0.0f);
-		mMoveScale.Reset(0.0f, 0.0f, 0.0f);
-	}
-
-	explicit CXObj(HSD_JObj* jobj);
-	virtual ~CXObj();
-
 	// CJObj overrides, defined in another file
 	virtual void SetTranslateX(f32 x, s32 force);                                                                     // _0C
 	virtual void SetTranslateY(f32 y, s32 force);                                                                     // _10
@@ -227,8 +208,12 @@ public:
 	virtual void SetRotationX(f32 x, s32 force);                                                                      // _24
 	virtual void SetRotationY(f32 y, s32 force);                                                                      // _28
 	virtual void SetRotationZ(f32 z, s32 force);                                                                      // _2C
+	virtual void SetTranslate(const Vec& v, s32 force);                                                               // _30
+	virtual void SetTranslate(f32 x, f32 y, f32 z, s32 force);                                                        // _34
 	virtual void SetScale(const Vec& v, s32 force);                                                                   // _38
 	virtual void SetScale(f32 x, f32 y, f32 z, s32 force);                                                            // _3C
+	virtual void SetRotation(const Vec& v, s32 force);                                                                // _40
+	virtual void SetRotation(f32 x, f32 y, f32 z, s32 force);                                                         // _44
 	virtual void SetAnimRate(f32 rate, u32 mask);                                                                     // _48
 	virtual BOOL ReadAsync(CObjArchive* archive, const char* path, u32 model, u32 flags, u32 aramAddr, u32 aramSize); // _4C
 	virtual BOOL ReadCheck();                                                                                         // _50
@@ -262,7 +247,6 @@ public:
 	HSD_JObj* FindJoint(s32 depth, s32* path);
 	void ClearQueue();
 };
-
 #if defined(VERSION_JP)
 typedef char CXObj_size_check[sizeof(CXObj) == 0x1E0 ? 1 : -1];
 #else
@@ -272,8 +256,6 @@ typedef char CXObj_size_check[sizeof(CXObj) == 0x1E8 ? 1 : -1];
 // a CXObj with a second jobj it blends into
 class CXObjIntp : public CXObj {
 public:
-	virtual ~CXObjIntp();
-
 	CJObj mIntp;    // _1E8
 	f32 mBlend;     // _220, below 1 while the two jobjs are being blended
 	f32 mBlendRate; // _224
@@ -307,11 +289,18 @@ public:
 	CXObj* mLookAt;   // _18
 	// _1C vtable
 
-	virtual ~CJointRot(); // _08
+	virtual ~CJointRot() { } // _08 (weak)
 
 	bool Update(u32 frames);
 	void Init(CXObj* obj, s32 depth, s32* path, char axis);
 };
 typedef char CJointRot_size_check[sizeof(CJointRot) == 0x20 ? 1 : -1];
+
+extern "C" {
+void JObjClearPObjFlags(HSD_JObj* joint, f32** argument, s32 type);
+void JObjSetPObjFlags(HSD_JObj* joint, f32** argument, s32 type);
+void JObjClearMObjFlags(HSD_JObj* joint, f32** argument, s32 type);
+void JObjSetMObjFlags(HSD_JObj* joint, f32** argument, s32 type);
+}
 
 #endif

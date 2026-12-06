@@ -11,7 +11,7 @@ extern "C" {
 #define OS_DBINTERFACE_ADDR 0x00000040
 
 BOOL DBIsDebuggerPresent(void);
-void DBPrintf(const char* format, ...);
+void DBPrintf(char* str, ...);
 s32 DBQueryData(void);
 u32 DBRead(u8*, u32);
 

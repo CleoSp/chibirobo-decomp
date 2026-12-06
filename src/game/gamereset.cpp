@@ -3,7 +3,8 @@
 #include "Dolphin/mic.h"
 #include "game/csound.h"
 #include "game/mic.h"
-#include "game/cgame.h"
+
+class CGame;
 
 extern "C" {
 void AXQuit();
@@ -22,14 +23,14 @@ void VIWaitForRetrace();
  * @note Size: 0x8C
  */
 // CGame's _48, CBase's with the mic reset first
-void CGame::Reset(u32 code)
+extern "C" void fn_8000FA40(CGame* game, s32 reset)
 {
-	s32 channel = gActiveMicChannel;
+	s32 channel = lbl_80659ECC;
 	if (channel >= 0 && !gMicrophoneChannels[channel].mDeviceID)
 		MICReset(channel);
 #if defined(VERSION_PAL)
-	AXDriverStopAllStreams();
-	HSD_AudioSFXKeyOffAll();
+	fn_801E9FA4();
+	fn_801E8CC0();
 #else
 	AXQuit();
 	AIReset();
@@ -44,5 +45,5 @@ void CGame::Reset(u32 code)
 	AXQuit();
 	AIStopDMA();
 #endif
-	OSResetSystem(code, 0, FALSE);
+	OSResetSystem(reset, 0, FALSE);
 }

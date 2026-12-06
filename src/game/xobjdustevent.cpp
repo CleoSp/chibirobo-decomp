@@ -1,7 +1,9 @@
 #include "game/xobjflags.h"
-#include "game/xobjevent.h"
+#include "game/cgame.h"
 #include "game/xchr.h"
 #include "game/hsd_cobj.h"
+#include "game/evt.h"
+#include "game/xobjchr.h"
 
 static inline BOOL AnimDone(HSD_JObj* joint)
 {
@@ -14,7 +16,7 @@ static inline BOOL AnimDone(HSD_JObj* joint)
  * @note Size: 0x37C
  */
 // event 16 waits for its own anim, event 56 shrinks it towards mTo while chibi robo plays anim 0x8C0
-extern "C" BOOL UpdateDustEvent(XObjDust* dust, u32 frames)
+extern "C" BOOL fn_800DED24(XObjDust* dust, u32 frames)
 {
 	if (dust->mStatus.mFlags & 0x4000000000000000ULL) {
 		if (dust->mEventId == 16) {
@@ -22,14 +24,18 @@ extern "C" BOOL UpdateDustEvent(XObjDust* dust, u32 frames)
 			if (aobj != NULL) {
 				if (aobj->flags & 0x44000000) {
 					if (dust->mStatus.mFlags & 0xC0000000000ULL) {
-						dust->TriggerEvent(dust->mEventId, dust->mEventArg);
+						s32 arg            = dust->mEventArg;
+						s32 id             = dust->mEventId;
+						const void* script = dust->vf128();
+						if (!fn_8009FDE4(lbl_8025C400.mPlayer))
+							fn_8007EEA4((CEvt*)(&lbl_8025C400._5D07C), (u8*)script, (u32)dust, id, arg);
 					}
 					return TRUE;
 				}
 			} else
 				return TRUE;
 		} else if (dust->mEventId == 56) {
-			XObj* player = gGame.GetPlayer();
+			XObj* player = lbl_8025C400.mPlayer;
 			if (player->mAnimId == 0x8C0) {
 				if (AnimDone(player->mJObj))
 					return TRUE;

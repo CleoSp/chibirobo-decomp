@@ -1,35 +1,47 @@
 #include "game/xobjactor.h"
+#include "game/gmath.h"
+
+extern "C" {
+// a zero vec in the tu's rodata
+extern Vec lbl_8020B2F0;
+}
 
 /**
  * @note Address: 0x8010753C
  * @note Size: 0xC
  */
-bool XObjActor::IsHitPending()
+extern "C" bool fn_8010753C(XObjActor* actor)
 {
-	return (mActorStatus.mFlags & 2) != 0;
+	return (actor->mActorStatus.mFlags & 2) != 0;
 }
 
 /**
  * @note Address: 0x80107548
  * @note Size: 0xA0
  */
-// OnHitFromPosition, knocked from pos
-void XObjActor::OnHitFromPosition(const Vec& pos, f32 strength)
+// vf138, knocked from pos
+extern "C" void fn_80107548(XObjActor* actor, const Vec* pos, f32 strength)
 {
-	XObj::OnHitFromPosition(pos, strength);
-	mActorStatus.mFlags |= 2;
-	Vec hit      = { pos.x, pos.y, pos.z };
-	mHitPos      = hit;
-	mHitStrength = strength;
+	fn_8008A6C0(actor, strength);
+	actor->mActorStatus.mFlags |= 2;
+	f32 x               = pos->x;
+	f32 y               = pos->y;
+	f32 z               = pos->z;
+	Vec hit             = lbl_8020B2F0;
+	hit.x               = x;
+	hit.y               = y;
+	hit.z               = z;
+	actor->mHitPos      = hit;
+	actor->mHitStrength = strength;
 }
 
 /**
  * @note Address: 0x801075E8
  * @note Size: 0x14
  */
-s32 XObjActor::OnPlayerContact(const CVec&, s32 value)
+extern "C" s32 fn_801075E8(XObjActor* actor, s32 unused, s32 value)
 {
-	mActorStatus.mFlags |= 1;
+	actor->mActorStatus.mFlags |= 1;
 	return value;
 }
 
@@ -37,7 +49,7 @@ s32 XObjActor::OnPlayerContact(const CVec&, s32 value)
  * @note Address: 0x801075FC
  * @note Size: 0x4
  */
-void XObjActor::DrawDebugStatus()
+extern "C" void fn_801075FC(XObjActor* actor)
 {
 }
 
@@ -45,21 +57,21 @@ void XObjActor::DrawDebugStatus()
  * @note Address: 0x80107600
  * @note Size: 0x20
  */
-void XObjActor::DrawScreenOverlay()
+extern "C" void fn_80107600(XObjActor* actor)
 {
-	XObj::DrawScreenOverlay();
+	fn_8009047C(actor);
 }
 
 /**
  * @note Address: 0x80107620
  * @note Size: 0x70
  */
-void XObjActor::DrawObject()
+extern "C" void fn_80107620(XObjActor* actor)
 {
-	if (mActorStatus.mFlags & 0x80) {
-		Push(GetHeadJoint(), 0x80, mHeadYaw);
+	if (actor->mActorStatus.mFlags & 0x80) {
+		actor->Push(actor->GetHeadJoint(), 0x80, actor->_AA0);
 	}
-	DrawWithView(NULL);
+	actor->vfB0(NULL);
 }
 
 /**
@@ -67,36 +79,36 @@ void XObjActor::DrawObject()
  * @note Size: 0x8
  */
 // the head's turn limits
-f32 XObjActor::GetMinHeadPitch()
+extern "C" f32 fn_80107690(XObjActor* actor)
 {
-	return -0.34906584f; // -20 degrees
+	return -20.0f * DEG2RAD;
 }
 
 /**
  * @note Address: 0x80107698
  * @note Size: 0x8
  */
-f32 XObjActor::GetMaxHeadPitch()
+extern "C" f32 fn_80107698(XObjActor* actor)
 {
-	return 0.34906584f; // +20 degrees
+	return 20.0f * DEG2RAD;
 }
 
 /**
  * @note Address: 0x801076A0
  * @note Size: 0x8
  */
-f32 XObjActor::GetMinHeadYaw()
+extern "C" f32 fn_801076A0(XObjActor* actor)
 {
-	return -1.3962634f; // -80 degrees
+	return -80.0f * DEG2RAD;
 }
 
 /**
  * @note Address: 0x801076A8
  * @note Size: 0x8
  */
-f32 XObjActor::GetMaxHeadYaw()
+extern "C" f32 fn_801076A8(XObjActor* actor)
 {
-	return 1.3962634f; // +80 degrees
+	return 80.0f * DEG2RAD;
 }
 
 /**
@@ -104,25 +116,25 @@ f32 XObjActor::GetMaxHeadYaw()
  * @note Size: 0x2C
  */
 // look at a Vec*
-extern "C" void SetActorLookAtPosition(CXObj* object, const Vec* target, f32 rate)
+extern "C" void fn_801076B0(CXObj* object, s32 target, f32 rate)
 {
 	XObjActor* actor = (XObjActor*)object;
-	actor->mActorStatus.mFlags |= 0x80; // flag 0x80: the head tracks
+	actor->mActorStatus.mFlags |= 0x80;
 	actor->mLookMode   = 1;
 	actor->mLookRate   = rate;
 	actor->mLookTarget = target;
-	actor->mActorStatus.mFlags |= 0x400; // 0x400: also pitch the head toward the player
+	actor->mActorStatus.mFlags |= 0x400;
 }
 
 /**
  * @note Address: 0x801076DC
  * @note Size: 0x20
  */
-extern "C" void SetActorLookAngle(CXObj* object, f32 angle, f32 rate)
+extern "C" void fn_801076DC(CXObj* object, f32 angle, f32 rate)
 {
 	XObjActor* actor = (XObjActor*)object;
 	actor->mActorStatus.mFlags |= 0x80;
-	actor->mLookMode  = 3; // at an angle
+	actor->mLookMode  = 3;
 	actor->mLookAngle = angle;
 	actor->mLookRate  = rate;
 }
@@ -131,7 +143,7 @@ extern "C" void SetActorLookAngle(CXObj* object, f32 angle, f32 rate)
  * @note Address: 0x801076FC
  * @note Size: 0x20
  */
-extern "C" void SetActorLookTarget(CXObj* object, const Vec* target, f32 rate)
+extern "C" void fn_801076FC(CXObj* object, s32 target, f32 rate)
 {
 	XObjActor* actor = (XObjActor*)object;
 	actor->mActorStatus.mFlags |= 0x80;
@@ -145,13 +157,13 @@ extern "C" void SetActorLookTarget(CXObj* object, const Vec* target, f32 rate)
  * @note Size: 0x34
  */
 // look ahead again
-extern "C" void ResetActorLook(CXObj* object, f32 rate)
+extern "C" void fn_8010771C(CXObj* object, f32 rate)
 {
 	XObjActor* actor = (XObjActor*)object;
 	actor->mActorStatus.mFlags |= 0x80;
-	actor->mLookMode  = 0; // back to forward
+	actor->mLookMode  = 0;
 	actor->mLookRate  = rate;
 	actor->mLookAngle = 0.0f;
 	actor->mActorStatus.mFlags &= ~0x400;
-	actor->mHeadPitch = 0.0f;
+	actor->_AB0 = 0.0f;
 }

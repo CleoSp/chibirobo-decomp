@@ -1,10 +1,41 @@
-#include "game/reltrash.h"
-#include "game/relmodule.h"
-#include "game/cgame.h"
+#include "Version.h"
 #include "game/cjobj.h"
-#include "game/csound.h"
+#include "game/cjobjset.h"
+
+extern "C" f32 PSVECDistance(Vec* a, Vec* b);
+
+// unused, but they sit at the start of this file's rodata
+static const f32 lbl_9_rodata_0[2][9] = {
+	{ 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
+	{ 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
+};
+
+// CGame
+extern "C" u8 lbl_8025C400[];
+
+#define MAINGAME_AT(type, offset) (*(type*)(lbl_8025C400 + (offset)))
+
+#if defined(VERSION_JP)
+#define STAGE07_SOUND       (&MAINGAME_AT(u8, 0xE713C))
+#define STAGE07_FIELD_E5DDC (&MAINGAME_AT(Vec, 0xE50F4))
+#else
+#define STAGE07_SOUND       (&MAINGAME_AT(u8, 0xE7E24))
+#define STAGE07_FIELD_E5DDC (&MAINGAME_AT(Vec, 0xE5DDC))
+#endif
+
+extern "C" s32 fn_8001E6C8(void* obj, s32 id);
+extern "C" s32 fn_8001DF00(void* obj, Vec* pos, s32 arg);
+extern "C" void fn_8001E468(void* obj, s32 id, s32 arg, s32 arg2);
 
 // in rel/trash.cpp and rel/fafa.cpp
+extern "C" void DrawTrashStack(void* arg);
+extern "C" void UpdateTrash(void* arg);
+extern "C" void InitTrash(void* arg);
+extern "C" s32 CmdIsNearTrashbox(s32 cmd, s32 arg, s32* arg2);
+extern "C" s32 CmdCancelTrash(s32 cmd, s32 arg, s32* arg2);
+extern "C" s32 CmdEndTrash(s32 cmd, s32 arg, s32* arg2);
+extern "C" s32 CmdGetTrashResult(s32 cmd, s32 arg, s32* arg2);
+extern "C" s32 CmdStartTrash(s32 cmd, s32 arg, s32* arg2);
 extern "C" void SetFafaPartVisibility(s32 mode);
 
 // one child step then path[i] sibling steps per level
@@ -28,36 +59,69 @@ static inline HSD_JObj* GetJObjByPath(HSD_JObj* jobj, s32* path, s32 depth)
 	return jobj;
 }
 
+struct Stage07Actor {
+#if defined(VERSION_JP)
+	u8 _00[0xC0]; // _00
+#else
+	u8 _00[0xC8]; // _00
+#endif
+	Vec _C8;       // _C8 (JP: _C0)
+	u8 _D4[0x154]; // _D4 (JP: _CC)
+	u64 _228;      // _228 (JP: _220)
+	u8 _230[0x8];  // _230 (JP: _228)
+	s32* _238;     // _238 (JP: _230)
+};
+
+struct Stage07Game {
+#if defined(VERSION_JP)
+	u8 _00[0x9804]; // _00
+#else
+	u8 _00[0x984C]; // _00
+#endif
+	u8* mPool;                    // _984C (JP: _9804)
+	u8 _9850[0xC];                // _9850 (JP: _9808)
+	s32 mPoolEntrySize;           // _985C (JP: _9814)
+	Stage07Actor* mActors[0x400]; // _9860 (JP: _9818)
+	s32 mActorCount;              // _A860 (JP: _A818)
+};
+
+#define STAGE07_GAME ((Stage07Game*)lbl_8025C400)
+
+struct Stage07PoolEntry {
+	HSD_JObj* jobj; // _00
+#if defined(VERSION_JP)
+	u8 _04[0x238]; // _04
+#else
+	u8 _04[0x240]; // _04
+#endif
+	s32* _244; // _244 (JP: _23C)
+};
+
 extern "C" s32 CmdAddObjFlagList(s32 cmd, s32 count, s32* values);
 extern "C" void SetObj37PartVisibility(s32 mode);
-extern "C" s32 CmdSetObj37PartVisibility(s32 cmd, s32 count, s32* args);
-extern "C" s32 CmdSetFafaPartVisibility(s32 cmd, s32 count, s32* args);
-extern "C" s32 CmdNop(s32 cmd, s32 count, s32* args);
-extern "C" void DrawStage(s32 arg);
-extern "C" void UpdateStage(s32 arg);
-extern "C" void InitStage(s32 arg);
+extern "C" s32 CmdSetObj37PartVisibility(s32 cmd, s32 arg, s32* arg2);
+extern "C" s32 CmdSetFafaPartVisibility(s32 cmd, s32 arg, s32* arg2);
+extern "C" s32 CmdNop(s32 cmd, s32 arg, s32* arg2);
+extern "C" void DrawStage(void* arg);
+extern "C" void UpdateStage(void* arg);
+extern "C" void InitStage(void* arg);
+
+typedef void (*RelSlotFunc)(void* arg);
+typedef s32 (*RelCmdFunc)(s32 cmd, s32 arg, s32* arg2);
 
 extern "C" {
-RelSlotFunc _prolog_slots[7] = { InitStage, UpdateStage, DrawStage }; // only the first three slots are used
+RelSlotFunc _prolog_slots[7] = { InitStage, UpdateStage, DrawStage };
 RelCmdFunc _prolog_cmds[]    = {
-    CmdNop,         CmdSetFafaPartVisibility, CmdSetObj37PartVisibility, CmdStartTrash, CmdGetTrashResult, CmdEndTrash, CmdAddObjFlagList,
-    CmdCancelTrash, CmdIsNearTrashbox,
+    CmdNop,
+    CmdSetFafaPartVisibility,
+    CmdSetObj37PartVisibility,
+    CmdStartTrash,
+    CmdGetTrashResult,
+    CmdEndTrash,
+    (RelCmdFunc)CmdAddObjFlagList,
+    CmdCancelTrash,
+    CmdIsNearTrashbox,
 };
-}
-
-/**
- * @note Address: stage07 .text 0x0
- * @note Size: 0x78
- */
-extern "C" s32 CmdAddObjFlagList(s32 cmd, s32 count, s32* values)
-{
-	s32 i;
-
-	for (i = 0; i < count; i++) {
-		CCameraActionScroll2* camera = static_cast<CCameraActionScroll2*>(gGame.mCameraActions.mTable[CAMACTION_SCROLL2]);
-		camera->AddHideObj(values[i]);
-	}
-	return 0;
 }
 
 /**
@@ -67,54 +131,55 @@ extern "C" s32 CmdAddObjFlagList(s32 cmd, s32 count, s32* values)
 extern "C" void SetObj37PartVisibility(s32 mode)
 {
 	CJObj jobj;
-	const XObjPool& pool = gGame.mXObjs.mPools[22];
+	s32 size = STAGE07_GAME->mPoolEntrySize;
+	u8* pool = STAGE07_GAME->mPool;
 	s32 i;
 
 	for (i = 0; i < 0x120; i++) {
-		XObj* entry = pool.Get(i);
-		if (entry->GetKind() != 0x37) { // only kind-0x37 placements
+		Stage07PoolEntry* entry = (Stage07PoolEntry*)(pool + i * size);
+		s32* type               = entry->_244;
+		if ((type != NULL ? *type : -1) != 0x37) {
 			continue;
 		}
-		// the mode picks which of the object's two parts shows
 		switch (mode) {
-		case 0: { // 0: both hidden
+		case 0: {
 			s32 path0[2] = { 0, 1 };
-			jobj.Attach(GetJObjByPath(entry->mJObj, path0, 2));
+			jobj.Attach(GetJObjByPath(entry->jobj, path0, 2));
 			HSD_JObjSetFlags(jobj.mJObj, HIDDEN);
 			s32 path1[2] = { 0, 2 };
-			jobj.Attach(GetJObjByPath(entry->mJObj, path1, 2));
-			HSD_JObjSetFlags(jobj.mJObj, HIDDEN);
-			break;
-		}
-		case 1: { // 1: the first part shows
-			s32 path0[2] = { 0, 1 };
-			jobj.Attach(GetJObjByPath(entry->mJObj, path0, 2));
-			HSD_JObjClearFlags(jobj.mJObj, HIDDEN);
-			s32 path1[2] = { 0, 2 };
-			jobj.Attach(GetJObjByPath(entry->mJObj, path1, 2));
+			jobj.Attach(GetJObjByPath(entry->jobj, path1, 2));
 			HSD_JObjSetFlags(jobj.mJObj, HIDDEN);
 			break;
 		}
-		case 2: { // 2: the second part shows
+		case 1: {
 			s32 path0[2] = { 0, 1 };
-			jobj.Attach(GetJObjByPath(entry->mJObj, path0, 2));
+			jobj.Attach(GetJObjByPath(entry->jobj, path0, 2));
+			HSD_JObjClearFlags(jobj.mJObj, HIDDEN);
+			s32 path1[2] = { 0, 2 };
+			jobj.Attach(GetJObjByPath(entry->jobj, path1, 2));
+			HSD_JObjSetFlags(jobj.mJObj, HIDDEN);
+			break;
+		}
+		case 2: {
+			s32 path0[2] = { 0, 1 };
+			jobj.Attach(GetJObjByPath(entry->jobj, path0, 2));
 			HSD_JObjSetFlags(jobj.mJObj, HIDDEN);
 			s32 path1[2] = { 0, 2 };
-			jobj.Attach(GetJObjByPath(entry->mJObj, path1, 2));
+			jobj.Attach(GetJObjByPath(entry->jobj, path1, 2));
 			HSD_JObjClearFlags(jobj.mJObj, HIDDEN);
 			break;
 		}
-		case 3: { // 3: both show
+		case 3: {
 			s32 path0[2] = { 0, 1 };
-			jobj.Attach(GetJObjByPath(entry->mJObj, path0, 2));
+			jobj.Attach(GetJObjByPath(entry->jobj, path0, 2));
 			HSD_JObjClearFlags(jobj.mJObj, HIDDEN);
 			s32 path1[2] = { 0, 2 };
-			jobj.Attach(GetJObjByPath(entry->mJObj, path1, 2));
+			jobj.Attach(GetJObjByPath(entry->jobj, path1, 2));
 			HSD_JObjClearFlags(jobj.mJObj, HIDDEN);
 			break;
 		}
 		}
-		break; // only the first kind-0x37 entry
+		break;
 	}
 }
 
@@ -134,9 +199,9 @@ extern "C" void SetObj37PartVisibility(s32 mode)
  * @note Address: stage07 .text 0x1058
  * @note Size: 0x28
  */
-extern "C" s32 CmdSetObj37PartVisibility(s32 cmd, s32 count, s32* args)
+extern "C" s32 CmdSetObj37PartVisibility(s32 cmd, s32 arg, s32* arg2)
 {
-	SetObj37PartVisibility(args[0]);
+	SetObj37PartVisibility(arg2[0]);
 	return 0;
 }
 
@@ -144,9 +209,9 @@ extern "C" s32 CmdSetObj37PartVisibility(s32 cmd, s32 count, s32* args)
  * @note Address: stage07 .text 0x1080
  * @note Size: 0x28
  */
-extern "C" s32 CmdSetFafaPartVisibility(s32 cmd, s32 count, s32* args)
+extern "C" s32 CmdSetFafaPartVisibility(s32 cmd, s32 arg, s32* arg2)
 {
-	SetFafaPartVisibility(args[0]);
+	SetFafaPartVisibility(arg2[0]);
 	return 0;
 }
 
@@ -154,7 +219,7 @@ extern "C" s32 CmdSetFafaPartVisibility(s32 cmd, s32 count, s32* args)
  * @note Address: stage07 .text 0x10A8
  * @note Size: 0x8
  */
-extern "C" s32 CmdNop(s32 cmd, s32 count, s32* args)
+extern "C" s32 CmdNop(s32 cmd, s32 arg, s32* arg2)
 {
 	return 0;
 }
@@ -163,26 +228,27 @@ extern "C" s32 CmdNop(s32 cmd, s32 count, s32* args)
  * @note Address: stage07 .text 0x10B0
  * @note Size: 0x20
  */
-extern "C" void DrawStage(s32 arg)
+extern "C" void DrawStage(void* arg)
 {
-	DrawTrashStack();
+	DrawTrashStack(arg);
 }
 
 /**
  * @note Address: stage07 .text 0x10D0
  * @note Size: 0x110
  */
-extern "C" void UpdateStage(s32 arg)
+extern "C" void UpdateStage(void* arg)
 {
-	XSound* sound = &gGame.mSound;
+	Stage07Actor* actor;
+	void* obj = STAGE07_SOUND;
 	s32 i;
 
-	if (IsGameSoundPlaying(sound, 0x1000D)) {
-		for (i = 0; i < gGame.mXObjs.mObjectCount; i++) {
-			XObj* actor = gGame.GetObject(i);
-			// live, drawn objects of kind 0xD0 drive the loop's volume
-			if ((actor->mStatus.mFlags & 1) && (actor->mStatus.mFlags & 0x10000) && actor->mCoord.mPlacement->mObjectId == 0xD0) {
-				SetGameSfxVolume(sound, 0x1000D, GetSoundVolumeAtPosition(sound, &actor->mMoveTranslate, 1), 0);
+	if (fn_8001E6C8(obj, 0x1000D)) {
+		for (i = 0; i < STAGE07_GAME->mActorCount; i++) {
+			actor = STAGE07_GAME->mActors[i];
+			if ((actor->_228 & 1) && (actor->_228 & 0x10000) && *actor->_238 == 0xD0) {
+				PSVECDistance(STAGE07_FIELD_E5DDC, &actor->_C8);
+				fn_8001E468(obj, 0x1000D, fn_8001DF00(obj, &actor->_C8, 1), 0);
 			}
 		}
 	}
@@ -192,22 +258,22 @@ extern "C" void UpdateStage(s32 arg)
 /*
     stwu     r1, -0x30(r1)
     mflr     r0
-    lis      r5, gGame@ha
+    lis      r5, lbl_8025C400@ha
     lis      r4, 0x1
     stw      r0, 0x34(r1)
-    addi     r5, r5, gGame@l
+    addi     r5, r5, lbl_8025C400@l
     addi     r4, r4, 0xd
     stmw     r25, 0x14(r1)
     addis    r27, r5, 0xe
     addi     r27, r27, 0x7e24
     mr       r25, r3
     mr       r3, r27
-    bl       IsGameSoundPlaying
+    bl       fn_8001E6C8
     cmpwi    r3, 0x0
     beq      .L_000011C4
-    lis      r3, gGame@ha
+    lis      r3, lbl_8025C400@ha
     li       r26, 0x0
-    addi     r30, r3, gGame@l
+    addi     r30, r3, lbl_8025C400@l
     addis    r29, r30, 0xe
     addis    r28, r30, 0x1
     b        .L_000011B8
@@ -240,13 +306,13 @@ extern "C" void UpdateStage(s32 arg)
     mr       r3, r27
     addi     r4, r31, 0xc8
     li       r5, 0x1
-    bl       GetSoundVolumeAtPosition
+    bl       fn_8001DF00
     lis      r4, 0x1
     mr       r5, r3
     mr       r3, r27
     li       r6, 0x0
     addi     r4, r4, 0xd
-    bl       SetGameSfxVolume
+    bl       fn_8001E468
 .L_000011B0:
     addi     r30, r30, 0x4
     addi     r26, r26, 0x1
@@ -268,9 +334,9 @@ extern "C" void UpdateStage(s32 arg)
  * @note Address: stage07 .text 0x11E0
  * @note Size: 0x20
  */
-extern "C" void InitStage(s32 arg)
+extern "C" void InitStage(void* arg)
 {
-	InitTrash();
+	InitTrash(arg);
 }
 
 /**
@@ -326,9 +392,9 @@ extern "C" void InitStage(s32 arg)
     stw      r29, 0x24(r1)
     fmr      f31, f1
     cmpwi    r4, 0x0
-    lis      r4, sStage07VectorTemplates@ha
+    lis      r4, lbl_9_rodata_0@ha
     mr       r29, r3
-    addi     r31, r4, sStage07VectorTemplates@l
+    addi     r31, r4, lbl_9_rodata_0@l
     bne      .L_0000173C
     lfs      f0, 0x14(r29)
     fcmpu    cr0, f31, f0
@@ -451,9 +517,9 @@ extern "C" void InitStage(s32 arg)
     stw      r29, 0x24(r1)
     fmr      f31, f1
     cmpwi    r4, 0x0
-    lis      r4, sStage07VectorTemplates@ha
+    lis      r4, lbl_9_rodata_0@ha
     mr       r29, r3
-    addi     r31, r4, sStage07VectorTemplates@l
+    addi     r31, r4, lbl_9_rodata_0@l
     bne      .L_000018E4
     lfs      f0, 0x18(r29)
     fcmpu    cr0, f31, f0
@@ -576,9 +642,9 @@ extern "C" void InitStage(s32 arg)
     stw      r29, 0x24(r1)
     fmr      f31, f1
     cmpwi    r4, 0x0
-    lis      r4, sStage07VectorTemplates@ha
+    lis      r4, lbl_9_rodata_0@ha
     mr       r29, r3
-    addi     r31, r4, sStage07VectorTemplates@l
+    addi     r31, r4, lbl_9_rodata_0@l
     bne      .L_00001A8C
     lfs      f0, 0x1c(r29)
     fcmpu    cr0, f31, f0
@@ -694,17 +760,17 @@ extern "C" void InitStage(s32 arg)
     stwu     r1, -0x30(r1)
     mflr     r0
     cmpwi    r4, 0x0
-    lis      r4, sStage07VectorTemplates@ha
+    lis      r4, lbl_9_rodata_0@ha
     stw      r0, 0x34(r1)
     stw      r31, 0x2c(r1)
-    addi     r31, r4, sStage07VectorTemplates@l
+    addi     r31, r4, lbl_9_rodata_0@l
     stw      r30, 0x28(r1)
     stw      r29, 0x24(r1)
     mr       r29, r3
     bne      .L_00001CA0
-    lis      r3, gJointTranslateZero@ha
+    lis      r3, lbl_9_bss_0@ha
     lfs      f4, 0x4(r29)
-    addi     r4, r3, gJointTranslateZero@l
+    addi     r4, r3, lbl_9_bss_0@l
     li       r0, 0x0
     lwz      r3, 0x0(r4)
     lwz      r5, 0x4(r4)
@@ -805,10 +871,10 @@ extern "C" void InitStage(s32 arg)
     stwu     r1, -0x30(r1)
     mflr     r0
     cmpwi    r5, 0x0
-    lis      r5, sStage07VectorTemplates@ha
+    lis      r5, lbl_9_rodata_0@ha
     stw      r0, 0x34(r1)
     stw      r31, 0x2c(r1)
-    addi     r31, r5, sStage07VectorTemplates@l
+    addi     r31, r5, lbl_9_rodata_0@l
     stw      r30, 0x28(r1)
     stw      r29, 0x24(r1)
     mr       r29, r3
@@ -908,17 +974,17 @@ extern "C" void InitStage(s32 arg)
     stwu     r1, -0x30(r1)
     mflr     r0
     cmpwi    r4, 0x0
-    lis      r4, sStage07VectorTemplates@ha
+    lis      r4, lbl_9_rodata_0@ha
     stw      r0, 0x34(r1)
     stw      r31, 0x2c(r1)
-    addi     r31, r4, sStage07VectorTemplates@l
+    addi     r31, r4, lbl_9_rodata_0@l
     stw      r30, 0x28(r1)
     stw      r29, 0x24(r1)
     mr       r29, r3
     bne      .L_00001F70
-    lis      r3, gJointScaleZero@ha
+    lis      r3, lbl_9_bss_C@ha
     lfs      f4, 0x24(r29)
-    addi     r4, r3, gJointScaleZero@l
+    addi     r4, r3, lbl_9_bss_C@l
     li       r0, 0x0
     lwz      r3, 0x0(r4)
     lwz      r5, 0x4(r4)
@@ -1019,10 +1085,10 @@ extern "C" void InitStage(s32 arg)
     stwu     r1, -0x30(r1)
     mflr     r0
     cmpwi    r5, 0x0
-    lis      r5, sStage07VectorTemplates@ha
+    lis      r5, lbl_9_rodata_0@ha
     stw      r0, 0x34(r1)
     stw      r31, 0x2c(r1)
-    addi     r31, r5, sStage07VectorTemplates@l
+    addi     r31, r5, lbl_9_rodata_0@l
     stw      r30, 0x28(r1)
     stw      r29, 0x24(r1)
     mr       r29, r3
@@ -1122,17 +1188,17 @@ extern "C" void InitStage(s32 arg)
     stwu     r1, -0x40(r1)
     mflr     r0
     cmpwi    r4, 0x0
-    lis      r4, sStage07VectorTemplates@ha
+    lis      r4, lbl_9_rodata_0@ha
     stw      r0, 0x44(r1)
     stw      r31, 0x3c(r1)
-    addi     r31, r4, sStage07VectorTemplates@l
+    addi     r31, r4, lbl_9_rodata_0@l
     stw      r30, 0x38(r1)
     stw      r29, 0x34(r1)
     mr       r29, r3
     bne      .L_00002240
-    lis      r3, gJointRotationZero@ha
+    lis      r3, lbl_9_bss_18@ha
     lfs      f4, 0x4(r29)
-    addi     r4, r3, gJointRotationZero@l
+    addi     r4, r3, lbl_9_bss_18@l
     li       r0, 0x0
     lwz      r3, 0x0(r4)
     lwz      r5, 0x4(r4)

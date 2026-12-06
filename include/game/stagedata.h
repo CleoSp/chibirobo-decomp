@@ -3,48 +3,39 @@
 
 #include "types.h"
 
-// Views into resources owned by the loaded stage.
-class EnvInfo {
-public:
-	u8* mData; // _00
-	// _04 vtable
+// what stage.cpp hands out of the loaded stage file. apart from stage.h, which drags in
+// the sdk os headers through CModule
 
-	EnvInfo(u8* data)
-	    : mData(data)
-	{
-	}
-	virtual ~EnvInfo() { } // _08
-};
-STATIC_ASSERT(sizeof(EnvInfo) == 8);
-
-struct StagePlacement;
+class EnvInfo;
+struct UnkStageObj;
 struct CamInfoData;
 struct CamAreaRecord;
 
+enum StageCollection {
+	STAGE_COLLECTION_ITEMS,
+	STAGE_COLLECTION_COINS,
+	STAGE_COLLECTION_DUST,
+};
+
 extern "C" {
-StagePlacement* GetSpawnData(s32 index);
-StagePlacement* GetStageObjectPlacementByIndex(s32 index);
-s32 CallStageModule(s32 function, s32 count, s32* args);
+UnkStageObj* GetSpawnData(s32 index);
+UnkStageObj* fn_8006EDB4(s32 index);
+s32 fn_8006F338(s32 function, s32 count, s32* args);
 s32 GetStageCollectionFlagBase(s32 index);
 CamAreaRecord* GetStageCameraAreaExRecords(void);
 CamInfoData* GetStageCameraInfoRecords(void);
 CamAreaRecord* GetStageCameraAreaRecords(void);
-u8* GetStageSetupScript(void);
-u8* GetStageEntryScript(void);
-u8* GetStageBatteryDepletedScript(void);
-u8* GetStageZButtonScript(void);
-u8* GetStageTimerExpiredScript(void);
+const s32* GetStageEventObjectPairs();
+u8* GetStageTimerExpiredScript();
+u8* GetStageZButtonScript();
+u8* GetStageBatteryDepletedScript();
+u8* GetStageEntryScript();
+u8* GetStageSetupScript();
 u8* GetStageScriptByIndex(s32 index);
-u8* GetStageDataBuffer(void);
+u8* GetStageDataBuffer();
+BOOL IsStageDataLoaded();
 EnvInfo* GetStageEnvironment(void);
-u8* GetGlobalTextEntry(s32 index);
-BOOL IsStageDataLoaded(void);
 s32 FindStageIndexByName(const char* name);
-}
-
-inline const u8* GetEnvData()
-{
-	return GetStageEnvironment()->mData;
 }
 
 #endif

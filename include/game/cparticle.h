@@ -9,16 +9,22 @@ extern "C" {
 // HSD particle wrapper. Class names from RTTI, Read from a halt string. CGame owns the
 // CParticle at +0x9114 and emits both classes' vtables and RTTI.
 
+extern "C" {
+void psKillGenerator(HSD_Generator* gen);
+void psKillAllGenerator(void);
+// hsd generator.c, the jobj particle and sound link callbacks
+HSD_Generator* fn_801E4380(int linkNo, int bank, int kind, HSD_JObj* jobj);
+HSD_Generator* fn_801E4C58(int linkNo, int bank, int kind, HSD_JObj* jobj);
+}
+
 // one generator the game keeps track of, by the id it was made from
 class CGenerator {
 public:
-	CGenerator();
-
 	s32 mId;             // _00
 	HSD_Generator* mGen; // _04
 	// _08 vtable
 
-	virtual ~CGenerator() { } // _08
+	virtual ~CGenerator(); // _08
 
 	void Kill()
 	{
@@ -64,5 +70,9 @@ public:
 	s32 GetIdBase() { return mCmdBank != NULL ? mCmdBank[1] : 0; }
 };
 typedef char CParticle_size_check[sizeof(CParticle) == 0x548 ? 1 : -1];
+
+class CGame;
+
+extern "C" HSD_Generator* CreateParticleByBankAndId(CGame* game, u32 bank, u32 id, u8 type, HSD_JObj* joint, BOOL keep);
 
 #endif

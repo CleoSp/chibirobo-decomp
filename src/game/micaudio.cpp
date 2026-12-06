@@ -1,43 +1,47 @@
-#include "game/cgame.h"
-#include "game/mic.h"
-
 #include "Dolphin/m2s.h"
+#include "game/mic.h"
+#include <dolphin/os.h>
+#include <string.h>
 
 extern "C" {
-void* memset(void* dst, int val, u32 size);
+s32 gMicObjectPeak;
+s32 gMicMeterPeak;
+s16* gMicDMABuffers[2];
+u8 gMicDMABufferIndex;
+u32 gMicSamplePhase[2];
+void (*gPreviousAudioDMACallback)();
 }
 
-/**
- * @note Address: 0x8000A560
- * @note Size: 0x118
- */
-// pulls the next samples from the mic into the buffer, a faster step when more are waiting,
-// and keeps the loudest ones
-extern "C" void FillMicrophoneSampleBuffer(s16* buffer)
+static const u32 sMicDMABufferBytes = 0x280;
+
+extern "C" void ProcessMicrophoneSamples(s16* buffer)
 {
 	s32 count;
 	s32 step;
-	u32 next;
-	memset(buffer, 0, 0x280);
-	u32* pos = &gMicSamplePhase[M2SGetActiveChannel()];
-	s32 left = M2SGetSamplesLeft();
-	if (left < 0) {
-		*pos = 0;
-	} else if (left >= sMicBufferThresholds[0]) {
-		if (left < sMicBufferThresholds[1]) {
-			step = sMicSamplePhaseSteps[0];
-		} else if (left < sMicBufferThresholds[2]) {
-			step = sMicSamplePhaseSteps[1];
+	u32 nextPhase;
+
+	memset(buffer, 0, sMicDMABufferBytes);
+	u32* samplePhase = &gMicSamplePhase[M2SGetActiveChannel()];
+	s32 remaining    = M2SGetSamplesLeft();
+	if (remaining < 0) {
+		*samplePhase = 0;
+	} else if (remaining >= gMicBufferThresholds[0]) {
+		if (remaining < gMicBufferThresholds[1]) {
+			step = gMicSamplePhaseSteps[0];
+		} else if (remaining < gMicBufferThresholds[2]) {
+			step = gMicSamplePhaseSteps[1];
 		} else {
-			step = sMicSamplePhaseSteps[2];
+			step = gMicSamplePhaseSteps[2];
 		}
-		next = *pos;
-		next += step * 159;
-		count = next >> 16;
+
+		// The stream keeps a 16.16 sample position for each channel.
+		nextPhase = *samplePhase;
+		nextPhase += step * 159;
+		count = nextPhase >> 16;
 		s16* samples;
 		M2SGetSamples(&samples, count + 4);
 		s16* sample = samples;
-		for (s32 i = 0; i < count + 4; i++) {
+		for (s32 i = 0; i < count + 4; ++i) {
 			s32 value = *sample;
 			if (value > gMicMeterPeak) {
 				gMicMeterPeak = value;
@@ -45,22 +49,18 @@ extern "C" void FillMicrophoneSampleBuffer(s16* buffer)
 			if (value > 1000 && value > gMicObjectPeak) {
 				gMicObjectPeak = value;
 			}
-			sample++;
+			++sample;
 		}
-		next += step;
-		*pos = next & 0xFFFF;
-		M2SAdvanceBuffer(next >> 16);
+		nextPhase += step;
+		*samplePhase = nextPhase & 0xFFFF;
+		M2SAdvanceBuffer(nextPhase >> 16);
 	}
 }
 
-/**
- * @note Address: 0x8000A678
- * @note Size: 0x60
- */
-extern "C" void OnMicAudioDMA(void)
+extern "C" void OnMicAudioDMA()
 {
 	gPreviousAudioDMACallback();
-	FillMicrophoneSampleBuffer(gMicDMABuffers[gMicDMABufferIndex]);
-	DCFlushRange(gMicDMABuffers[gMicDMABufferIndex], 0x280);
+	ProcessMicrophoneSamples(gMicDMABuffers[gMicDMABufferIndex]);
+	DCFlushRange(gMicDMABuffers[gMicDMABufferIndex], sMicDMABufferBytes);
 	gMicDMABufferIndex ^= 1;
 }

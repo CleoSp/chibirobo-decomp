@@ -1,17 +1,17 @@
 #include "game/xobjmap.h"
 
-// XObjLight::UpdateObject
+// XObjLight::vfA4
 /**
  * @note Address: 0x80092E38
  * @note Size: 0xC8
  */
-void XObjLight::UpdateObject(u32 frames)
+extern "C" void fn_80092E38(XObjLight* object, u32 frames)
 {
 	if ((s32)GetEnvData()[4] == 2) {
-		for (s32 i = 0; i < mLightNum; ++i) {
-			if (GetLightDesc(i) && GetLightAnimNum(i) > 0) {
-				mLights[i].SetAnimRate((f32)frames);
-				mLights[i].Anim();
+		for (s32 i = 0; i < object->mLightNum; ++i) {
+			if (object->GetLightDesc(i) && object->GetLightAnimNum(i) > 0) {
+				object->mLights[i].SetAnimRate((f32)frames);
+				object->mLights[i].Anim();
 			}
 		}
 	}
@@ -22,68 +22,67 @@ void XObjLight::UpdateObject(u32 frames)
  * @note Address: 0x80092F00
  * @note Size: 0x98
  */
-void XObjLight::Release()
+extern "C" void fn_80092F00(XObjLight* object)
 {
 	if ((s32)GetEnvData()[4] == 2) {
-		for (s32 i = 0; i < mLightNum; ++i) {
-			if (GetLightDesc(i))
-				mLights[i].Release();
+		for (s32 i = 0; i < object->mLightNum; ++i) {
+			if (object->GetLightDesc(i))
+				object->mLights[i].Release();
 		}
 	}
-	XObj::Release();
+	fn_800911C0(object);
 }
 
-// XObjLight::LoadFromPlacement
+// XObjLight::vf9C
 /**
  * @note Address: 0x80092F98
  * @note Size: 0x14C
  */
-// NONMATCHING: regalloc — retail keeps one more copy of the object pointer live.
-BOOL XObjLight::LoadFromPlacement(const CoordInfo& info)
+extern "C" BOOL fn_80092F98(XObjLight* object, CoordInfo* info)
 {
-	if (XObj::LoadFromPlacement(info)) {
+	if (fn_80091C80(object, info)) {
 		if ((s32)GetEnvData()[4] == 2) {
 			HSD_LObj* previous = NULL;
 			for (s32 i = 0; i < 8; ++i) {
-				if (GetLightDesc(i)) {
-					mLights[i].Init(GetLightDesc(i)->mDesc, GetEnvData()[5] & (1 << (7 - i)));
-					if (GetLightAnimNum(i) > 0) {
-						mLightAnims[i] = 0;
-						mLights[i].SetAnim(GetLightDesc(i)->mAnims[mLightAnims[i]], 0.0f);
+				if (object->GetLightDesc(i)) {
+					object->mLights[i].Init(object->GetLightDesc(i)->mDesc, GetEnvData()[5] & (1 << (7 - i)));
+					if (object->GetLightAnimNum(i) > 0) {
+						object->mLightAnims[i] = 0;
+						object->mLights[i].SetAnim(object->GetLightDesc(i)->mAnims[object->mLightAnims[i]], 0.0f);
 					}
-					++mLightNum;
+					++object->mLightNum;
 					if (previous)
-						previous->next = &mLights[i];
-					previous = &mLights[i];
+						previous->next = &object->mLights[i];
+					previous = &object->mLights[i];
 				}
 			}
 			if (previous)
 				previous->next = NULL;
 		}
-		mStatus.mFlags &= ~0x10000ULL;
+		object->mStatus.mFlags &= ~0x10000ULL;
 		return TRUE;
 	}
 	return FALSE;
 }
 
-// XObjLight::ResetObjectState
+// XObjLight::vf98
 /**
  * @note Address: 0x800930E4
  * @note Size: 0x30
  */
-void XObjLight::ResetObjectState()
+extern "C" void fn_800930E4(XObjLight* object)
 {
-	mLightNum = 0;
+	object->mLightNum = 0;
 	for (u32 i = 0; i < 8; ++i)
-		mLightAnims[i] = -1;
+		object->mLightAnims[i] = -1;
 }
 
-// XObjLight::InitializeObject
+// XObjLight::vf90
 /**
  * @note Address: 0x80093114
  * @note Size: 0x20
  */
-void XObjLight::InitializeObject(u32 id)
+extern "C" void fn_80093114(XObjLight* object, u32 id)
 {
-	XObj::InitializeObject(id);
+	fn_800929C4(object, id);
 }

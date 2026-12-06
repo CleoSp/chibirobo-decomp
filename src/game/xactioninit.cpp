@@ -4,8 +4,9 @@
  * @note Address: 0x800BBD7C
  * @note Size: 0x30
  */
-void XAction::Init(XObjChr* owner)
+// XAction::Init
+extern "C" void fn_800BBD7C(XAction* action, XObjChr* owner)
 {
-	mOwner = owner;
-	Reset();
+	action->mOwner = owner;
+	action->Reset();
 }

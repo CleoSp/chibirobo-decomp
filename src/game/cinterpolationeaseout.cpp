@@ -1,40 +1,41 @@
+#include "game/hsd_jobj.h"
 #include "game/ccameraaction.h"
 
 /**
  * @note Address: 0x80135118
  * @note Size: 0x8
  */
-f32 CInterpolationEaseOut::Get()
+extern "C" f32 fn_80135118(CInterpolationEaseOut* interp)
 {
-	return mValue;
+	return interp->mValue;
 }
 
 /**
  * @note Address: 0x80135120
  * @note Size: 0x7C
  */
-bool CInterpolationEaseOut::Step(f32 dt)
+extern "C" bool fn_80135120(CInterpolationEaseOut* interp, f32 dt)
 {
-	mTime -= dt;
-	f32 elapsed = mDuration - mTime;
-	mSpeed += mAccel * dt / 2.0f;
-	if (mTime <= 0.0f) {
-		mValue = mTarget;
+	interp->mTime -= dt;
+	f32 elapsed    = interp->mDuration - interp->mTime;
+	interp->mSpeed = (interp->mAccel * dt) * 0.5f + interp->mSpeed;
+	if (interp->mTime <= 0.0f) {
+		interp->mValue = interp->mTarget;
 	} else {
-		mValue = mSpeed * elapsed + mStart;
+		interp->mValue = interp->mSpeed * elapsed + interp->mStart;
 	}
-	return mTime <= 0.0f;
+	return interp->mTime <= 0.0f;
 }
 
 /**
  * @note Address: 0x8013519C
  * @note Size: 0x84
  */
-bool CInterpolationEaseOut::Update(u32 step, f32 dt)
+extern "C" bool fn_8013519C(CInterpolationEaseOut* interp, u32 step, f32 dt)
 {
 	bool done = false;
 	for (u32 i = 0; i < step; ++i) {
-		done = Step(dt);
+		done = interp->Step(dt);
 		if (done == true) {
 			break;
 		}
@@ -46,18 +47,18 @@ bool CInterpolationEaseOut::Update(u32 step, f32 dt)
  * @note Address: 0x80135220
  * @note Size: 0x58
  */
-bool CInterpolationEaseOut::Start(f32 from, f32 to, f32 time)
+extern "C" bool fn_80135220(CInterpolationEaseOut* interp, f32 from, f32 to, f32 time)
 {
 	if (time <= 0.0f) {
 		return false;
 	}
-	mValue    = from;
-	mStart    = from;
-	mTarget   = to;
-	mSpeed    = (2.0f * (to - from)) / time;
-	mAccel    = -mSpeed / time; // the speed decays to zero at the end
-	mDuration = time;
-	mTime     = time;
+	interp->mValue    = from;
+	interp->mStart    = from;
+	interp->mTarget   = to;
+	interp->mSpeed    = (2.0f * (to - from)) / time;
+	interp->mAccel    = -interp->mSpeed / time;
+	interp->mDuration = time;
+	interp->mTime     = time;
 	return true;
 }
 
@@ -65,40 +66,40 @@ bool CInterpolationEaseOut::Start(f32 from, f32 to, f32 time)
  * @note Address: 0x80135278
  * @note Size: 0x8
  */
-f32 CInterpolationEaseInOut::Get()
+extern "C" f32 fn_80135278(CInterpolationEaseInOut* interp)
 {
-	return mValue;
+	return interp->mValue;
 }
 
 /**
  * @note Address: 0x80135280
  * @note Size: 0x94
  */
-bool CInterpolationEaseInOut::Step(f32 dt)
+extern "C" bool fn_80135280(CInterpolationEaseInOut* interp, f32 dt)
 {
-	mTime -= dt;
-	if (mTime < mDuration / 2.0f) { // accelerate to the midpoint, then brake
-		mSpeed -= mAccel * dt;
+	interp->mTime -= dt;
+	if (interp->mTime < interp->mDuration * 0.5f) {
+		interp->mSpeed -= interp->mAccel * dt;
 	} else {
-		mSpeed += mAccel * dt;
+		interp->mSpeed += interp->mAccel * dt;
 	}
-	if (mTime <= 0.0f) {
-		mValue = mTarget;
+	if (interp->mTime <= 0.0f) {
+		interp->mValue = interp->mTarget;
 	} else {
-		mValue += mSpeed * dt;
+		interp->mValue += interp->mSpeed * dt;
 	}
-	return mTime <= 0.0f;
+	return interp->mTime <= 0.0f;
 }
 
 /**
  * @note Address: 0x80135314
  * @note Size: 0x84
  */
-bool CInterpolationEaseInOut::Update(u32 step, f32 dt)
+extern "C" bool fn_80135314(CInterpolationEaseInOut* interp, u32 step, f32 dt)
 {
 	bool done = false;
 	for (u32 i = 0; i < step; ++i) {
-		done = Step(dt);
+		done = interp->Step(dt);
 		if (done == true) {
 			break;
 		}
@@ -110,16 +111,16 @@ bool CInterpolationEaseInOut::Update(u32 step, f32 dt)
  * @note Address: 0x80135398
  * @note Size: 0x4C
  */
-bool CInterpolationEaseInOut::Start(f32 from, f32 to, f32 time)
+extern "C" bool fn_80135398(CInterpolationEaseInOut* interp, f32 from, f32 to, f32 time)
 {
 	if (time <= 0.0f) {
 		return false;
 	}
-	mValue    = from;
-	mTarget   = to;
-	mSpeed    = 0.0f;
-	mAccel    = (to - from) / (time * time / 4.0f);
-	mDuration = time;
-	mTime     = time;
+	interp->mValue    = from;
+	interp->mTarget   = to;
+	interp->mSpeed    = 0.0f;
+	interp->mAccel    = (to - from) / (time * time * 0.25f);
+	interp->mDuration = time;
+	interp->mTime     = time;
 	return true;
 }

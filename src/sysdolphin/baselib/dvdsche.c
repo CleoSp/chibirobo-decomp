@@ -1,6 +1,10 @@
 #include <global.h>
-#include <dolphin/os.h>
-#include <sysdolphin/dvdsche.h>
+#include <dolphin/types.h>
+
+u32 OSDisableInterrupts(void);
+u32 OSRestoreInterrupts(u32 level);
+void OSReport(const char*, ...);
+void OSPanic(const char*, s32, const char*, ...);
 
 #define DVDSCHE_ASSERT(line, cond)                 \
 	if (!(cond)) {                                 \
@@ -10,36 +14,32 @@
 
 typedef struct DVDScheSlot {
 	s32 key;               // _00
-	DvdStreamingSlotCallback callback; // _04
+	void (*callback)(s32); // _04
 	s32 param;             // _08
 } DVDScheSlot;
 
-static DVDScheSlot sStreamingSlots[4];
-static s32 sStreamingOrder[4];
+static DVDScheSlot lbl_80655F00[4];
+static s32 lbl_80655F30[4];
 
-enum {
-	DVD_STREAM_WAITING = -1,
-	DVD_STREAM_IDLE = 0,
-	DVD_STREAM_ACTIVE = 1,
-};
-
-static s32 sStreamingOrderIndex;
+static s32 lbl_8065BB70;
 static u32 hsd_DVDScheStreamingFlag;
-static s32 sStreamingState;
-static s32 sStreamingBudget;
+static s32 lbl_8065BB68;
+static s32 lbl_8065BB64;
 static s32 hsd_DVDScheNStreaming;
-static s32 sStreamingKeyLimit;
+static s32 lbl_8065BB5C;
 static s32 hsd_DVDScheNStreamingMax;
+
+void fn_801EBC5C(void);
 
 /**
  * @note Address: 0x801EB614
  * @note Size: 0x44
  */
-void SetDvdStreamingLimits(s32 max, s32 key)
+void fn_801EB614(s32 max, s32 key)
 {
-	u32 enabled = OSDisableInterrupts();
+	u32 enabled              = OSDisableInterrupts();
 	hsd_DVDScheNStreamingMax = max;
-	sStreamingKeyLimit = key;
+	lbl_8065BB5C             = key;
 	OSRestoreInterrupts(enabled);
 }
 
@@ -47,7 +47,7 @@ void SetDvdStreamingLimits(s32 max, s32 key)
  * @note Address: 0x801EB658
  * @note Size: 0x26C
  */
-s32 AcquireDvdStreamingSlot(DvdStreamingSlotCallback callback, s32 param)
+s32 fn_801EB658(void (*callback)(s32), s32 param)
 {
 	s32 newid;
 	u32 enabled;
@@ -64,7 +64,7 @@ s32 AcquireDvdStreamingSlot(DvdStreamingSlotCallback callback, s32 param)
 		if (!(hsd_DVDScheStreamingFlag & (1 << i))) {
 			hsd_DVDScheStreamingFlag |= 1 << i;
 			newid = i;
-			slot  = &sStreamingSlots[i];
+			slot  = &lbl_80655F00[i];
 			break;
 		}
 	}
@@ -72,24 +72,24 @@ s32 AcquireDvdStreamingSlot(DvdStreamingSlotCallback callback, s32 param)
 	slot->key      = 0;
 	slot->callback = callback;
 	slot->param    = param;
-	if (sStreamingState == DVD_STREAM_ACTIVE) {
-		for (i = hsd_DVDScheNStreaming; i > sStreamingOrderIndex; i--) {
-			sStreamingOrder[i] = sStreamingOrder[i - 1];
+	if (lbl_8065BB68 == 1) {
+		for (i = hsd_DVDScheNStreaming; i > lbl_8065BB70; i--) {
+			lbl_80655F30[i] = lbl_80655F30[i - 1];
 		}
-		sStreamingOrder[i] = newid;
-		sStreamingOrderIndex += 1;
+		lbl_80655F30[i] = newid;
+		lbl_8065BB70 += 1;
 	} else {
 		for (i = hsd_DVDScheNStreaming; i > 0; i--) {
-			sStreamingOrder[i] = sStreamingOrder[i - 1];
+			lbl_80655F30[i] = lbl_80655F30[i - 1];
 		}
-		sStreamingOrder[0] = newid;
-		ServiceNextDvdStreamingSlot();
+		lbl_80655F30[0] = newid;
+		fn_801EBC5C();
 	}
 	OSRestoreInterrupts(enabled);
 	return newid;
 }
 
-// stripped helper inlined into ReleaseDvdStreamingSlot, its assert string lands before the caller's in .data
+// stripped helper inlined into fn_801EB8C4, its assert string lands before the caller's in .data
 static void remove_order(s32 id)
 {
 	s32 i;
@@ -99,19 +99,19 @@ static void remove_order(s32 id)
 	orderix = -1;
 	n       = --hsd_DVDScheNStreaming;
 	for (i = 0; i <= n; i++) {
-		if (sStreamingOrder[i] == id) {
+		if (lbl_80655F30[i] == id) {
 			orderix = i;
 			for (; i < n; i++) {
-				sStreamingOrder[i] = sStreamingOrder[i + 1];
+				lbl_80655F30[i] = lbl_80655F30[i + 1];
 			}
 			break;
 		}
 	}
 	DVDSCHE_ASSERT(0x6A, orderix != -1);
-	if (sStreamingOrderIndex == orderix) {
-		ServiceNextDvdStreamingSlot();
-	} else if (sStreamingOrderIndex > orderix) {
-		sStreamingOrderIndex--;
+	if (lbl_8065BB70 == orderix) {
+		fn_801EBC5C();
+	} else if (lbl_8065BB70 > orderix) {
+		lbl_8065BB70--;
 	}
 }
 
@@ -119,7 +119,7 @@ static void remove_order(s32 id)
  * @note Address: 0x801EB8C4
  * @note Size: 0x1EC
  */
-void ReleaseDvdStreamingSlot(s32 id)
+void fn_801EB8C4(s32 id)
 {
 	u32 enabled;
 
@@ -135,16 +135,16 @@ void ReleaseDvdStreamingSlot(s32 id)
  * @note Address: 0x801EBAB0
  * @note Size: 0xE0
  */
-void SetDvdStreamingSlotKey(s32 id, s32 key)
+void fn_801EBAB0(s32 id, s32 key)
 {
 	u32 enabled;
 
 	DVDSCHE_ASSERT(0x8E, id >= 0 && id < hsd_DVDScheNStreamingMax);
 	DVDSCHE_ASSERT(0x90, hsd_DVDScheStreamingFlag & (1 << id));
-	enabled = OSDisableInterrupts();
-	sStreamingSlots[id].key = key;
-	if (sStreamingState == DVD_STREAM_WAITING) {
-		ServiceNextDvdStreamingSlot();
+	enabled              = OSDisableInterrupts();
+	lbl_80655F00[id].key = key;
+	if (lbl_8065BB68 == -1) {
+		fn_801EBC5C();
 	}
 	OSRestoreInterrupts(enabled);
 }
@@ -153,14 +153,14 @@ void SetDvdStreamingSlotKey(s32 id, s32 key)
  * @note Address: 0x801EBB90
  * @note Size: 0xCC
  */
-void SetDvdStreamingSlotCallback(s32 id, DvdStreamingSlotCallback callback)
+void fn_801EBB90(s32 id, void (*callback)(s32))
 {
 	u32 enabled;
 
 	DVDSCHE_ASSERT(0x9F, id >= 0 && id < hsd_DVDScheNStreamingMax);
 	DVDSCHE_ASSERT(0xA1, hsd_DVDScheStreamingFlag & (1 << id));
-	enabled = OSDisableInterrupts();
-	sStreamingSlots[id].callback = callback;
+	enabled                   = OSDisableInterrupts();
+	lbl_80655F00[id].callback = callback;
 	OSRestoreInterrupts(enabled);
 }
 
@@ -168,41 +168,41 @@ void SetDvdStreamingSlotCallback(s32 id, DvdStreamingSlotCallback callback)
  * @note Address: 0x801EBC5C
  * @note Size: 0x650
  */
-void ServiceNextDvdStreamingSlot(void)
+void fn_801EBC5C(void)
 {
 	s32 i;
 	s32 found;
 	DVDScheSlot* slot;
 
-	if (sStreamingOrderIndex < hsd_DVDScheNStreaming && sStreamingBudget) {
-		slot = &sStreamingSlots[sStreamingOrder[sStreamingOrderIndex]];
-		if (slot->key <= sStreamingKeyLimit) {
-			sStreamingState = DVD_STREAM_ACTIVE;
+	if (lbl_8065BB70 < hsd_DVDScheNStreaming && lbl_8065BB64) {
+		slot = &lbl_80655F00[lbl_80655F30[lbl_8065BB70]];
+		if (slot->key <= lbl_8065BB5C) {
+			lbl_8065BB68 = 1;
 			slot->callback(slot->param);
-			sStreamingBudget -= 1;
+			lbl_8065BB64 -= 1;
 			return;
 		}
 	}
 
-	sStreamingBudget = sStreamingKeyLimit;
-	sStreamingOrderIndex++;
-	if (sStreamingOrderIndex < hsd_DVDScheNStreaming) {
-		ServiceNextDvdStreamingSlot();
+	lbl_8065BB64 = lbl_8065BB5C;
+	lbl_8065BB70++;
+	if (lbl_8065BB70 < hsd_DVDScheNStreaming) {
+		fn_801EBC5C();
 	} else {
-		sStreamingOrderIndex = 0;
+		lbl_8065BB70 = 0;
 		if (!hsd_DVDScheNStreaming) {
-			sStreamingState = DVD_STREAM_IDLE;
+			lbl_8065BB68 = 0;
 		} else {
 			found = 0;
 			for (i = 0; i < hsd_DVDScheNStreaming; i++) {
-				if (sStreamingSlots[sStreamingOrder[i]].key <= sStreamingKeyLimit) {
+				if (lbl_80655F00[lbl_80655F30[i]].key <= lbl_8065BB5C) {
 					found = 1;
 				}
 			}
 			if (found) {
-				ServiceNextDvdStreamingSlot();
+				fn_801EBC5C();
 			} else {
-				sStreamingState = DVD_STREAM_WAITING;
+				lbl_8065BB68 = -1;
 			}
 		}
 	}

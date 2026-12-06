@@ -1,52 +1,63 @@
-#include "game/actorupdateconstants.h"
 #include "game/xobjactor.h"
 #include "game/hsd_cobj.h"
 #include "game/gmath.h"
 
+// the tu's rodata from lbl_8020B248, the vec literals the resets copy
+struct XObjActorLiterals {
+	u8 _00[0x48];  // _00
+	Vec mReset[4]; // _48
+	Vec mInit[4];  // _78
+};
 STATIC_ASSERT(sizeof(XObjActorLiterals) == 0xA8);
+
+extern "C" {
+extern XObjActorLiterals lbl_8020B248;
+}
 
 /**
  * @note Address: 0x80107DE0
  * @note Size: 0x138
  */
-void XObjActor::UpdateObject(u32 frames)
+// vfA4, the update
+extern "C" void fn_80107DE0(XObj* object, u32 frames)
 {
-	ProcessPendingEvents(frames);
-	RunStateHandler(frames);
-	if (mActorStatus.mFlags & 4) { // flag 4: moves on the ground
-		UpdateGroundMovement(frames);
+	XObjActor* actor = (XObjActor*)object;
+	actor->vf158();
+	actor->RunStateHandler(frames);
+	if (actor->mActorStatus.mFlags & 4) {
+		actor->vf154(frames);
 	}
-	XObj::UpdateObject(frames);
-	UpdateAfterAnim(frames);
-	HSD_AObj* aobj = GetAObj(mJObj);
+	fn_80090ED4(actor, frames);
+	actor->vf148(frames);
+	HSD_AObj* aobj = GetAObj(actor->mJObj);
 	f32 frame      = aobj != NULL ? HSD_AObjGetCurrentFrame(aobj) : 0.0f;
-	UpdateAnimationSounds(frame);
+	actor->UpdateAnimationSounds(frame);
 }
 
 /**
  * @note Address: 0x80107F18
  * @note Size: 0xFC
  */
-BOOL XObjActor::LoadFromPlacement(const CoordInfo& info)
+extern "C" BOOL fn_80107F18(XObjActor* actor, const CoordInfo& info)
 {
-	if (XObj::LoadFromPlacement(info)) {
-		mHeading   = 0.0f;
-		mMoveSpeed = 0.0f;
-		mFacing    = 0.0f;
-		for (u32 i = 0; i < ARRAY_SIZE(mCmd); ++i) {
-			mCmd[i] = 0;
+	if (fn_80091C80(actor, &info)) {
+		actor->_980 = 0.0f;
+		actor->_984 = 0.0f;
+		actor->_988 = 0.0f;
+		for (u32 i = 0; i < 20; ++i) {
+			actor->mCmd[i] = 0;
 		}
-		mAttachedId     = -1;
-		mAttached       = NULL;
-		mHeldObjects[0] = NULL;
-		mHeldObjects[1] = NULL;
-		ClearStateHandler();
-		ResetActorState();
-		mLookMode   = 0;
-		mHeadYaw    = 0.0f;
-		mLookAngle  = 0.0f;
-		mLookRate   = 0.0f;
-		mLookTarget = NULL;
+		actor->_A4C = -1;
+		actor->_A50 = NULL;
+		actor->_A84 = NULL;
+		actor->_A88 = 0;
+		actor->ClearStateHandler();
+		actor->ResetActorState();
+		actor->mLookMode   = 0;
+		actor->_AA0        = 0.0f;
+		actor->mLookAngle  = 0.0f;
+		actor->mLookRate   = 0.0f;
+		actor->mLookTarget = 0;
 		return TRUE;
 	}
 	return FALSE;
@@ -56,108 +67,130 @@ BOOL XObjActor::LoadFromPlacement(const CoordInfo& info)
  * @note Address: 0x80108014
  * @note Size: 0x1DC
  */
-void XObjActor::ResetForNewGame()
+extern "C" void fn_80108014(XObjActor* actor)
 {
-	const Vec* initial  = gActorUpdateConstants.mInit;
-	mHeading            = 0.0f;
-	mMoveSpeed          = 0.0f;
-	mFacing             = 0.0f;
-	_98C                = PI;
-	mKindStep           = 0;
-	mKindCounter        = 0;
-	mActorStatus.mFlags = 0;
-	_9A0                = 0;
-	_9A4                = 0;
-	_9A8                = 1.0f;
-	_9AC                = 1.0f;
-
-	mHitPos   = initial[0];
-	mHomePos  = initial[1];
-	mVelocity = initial[2];
-	_A40      = initial[3];
-
-	mHitStrength  = 0.0f;
-	mFallSpeed    = 0.0f;
-	mGroundHeight = 0.0f;
-
-	for (u32 i = 0; i < ARRAY_SIZE(mCmd) - 1; ++i) {
-		mCmd[i] = 0;
+	XObjActorLiterals* lit     = &lbl_8020B248;
+	actor->_980                = 0.0f;
+	actor->_984                = 0.0f;
+	actor->_988                = 0.0f;
+	actor->_98C                = PI;
+	actor->_990                = 0;
+	actor->_994                = 0;
+	actor->mActorStatus.mFlags = 0;
+	actor->_9A0                = 0;
+	actor->_9A4                = 0;
+	actor->_9A8                = 1.0f;
+	actor->_9AC                = 1.0f;
+	Vec v0                     = lit->mInit[0];
+	actor->mHitPos.x           = v0.x;
+	actor->mHitPos.y           = v0.y;
+	actor->mHitPos.z           = v0.z;
+	Vec v1                     = lit->mInit[1];
+	actor->_9BC.x              = v1.x;
+	actor->_9BC.y              = v1.y;
+	actor->_9BC.z              = v1.z;
+	Vec v2                     = lit->mInit[2];
+	actor->_9C8.x              = v2.x;
+	actor->_9C8.y              = v2.y;
+	actor->_9C8.z              = v2.z;
+	Vec v3                     = lit->mInit[3];
+	actor->_A40.x              = v3.x;
+	actor->_A40.y              = v3.y;
+	actor->_A40.z              = v3.z;
+	actor->mHitStrength        = 0.0f;
+	actor->_9D8                = 0.0f;
+	actor->_9DC                = 0.0f;
+	actor->mCmd[0]             = 0;
+	actor->mCmd[1]             = 0;
+	actor->mCmd[18]            = 0;
+	for (u32 i = 0; i < 16; ++i) {
+		actor->mCmd[i + 2] = 0;
 	}
-	_A38 = 0.0f;
-	_A3C = 0.0f;
-	for (u32 i = 0; i < ARRAY_SIZE(mParts); ++i) {
-		mParts[i].mObj   = NULL;
-		mParts[i].mJoint = NULL;
+	actor->_A38 = 0.0f;
+	actor->_A3C = 0.0f;
+	for (u32 i = 0; i < 8; ++i) {
+		actor->mParts[i]._04 = 0;
+		actor->mParts[i]._00 = 0;
 	}
-	mAnimSfx.mEvents = NULL;
-	mAttachedId      = -1;
-	mAttached        = NULL;
-	mHeldObjects[0]  = NULL;
-	mHeldObjects[1]  = NULL;
-	mLookMode        = 0;
-	mHeadYaw         = 0.0f;
-	mLookAngle       = 0.0f;
-	mLookRate        = 0.0f;
-	mLookTarget      = NULL;
+	actor->mAnimSfx.mEvents = NULL;
+	actor->_A4C             = -1;
+	actor->_A50             = NULL;
+	actor->_A84             = NULL;
+	actor->_A88             = 0;
+	actor->mLookMode        = 0;
+	actor->_AA0             = 0.0f;
+	actor->mLookAngle       = 0.0f;
+	actor->mLookRate        = 0.0f;
+	actor->mLookTarget      = 0;
 }
 
 /**
  * @note Address: 0x801081F0
  * @note Size: 0x200
  */
-void XObjActor::ResetObjectState()
+extern "C" void fn_801081F0(XObjActor* actor)
 {
-	const Vec* reset = gActorUpdateConstants.mReset;
-	XObj::ResetObjectState();
-	mHeading            = 0.0f;
-	mMoveSpeed          = 0.0f;
-	mFacing             = 0.0f;
-	_98C                = PI;
-	mKindStep           = 0;
-	mKindCounter        = 0;
-	mActorStatus.mFlags = 0;
-	_9A0                = 0;
-	_9A4                = 0;
-	_9A8                = 1.0f;
-	_9AC                = 1.0f;
-
-	mHitPos   = reset[0];
-	mHomePos  = reset[1];
-	mVelocity = reset[2];
-	_A40      = reset[3];
-
-	mHitStrength  = 0.0f;
-	mFallSpeed    = 0.0f;
-	mGroundHeight = 0.0f;
-	mCmd[0]       = 0;
-	mCmd[1]       = 0;
-	mCmd[18]      = 0;
+	XObjActorLiterals* lit = &lbl_8020B248;
+	fn_800928E8(actor);
+	actor->_980                = 0.0f;
+	actor->_984                = 0.0f;
+	actor->_988                = 0.0f;
+	actor->_98C                = PI;
+	actor->_990                = 0;
+	actor->_994                = 0;
+	actor->mActorStatus.mFlags = 0;
+	actor->_9A0                = 0;
+	actor->_9A4                = 0;
+	actor->_9A8                = 1.0f;
+	actor->_9AC                = 1.0f;
+	Vec v0                     = lit->mReset[0];
+	actor->mHitPos.x           = v0.x;
+	actor->mHitPos.y           = v0.y;
+	actor->mHitPos.z           = v0.z;
+	Vec v1                     = lit->mReset[1];
+	actor->_9BC.x              = v1.x;
+	actor->_9BC.y              = v1.y;
+	actor->_9BC.z              = v1.z;
+	Vec v2                     = lit->mReset[2];
+	actor->_9C8.x              = v2.x;
+	actor->_9C8.y              = v2.y;
+	actor->_9C8.z              = v2.z;
+	Vec v3                     = lit->mReset[3];
+	actor->_A40.x              = v3.x;
+	actor->_A40.y              = v3.y;
+	actor->_A40.z              = v3.z;
+	actor->mHitStrength        = 0.0f;
+	actor->_9D8                = 0.0f;
+	actor->_9DC                = 0.0f;
+	actor->mCmd[0]             = 0;
+	actor->mCmd[1]             = 0;
+	actor->mCmd[18]            = 0;
 	for (u32 i = 0; i < 16; ++i) {
-		mCmd[i + 2] = 0; // commands 2..17
+		actor->mCmd[i + 2] = 0;
 	}
-	_A38 = 0.0f;
-	_A3C = 0.0f;
-	for (u32 i = 0; i < ARRAY_SIZE(mParts); ++i) {
-		mParts[i].mObj   = NULL;
-		mParts[i].mJoint = NULL;
+	actor->_A38 = 0.0f;
+	actor->_A3C = 0.0f;
+	for (u32 i = 0; i < 8; ++i) {
+		actor->mParts[i]._04 = 0;
+		actor->mParts[i]._00 = 0;
 	}
-	mAttachedId     = -1;
-	mAttached       = NULL;
-	mHeldObjects[0] = NULL;
-	mHeldObjects[1] = NULL;
-	mLookMode       = 0;
-	mHeadYaw        = 0.0f;
-	mLookAngle      = 0.0f;
-	mLookRate       = 0.0f;
-	mLookTarget     = 0;
+	actor->_A4C        = -1;
+	actor->_A50        = NULL;
+	actor->_A84        = NULL;
+	actor->_A88        = 0;
+	actor->mLookMode   = 0;
+	actor->_AA0        = 0.0f;
+	actor->mLookAngle  = 0.0f;
+	actor->mLookRate   = 0.0f;
+	actor->mLookTarget = 0;
 }
 
 /**
  * @note Address: 0x801083F0
  * @note Size: 0x34
  */
-void XObjActor::InitializeObject(u32 id)
+extern "C" void fn_801083F0(XObjActor* actor, u32 id)
 {
-	XObj::InitializeObject(id);
-	mAnimSfx.mEvents = NULL;
+	fn_800929C4(actor, id);
+	actor->mAnimSfx.mEvents = NULL;
 }

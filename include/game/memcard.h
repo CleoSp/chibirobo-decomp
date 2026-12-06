@@ -4,9 +4,10 @@
 #include "types.h"
 #include "game/savepreview.h"
 
-#include "game/ccard.h"
-// savedata.h needs a Vec header first
+#if defined(_GAME_CCARD_H)
+#include "Dolphin/mtx.h"
 #include "game/savedata.h"
+#endif
 
 class Memcard;
 
@@ -17,82 +18,55 @@ struct MemcardJob {
 	s32 mFile;      // _08, the save slot
 };
 
-// the memory card side of saving, class name from RTTI. CGame keeps the one at +0xE8400
+// the memory card side of saving, class name from RTTI. CGame keeps the one at +0xE8400.
+// the card members need ccard.h first, its sdk card header can't come in next to the hsd
+// ones cgame.h needs, so other units see bytes there. mFile needs game/savedata.h first
 class Memcard {
 public:
-	enum State {
-		Idle,
-		Probing,
-		Mounting,
-		Unmounting,
-		Checking = 5,
-		Formatting,
-		CreatingFile,
-		OpeningFile,
-		ClosingFile,
-		ReadingStatus,
-		WritingStatus,
-		Reading,
-		Writing,
-		CountingFreeBlocks,
-		DeletingFile,
-	};
-
-	State mState;              // _00, what the card thread is doing
+	s32 mState; // _00, what the card thread is doing
+#if defined(_GAME_CCARD_H)
 	u8 _04[0x20 - 0x04];       // _04
 	CCard mCard;               // _20
 	u8 _A044[0xA068 - 0xA044]; // _A044
 	CARDStat mStat;            // _A068
 	u8 _A0D4[0xA200 - 0xA0D4]; // _A0D4
+#else
+	u8 _04[0x38 - 0x04];   // _04, CCard from _20
+	s32 mCardResult;       // _38, the CCard's mResult
+	u8 _3C[0xA200 - 0x3C]; // _3C
+#endif
+#if defined(_GAME_SAVEDATA_H)
 	union {
 		u8 mBuffer[0xC000]; // _A200, the file, two SaveFile copies
 		SaveFile mFile;     // _A200
 	};
-	union {
-		SavePreviewRecord mSaves[2][5];  // _16200, the save headers read off each slot's card
-		SavePreviewRecord mAllSaves[10]; // the test menu lists both slots together
-	};
-	u32 _169F8;       // _169F8
-	u32 mFreeBytes;   // _169FC
-	s32 mFreeEntries; // _16A00, free directory entries (CARDFreeBlocks' filesNotUsed); the title and save menus need one
-	s32 mFreeBlocks;  // _16A04, free 8 KB blocks; a save takes six
-	BOOL mBusy;       // _16A08, a job's thread is running
-	BOOL mFound;      // _16A0C, the scan found a save
-	MemcardJob mJob;  // _16A10
-	BOOL mLog;        // _16A1C, print card results
+#else
+	u8 mBuffer[0xC000]; // _A200, game/savedata.h first for mFile
+#endif
+	SavePreviewRecord mSaves[2][5]; // _16200, the save headers read off each slot's card
+	u32 _169F8;                     // _169F8
+	u32 _169FC;                     // _169FC
+	s32 _16A00;                     // _16A00, the save file's two words menus show
+	s32 _16A04;                     // _16A04
+	BOOL mBusy;                     // _16A08, a job's thread is running
+	BOOL mFound;                    // _16A0C, the scan found a save
+	MemcardJob mJob;                // _16A10
+	BOOL mLog;                      // _16A1C, print card results
 	// _16A20 vtable
 
 	virtual ~Memcard(); // _08
 
+#if defined(_GAME_CCARD_H)
+	// todo: cleanup, every card job inlines these
 	inline void LogResult()
 	{
 		if (mLog)
 			mCard.GetResultString(mCard.mResult);
 	}
-
-	// TRUE on failure, the preview scan keeps the card mounted for the next slot
-	BOOL ReadSavePreview(SaveFile* file);
-	BOOL ReadSaveFile();
-
-	s32 ReadSaveCopy(SaveFile* file, s32 offset)
-	{
-		mCard.Read(file, sizeof(SaveFile), offset);
-		LogResult();
-		return mCard.mResult;
-	}
-
-	BOOL FailSaveRead(BOOL unmount)
-	{
-		mCard.Close();
-		if (unmount)
-			mCard.Unmount();
-		return TRUE;
-	}
-
 	inline BOOL Probe(s32 channel)
 	{
 		s32 memorySize, sectorSize;
-		mState = Probing;
+		mState = 1;
 		mCard.ProbeEx(channel, &memorySize, &sectorSize);
 		LogResult();
 		if (mCard.mResult != CARD_RESULT_READY)
@@ -105,7 +79,7 @@ public:
 	}
 	inline BOOL Check(BOOL unmount)
 	{
-		mState = Checking;
+		mState = 5;
 		mCard.Check();
 		LogResult();
 		if (mCard.mResult != CARD_RESULT_READY) {
@@ -117,7 +91,7 @@ public:
 	}
 	inline BOOL Mount(s32 channel, BOOL unmount)
 	{
-		mState = Mounting;
+		mState = 2;
 		mCard.Mount(channel, NULL);
 		LogResult();
 		switch (mCard.mResult) {
@@ -139,16 +113,9 @@ public:
 		}
 		return FALSE;
 	}
-	inline BOOL Unmount()
-	{
-		mState = Unmounting;
-		mCard.UnmountEx();
-		LogResult();
-		return mCard.mResult != CARD_RESULT_READY;
-	}
 	inline BOOL Delete(const char* name)
 	{
-		mState = DeletingFile;
+		mState = 15;
 		mCard.Delete(name);
 		LogResult();
 		if (mCard.mResult != CARD_RESULT_READY) {
@@ -159,7 +126,7 @@ public:
 	}
 	inline BOOL Format()
 	{
-		mState = Formatting;
+		mState = 6;
 		mCard.Format();
 		LogResult();
 		if (mCard.mResult != CARD_RESULT_READY) {
@@ -170,12 +137,12 @@ public:
 	}
 	inline BOOL OpenStatus(char* name, CARDStat* stat)
 	{
-		mState = OpeningFile;
+		mState = 8;
 		mCard.Open(name);
 		LogResult();
 		if (mCard.mResult != CARD_RESULT_READY)
 			return TRUE;
-		mState = ReadingStatus;
+		mState = 10;
 		mCard.GetStatus(stat);
 		LogResult();
 		if (mCard.mResult != CARD_RESULT_READY) {
@@ -186,7 +153,7 @@ public:
 	}
 	inline BOOL Close()
 	{
-		mState = ClosingFile;
+		mState = 9;
 		mCard.CloseEx();
 		LogResult();
 		if (mCard.mResult != CARD_RESULT_READY) {
@@ -195,45 +162,26 @@ public:
 		}
 		return FALSE;
 	}
-	inline BOOL GetFreeBlocks()
-	{
-		mState      = CountingFreeBlocks;
-		mFreeBlocks = mCard.GetFreeBlocks((s32*)&mFreeBytes, &mFreeEntries);
-		LogResult();
-		if (mCard.mResult != CARD_RESULT_READY) {
-			mCard.Unmount();
-			return TRUE;
-		}
-		return FALSE;
-	}
+#endif
 };
 STATIC_ASSERT(sizeof(Memcard) == 0x16A24);
 
 extern "C" {
-void InitMemoryCardManager(Memcard* card);
-BOOL LoadMemoryCardResources(Memcard* card);
-void PollMemoryCardWorker(Memcard* card);
-s32 GetSaveFileStage(Memcard* card);
-void CaptureGameSaveData(Memcard* card);
-void RestoreGameSaveData(Memcard* card);
-void RestoreSavedPlayerAndCamera(Memcard* card);
-void BuildSaveBanner(Memcard* card, s32 slot);
-
-s32 ProbeMemoryCardCapacity(Memcard* card, s32 channel, s32* memorySize, s32* sectorSize);
-BOOL StartMemoryCardScan(Memcard* card, s32 channel, BOOL logResults);
 // the card steps, TRUE when one failed. mCard.mResult says why
+BOOL fn_80087190(Memcard* card, struct SaveFile* file);
+BOOL ReadValidatedSaveIntoCardBuffer(Memcard* card);
 BOOL OpenOrCreateSaveFile(Memcard* card, char* name, BOOL create);
-BOOL ScanMemoryCardForSaveFiles(Memcard* card, s32 channel);
+BOOL fn_80088F20(Memcard* card, s32 channel);
 BOOL ReadMemoryCardPreviews(Memcard* card, s32 channel);
-BOOL WriteMemoryCardSaveFile(Memcard* card, s32 channel, s32 file);
+BOOL fn_80089D3C(Memcard* card, s32 channel, s32 file);
 // "CHIBIROBO(%d...", a slot's file name
 extern const char gSaveFileNameFormat[];
 // the card jobs, each runs on the card thread and returns FALSE while one is still busy
-BOOL StartMemoryCardSaveDeletion(Memcard* card, s32 channel, s32 file, BOOL logResults);
-BOOL StartMemoryCardFormatCheck(Memcard* card, s32 channel, BOOL logResults);
+BOOL fn_80088B4C(Memcard* card, s32 channel, s32 file, BOOL logResults);
+BOOL fn_80088E78(Memcard* card, s32 channel, BOOL logResults);
 BOOL StartMemoryCardPreviewRead(Memcard* card, s32 channel, BOOL logResults);
 BOOL StartMemoryCardSaveRead(Memcard* card, s32 channel, s32 file, BOOL logResults);
-BOOL StartMemoryCardSaveWrite(Memcard* card, s32 channel, s32 file, BOOL logResults);
+BOOL fn_8008A1F4(Memcard* card, s32 channel, s32 file, BOOL logResults);
 
 // the card error messages
 extern const char lbl_801FF4B8[];

@@ -44,4 +44,8 @@ public:
 };
 STATIC_ASSERT(sizeof(CMovie) == 0xB8);
 
+class CGame;
+extern "C" void StopGameMovie(CGame* game);
+extern "C" void StartGameMovie(CGame* game, const char* path, BOOL loop, u32 flags);
+
 #endif

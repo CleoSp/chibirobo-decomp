@@ -21,15 +21,8 @@ public:
 	// todo: cleanup
 	XObjLightDesc* GetLightDesc(s32 i) { return (XObjLightDesc*)mArchive.mDesc[i + 1]; }
 	s32 GetLightAnimNum(s32 i) { return mArchive.mNum[i + 2]; }
-	CLight* GetLights() { return mLightNum > 0 ? mLights : NULL; }
 
 	XObjLight();
-	virtual ~XObjLight();
-	virtual void Release();
-	virtual void InitializeObject(u32 id);
-	virtual void ResetObjectState();
-	virtual BOOL LoadFromPlacement(const CoordInfo& info);
-	virtual void UpdateObject(u32 frames);
 };
 #if defined(VERSION_JP)
 STATIC_ASSERT(sizeof(XObjLight) == 0x2458);

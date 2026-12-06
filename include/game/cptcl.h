@@ -25,7 +25,7 @@ public:
 	// _4C vtable
 
 	virtual ~CPtclOne() { }          // _08 (weak)
-	virtual void Init();             // _0C, fn_800245F0
+	virtual void Reset();            // _0C, fn_800245F0
 	virtual void Update(u32 frames); // _10, fn_80024E08
 	virtual void Draw(CGs* gs);      // _14, fn_80024D80
 };
@@ -56,24 +56,18 @@ public:
 	s32 mCounter; // _0C
 	// _10 vtable
 
-	virtual ~CPtcl() { } // _08
+	virtual ~CPtcl(); // _08
 
 	CPtclOne* Get(s32 i) { return (CPtclOne*)(mPtcls + (u32)i * (u32)mStride); }
 };
 typedef char CPtcl_size_check[sizeof(CPtcl) == 0x14 ? 1 : -1];
 
-struct DustParticlePool {
-	CPtcl mPtcl;           // _00
-	CPtclDust3 mPtcls[50]; // _14
-};
-typedef char DustParticlePool_size_check[sizeof(DustParticlePool) == 0xFB4 ? 1 : -1];
-
 extern "C" {
-void DrawParticlePool(CPtcl* ptcl);
-void UpdateParticlePool(CPtcl* ptcl, u32 frames);
-void ClearParticlePool(CPtcl* ptcl);
-CPtclOne* SpawnPoolParticle(CPtcl* ptcl, const Vec* pos, const Vec* size, const Vec* vel, u32 color);
-void InitParticlePool(CPtcl* ptcl, void* ptcls, s32 stride, s32 count);
+void fn_80024CA0(CPtcl* ptcl);
+void fn_80024D84(CPtcl* ptcl, u32 frames);
+void fn_80024E0C(CPtcl* ptcl);
+CPtclOne* fn_80024E50(CPtcl* ptcl, const Vec* pos, const Vec* size, const Vec* vel, u32 color);
+void fn_80024FAC(CPtcl* ptcl, void* ptcls, s32 stride, s32 count);
 }
 
 #endif

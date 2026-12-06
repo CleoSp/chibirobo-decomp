@@ -4,9 +4,9 @@
  * @note Address: 0x800BAD80
  * @note Size: 0x2C
  */
-extern "C" CVec GetPlayerJointLocalTranslationByPath(CJObj* object, s32 depth, s32* path)
+extern "C" CVec fn_800BAD80(CJObj* object, s32 depth, s32* path)
 {
-	return CJObj_GetJointLocalTranslationByPath(object, depth, path);
+	return fn_800A0894(object, depth, path);
 }
 
 /**
@@ -14,14 +14,27 @@ extern "C" CVec GetPlayerJointLocalTranslationByPath(CJObj* object, s32 depth, s
  * @note Size: 0xC4
  */
 // stops him where he stands
-extern "C" void StopPlayerMotion(XObjChr* chr)
+extern "C" void fn_800BADAC(XObjChr* chr)
 {
-	chr->mMotion.Reset(0.0f, 0.0f, 0.0f);
-	chr->mMoveRotate.Set(chr->mMoveRotate.mTarget);
+	chr->_988.x         = 0.0f;
+	chr->_988.y         = 0.0f;
+	chr->_988.z         = 0.0f;
+	chr->_988.mTarget.x = 0.0f;
+	chr->_988.mTarget.y = 0.0f;
+	chr->_988.mTarget.z = 0.0f;
+	chr->_988.mSpeed.x  = 0.0f;
+	chr->_988.mSpeed.y  = 0.0f;
+	chr->_988.mSpeed.z  = 0.0f;
+	f32 z               = chr->mMoveRotate.mTarget.z;
+	f32 y               = chr->mMoveRotate.mTarget.y;
+	f32 x               = chr->mMoveRotate.mTarget.x;
+	chr->mMoveRotate.x  = x;
+	chr->mMoveRotate.y  = y;
+	chr->mMoveRotate.z  = z;
 	if (chr->mPush.mState != 0) {
-		ReleasePushAction(&chr->mPush);
+		fn_800C5A00(&chr->mPush);
 		chr->mPush.mState = 0;
 		chr->SetAnim(17, FALSE, NULL, NULL, NULL, 0.0f, 1.0f, 0.0f, 10.0f);
-		chr->mIdleLoops = 3;
+		chr->_A2C = 3;
 	}
 }

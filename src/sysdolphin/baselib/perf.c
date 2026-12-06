@@ -1,19 +1,13 @@
-#include <Dolphin/OS/OSUtil.h>
 #include <global.h>
-#include <string.h>
+#include <dolphin/ostime.h>
 #include <sysdolphin/perf.h>
 
-static OSTime start_time;
+void memset(void*, int, int);
+
+static s64 start_time;
 
 HSD_PerfStat HSD_PerfLastStat    = { 0 };
 HSD_PerfStat HSD_PerfCurrentStat = { 0 };
-
-static inline f32 ElapsedFrames(void)
-{
-    OSTime elapsed = OSGetTime() - start_time;
-
-    return elapsed / (f32)(OS_TIMER_CLOCK / 60);
-}
 
 /**
  * @note Address: N/A
@@ -22,7 +16,7 @@ static inline f32 ElapsedFrames(void)
 void HSD_PerfInitStat(void)
 {
     HSD_PerfLastStat = HSD_PerfCurrentStat;
-    memset(&HSD_PerfCurrentStat, 0, sizeof(HSD_PerfCurrentStat));
+    memset(&HSD_PerfCurrentStat, 0, sizeof(HSD_PerfStat));
 }
 
 /**
@@ -40,7 +34,8 @@ void HSD_PerfSetStartTime(void)
  */
 void HSD_PerfSetCPUTime(void)
 {
-    HSD_PerfCurrentStat.cpu_time = ElapsedFrames();
+    s64 elapsed = OSGetTime() - start_time;
+    HSD_PerfCurrentStat.cpu_time = elapsed / (f32) (*(u32*) 0x800000F8 / 4 / 60);
 }
 
 /**
@@ -49,7 +44,8 @@ void HSD_PerfSetCPUTime(void)
  */
 void HSD_PerfSetDrawTime(void)
 {
-    HSD_PerfCurrentStat.draw_time = ElapsedFrames();
+    s64 elapsed = OSGetTime() - start_time;
+    HSD_PerfCurrentStat.draw_time = elapsed / (f32) (*(u32*) 0x800000F8 / 4 / 60);
 }
 
 /**
@@ -58,7 +54,8 @@ void HSD_PerfSetDrawTime(void)
  */
 void HSD_PerfSetTotalTime(void)
 {
-    HSD_PerfCurrentStat.total_time = ElapsedFrames();
+    s64 elapsed = OSGetTime() - start_time;
+    HSD_PerfCurrentStat.total_time = elapsed / (f32) (*(u32*) 0x800000F8 / 4 / 60);
 }
 
 /**

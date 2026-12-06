@@ -1,9 +1,9 @@
-#include "game/relmodule.h"
-#include "game/hsd_jobj.h"
 #include "game/cgame.h"
+#include "game/cjobj.h"
 #include "game/cjobjset.h"
-#include "game/video.h"
 #include "game/xchr.h"
+#include "game/evt.h"
+#include "game/infoscrn.h"
 #include "Version.h"
 extern "C" {
 #include <sysdolphin/aobj.h>
@@ -12,7 +12,7 @@ extern "C" {
 
 struct SavedObjFlag {
 	s32 mId;  // _00
-	u8 mFlag; // _04, bit 0: the object's drawn flag (0x10000) was set
+	u8 mFlag; // _04
 };
 
 struct SavedObjFlagList {
@@ -22,27 +22,30 @@ struct SavedObjFlagList {
 	s32 mCount;                   // _800
 };
 
-extern "C" void SetJunkUnkoFlag(u8);
-extern "C" void InfoScrn_SetTimerHundredths(InfoScrn* screen, s32 arg);
-extern "C" s32 InfoScrn_GetTimerHundredths(InfoScrn* screen);
-extern "C" void InfoScrn_ShowTimer(InfoScrn* screen);
-extern "C" void InfoScrn_HideTimer(InfoScrn* screen);
-extern "C" void InfoScrn_ApplyTimerHudCommand(InfoScrn* screen, u8 show, s32 mode);
+extern "C" void fn_800F53F8(s32);
 extern "C" void SetFafaPartVisibility(s32 arg);
 
+static XObj* ShunFindObj(s16 id)
+{
+	if (lbl_8025C400._5D080 != NULL) {
+		return fn_8007F570(&lbl_8025C400._5D080, id);
+	}
+	return NULL;
+}
+
 struct OnOffWork {
-	s32 _00;         // _00, half a minute in frames, written by CmdResetOnOff and never read
-	u8 _04[0x4];     // _04
-	s32 _08;         // _08, zeroed by CmdResetOnOff, never read
-	u8 _0C[0x2C];    // _0C
-	CVec _38[3];     // _38
-	s32 _68;         // _68, zeroed by each CmdStartOnOff0/1/2, never read
-	u8 _6C[0xC];     // _6C
-	s32 _78;         // _78, zeroed by CmdResetOnOff, never read
-	s32 _7C;         // _7C, zeroed by CmdResetOnOff, never read
-	u8 _80[0x4];     // _80
-	s32 _84;         // _84, which start command ran: 0, 1 or 2 from CmdStartOnOff0/1/2; never read
-	CStatus mStatus; // _88, CStatus; bit 1 is what CmdCheckOnOffFlag reports, cleared by CmdResetOnOff
+	s32 _00;      // _00
+	u8 _04[0x4];  // _04
+	s32 _08;      // _08
+	u8 _0C[0x2C]; // _0C
+	CVec _38[3];  // _38
+	s32 _68;      // _68
+	u8 _6C[0xC];  // _6C
+	s32 _78;      // _78
+	s32 _7C;      // _7C
+	u8 _80[0x4];  // _80
+	s32 _84;      // _84
+	CStatus _88;  // _88
 };
 
 static SavedObjFlagList savedObjFlags;
@@ -63,12 +66,15 @@ s32 CmdStartOnOff1(s32 cmd, s32 count, s32* args);
 s32 CmdStartOnOff0(s32 cmd, s32 count, s32* args);
 s32 CmdResetOnOff(s32 cmd, s32 count, s32* args);
 s32 CmdPrintArgs(s32 cmd, s32 count, s32* args);
-void ShunNoOpSlot5(s32 arg);
-void DrawStageHud(s32 arg);
-void UpdateStage(s32 arg);
-void InitStage(s32 arg);
+void fn_3_7F0(void* arg);
+void DrawStageHud(void* arg);
+void UpdateStage(void* arg);
+void InitStage(void* arg);
 
-RelSlotFunc _prolog_slots[7] = { InitStage, UpdateStage, NULL, NULL, DrawStageHud, ShunNoOpSlot5, NULL };
+typedef void (*RelSlotFunc)(void* arg);
+typedef s32 (*RelCmdFunc)(s32 cmd, s32 count, s32* args);
+
+RelSlotFunc _prolog_slots[7] = { InitStage, UpdateStage, NULL, NULL, DrawStageHud, fn_3_7F0, NULL };
 RelCmdFunc _prolog_cmds[]    = {
     CmdPrintArgs,          CmdResetOnOff,      CmdStartOnOff0,           CmdStartOnOff1,
     CmdStartOnOff2,        CmdCheckOnOffFlag,  CmdSetFafaPartVisibility, CmdShowTimer,
@@ -87,16 +93,14 @@ inline void SavedObjFlagList::Apply(s32 mode)
 	s32 i;
 	XObj* obj;
 
-	// mode 0 clears the drawn bit, anything else restores the bits CmdSaveObjFlag saw
 	if (mode != 0) {
 		if (mCount > 0) {
-			s32 j;
-			for (j = 0; j < mCount; j++) {
-				if (mEntries[j].mId == -1) { // -1 ends the list
+			for (i = 0; i < mCount; i++) {
+				if (mEntries[i].mId == -1) {
 					break;
 				}
-				obj = FindObj(mEntries[j].mId);
-				if (mEntries[j].mFlag & 1) { // its drawn bit was saved
+				obj = ShunFindObj(mEntries[i].mId);
+				if (mEntries[i].mFlag & 1) {
 					obj->mStatus.mFlags |= 0x10000;
 				}
 			}
@@ -104,10 +108,10 @@ inline void SavedObjFlagList::Apply(s32 mode)
 	} else {
 		if (mCount > 0) {
 			for (i = 0; i < mCount; i++) {
-				if (mEntries[i].mId == -1) { // -1 ends the list
+				if (mEntries[i].mId == -1) {
 					break;
 				}
-				obj = FindObj(mEntries[i].mId);
+				obj = ShunFindObj(mEntries[i].mId);
 				obj->mStatus.mFlags &= ~0x10000ULL;
 			}
 		}
@@ -121,9 +125,9 @@ inline void SavedObjFlagList::Apply(s32 mode)
 extern "C" s32 CmdSetJunkUnkoFlag(s32 cmd, s32 count, s32* args)
 {
 	if (args[0] != 0) {
-		SetJunkUnkoFlag(1);
+		fn_800F53F8(1);
 	} else {
-		SetJunkUnkoFlag(0);
+		fn_800F53F8(0);
 	}
 	return 0;
 }
@@ -134,6 +138,7 @@ extern "C" s32 CmdSetJunkUnkoFlag(s32 cmd, s32 count, s32* args)
  */
 extern "C" s32 CmdApplySavedObjFlags(s32 cmd, s32 count, s32* args)
 {
+	// NONMATCHING: clear pass register allocation
 	savedObjFlags.Apply(args[0]);
 	return 0;
 }
@@ -151,9 +156,9 @@ extern "C" s32 CmdApplySavedObjFlags(s32 cmd, s32 count, s32* args)
     lwz      r0, 0x800(r30)
     cmpwi    r0, 0x0
     ble      .L_00000180
-    lis      r3, gGame@ha
+    lis      r3, lbl_8025C400@ha
     mr       r29, r30
-    addi     r3, r3, gGame@l
+    addi     r3, r3, lbl_8025C400@l
     li       r31, 0x0
     addis    r28, r3, 0x6
     subi     r28, r28, 0x2f80
@@ -167,7 +172,7 @@ extern "C" s32 CmdApplySavedObjFlags(s32 cmd, s32 count, s32* args)
     cmplwi   r0, 0x0
     beq      .L_000000B4
     mr       r3, r28
-    bl       ResolveEventObjectId
+    bl       fn_8007F570
     b        .L_000000B8
 .L_000000B4:
     li       r3, 0x0
@@ -193,9 +198,9 @@ extern "C" s32 CmdApplySavedObjFlags(s32 cmd, s32 count, s32* args)
     lwz      r0, 0x800(r30)
     cmpwi    r0, 0x0
     ble      .L_00000180
-    lis      r4, gGame@ha
+    lis      r4, lbl_8025C400@ha
     lis      r3, 0xffff
-    addi     r4, r4, gGame@l
+    addi     r4, r4, lbl_8025C400@l
     mr       r28, r30
     addis    r27, r4, 0x6
     subi     r31, r3, 0x1
@@ -211,7 +216,7 @@ extern "C" s32 CmdApplySavedObjFlags(s32 cmd, s32 count, s32* args)
     cmplwi   r0, 0x0
     beq      .L_0000014C
     mr       r3, r27
-    bl       ResolveEventObjectId
+    bl       fn_8007F570
     b        .L_00000150
 .L_0000014C:
     li       r3, 0x0
@@ -249,9 +254,9 @@ extern "C" s32 CmdSaveObjFlag(s32 cmd, s32 count, s32* args)
 
 	if (savedObjFlags.mCount < 0x100) {
 		savedObjFlags.mEntries[savedObjFlags.mCount].mId = id;
-		obj                                              = FindObj(savedObjFlags.mEntries[savedObjFlags.mCount].mId);
-		if (obj != NULL && (obj->mStatus.mFlags & 1)) { // objects without flag 1 are skipped
-			if (obj->mStatus.mFlags & 0x10000) {        // drawn now: remember it
+		obj                                              = ShunFindObj(savedObjFlags.mEntries[savedObjFlags.mCount].mId);
+		if (obj != NULL && (obj->mStatus.mFlags & 1)) {
+			if (obj->mStatus.mFlags & 0x10000) {
 				savedObjFlags.mEntries[savedObjFlags.mCount].mFlag |= 1;
 			}
 			savedObjFlags.mCount++;
@@ -277,6 +282,24 @@ extern "C" s32 CmdClearSavedObjFlags(s32 cmd, s32 count, s32* args)
 }
 
 /**
+ * @note Address: N/A
+ * @note Size: unknown
+ */
+// UNUSED FUNCTION
+// stripped function that used a CJObj. mwcc puts header inlines after their first
+// user, that's why the CJObj dtor follows CmdClearSavedObjFlags. same in stage07
+extern "C" void UnusedCJObjUser(void)
+{
+	CJObj jobj;
+}
+
+/**
+ * @note Address: shun .text 0x338
+ * @note Size: 0x88
+ */
+// CJObj::~CJObj, inline in game/cjobj.h
+
+/**
  * @note Address: shun .text 0x3C0
  * @note Size: 0x48
  */
@@ -286,30 +309,28 @@ extern "C" s32 CmdClearSavedObjFlags(s32 cmd, s32 count, s32* args)
  * @note Address: shun .text 0x408
  * @note Size: 0x6C
  */
-extern "C" s32 CmdSetOrGetTimer(s32 cmd, s32 count, s32* args)
+extern "C" s32 CmdSetOrGetTimer(s32, s32, s32* args)
 {
-	s32 ret = 0;
+	s32 result = 0;
 
-	// args[0] != 0 writes args[1] hundredths, 0 reads them
 	if (args[0] != 0) {
-		InfoScrn_SetTimerHundredths(&gGame.mInfoScrn, args[1]);
+		InfoScrn_SetTimerHundredths(reinterpret_cast<InfoScrn*>(lbl_8025C400.mInfoScrn), args[1]);
 	} else {
-		ret = InfoScrn_GetTimerHundredths(&gGame.mInfoScrn);
+		result = InfoScrn_GetTimerHundredths(reinterpret_cast<InfoScrn*>(lbl_8025C400.mInfoScrn));
 	}
-	return ret;
+	return result;
 }
 
 /**
  * @note Address: shun .text 0x474
  * @note Size: 0x58
  */
-extern "C" s32 CmdSetTimerRunning(s32 cmd, s32 count, s32* args)
+extern "C" s32 CmdSetTimerRunning(s32, s32, s32* args)
 {
-	// starts or stops the timer counting (InfoScrn::mTimerShown gates mTimer += frames)
 	if (args[0] != 0) {
-		InfoScrn_ShowTimer(&gGame.mInfoScrn);
+		InfoScrn_StartTimer(reinterpret_cast<InfoScrn*>(lbl_8025C400.mInfoScrn));
 	} else {
-		InfoScrn_HideTimer(&gGame.mInfoScrn);
+		InfoScrn_StopTimer(reinterpret_cast<InfoScrn*>(lbl_8025C400.mInfoScrn));
 	}
 	return 0;
 }
@@ -318,13 +339,12 @@ extern "C" s32 CmdSetTimerRunning(s32 cmd, s32 count, s32* args)
  * @note Address: shun .text 0x4CC
  * @note Size: 0x68
  */
-extern "C" s32 CmdShowTimer(s32 cmd, s32 count, s32* args)
+extern "C" s32 CmdShowTimer(s32, s32, s32* args)
 {
-	// args[0] becomes the hud command's first arg
 	if (args[0] != 0) {
-		InfoScrn_ApplyTimerHudCommand(&gGame.mInfoScrn, 1, 1);
+		InfoScrn_ApplyTimerHudCommand(reinterpret_cast<InfoScrn*>(lbl_8025C400.mInfoScrn), TRUE, 1);
 	} else {
-		InfoScrn_ApplyTimerHudCommand(&gGame.mInfoScrn, 0, 1);
+		InfoScrn_ApplyTimerHudCommand(reinterpret_cast<InfoScrn*>(lbl_8025C400.mInfoScrn), FALSE, 1);
 	}
 	return 0;
 }
@@ -345,7 +365,7 @@ extern "C" s32 CmdSetFafaPartVisibility(s32 cmd, s32 count, s32* args)
  */
 extern "C" s32 CmdCheckOnOffFlag(s32 cmd, s32 count, s32* args)
 {
-	if (onOffWork.mStatus.Check(1)) {
+	if (onOffWork._88.Check(1)) {
 		return 1;
 	}
 	return 0;
@@ -357,10 +377,11 @@ extern "C" s32 CmdCheckOnOffFlag(s32 cmd, s32 count, s32* args)
  */
 extern "C" s32 CmdStartOnOff2(s32 cmd, s32 count, s32* args)
 {
-	XObjChr* player = gGame.GetPlayer();
+	XObjChr* obj = lbl_8025C400.mPlayer;
 
-	player->LockControl();
-	player->SetAnim(0x3E, FALSE, NULL, NULL, NULL, 0.0f, 2.0f, 0.0f, 10.0f); // anim 0x3E at double rate
+	obj->_980.mFlags = 0x40000000;
+	obj->mPadReset   = FALSE;
+	obj->SetAnim(0x3E, FALSE, NULL, NULL, NULL, 0.0f, 2.0f, 0.0f, 10.0f);
 	onOffWork._68 = 0;
 	onOffWork._84 = 2;
 	return 0;
@@ -372,10 +393,11 @@ extern "C" s32 CmdStartOnOff2(s32 cmd, s32 count, s32* args)
  */
 extern "C" s32 CmdStartOnOff1(s32 cmd, s32 count, s32* args)
 {
-	XObjChr* player = gGame.GetPlayer();
+	XObjChr* obj = lbl_8025C400.mPlayer;
 
-	player->LockControl();
-	player->SetAnim(0x3E, FALSE, NULL, NULL, NULL, 0.0f, 2.0f, 0.0f, 10.0f); // anim 0x3E at double rate
+	obj->_980.mFlags = 0x40000000;
+	obj->mPadReset   = FALSE;
+	obj->SetAnim(0x3E, FALSE, NULL, NULL, NULL, 0.0f, 2.0f, 0.0f, 10.0f);
 	onOffWork._68 = 0;
 	onOffWork._84 = 1;
 	return 0;
@@ -387,10 +409,11 @@ extern "C" s32 CmdStartOnOff1(s32 cmd, s32 count, s32* args)
  */
 extern "C" s32 CmdStartOnOff0(s32 cmd, s32 count, s32* args)
 {
-	XObjChr* player = gGame.GetPlayer();
+	XObjChr* obj = lbl_8025C400.mPlayer;
 
-	player->LockControl();
-	player->SetAnim(0x3E, FALSE, NULL, NULL, NULL, 0.0f, 2.0f, 0.0f, 10.0f); // anim 0x3E at double rate
+	obj->_980.mFlags = 0x40000000;
+	obj->mPadReset   = FALSE;
+	obj->SetAnim(0x3E, FALSE, NULL, NULL, NULL, 0.0f, 2.0f, 0.0f, 10.0f);
 	onOffWork._68 = 0;
 	onOffWork._84 = 0;
 	return 0;
@@ -402,11 +425,11 @@ extern "C" s32 CmdStartOnOff0(s32 cmd, s32 count, s32* args)
  */
 extern "C" s32 CmdResetOnOff(s32 cmd, s32 count, s32* args)
 {
-	onOffWork._00            = (FRAMES_PER_SECOND * 60) / 2; // half a minute
-	onOffWork._08            = 0;
-	onOffWork._78            = 0;
-	onOffWork._7C            = 0;
-	onOffWork.mStatus.mFlags = 0;
+	onOffWork._00        = 0x708;
+	onOffWork._08        = 0;
+	onOffWork._78        = 0;
+	onOffWork._7C        = 0;
+	onOffWork._88.mFlags = 0;
 	return 0;
 }
 
@@ -414,8 +437,12 @@ extern "C" s32 CmdResetOnOff(s32 cmd, s32 count, s32* args)
  * @note Address: shun .text 0x7A0
  * @note Size: 0x50
  */
-extern "C" s32 CmdPrintArgs(s32, s32, s32*)
+extern "C" s32 CmdPrintArgs(s32 cmd, s32 count, s32* args)
 {
+	int i;
+
+	// body compiled out
+	for (i = 0; i < count; i++) { }
 	return 0;
 }
 
@@ -423,7 +450,7 @@ extern "C" s32 CmdPrintArgs(s32, s32, s32*)
  * @note Address: shun .text 0x7F0
  * @note Size: 0x4
  */
-extern "C" void ShunNoOpSlot5(s32 arg)
+extern "C" void fn_3_7F0(void* arg)
 {
 }
 
@@ -431,7 +458,7 @@ extern "C" void ShunNoOpSlot5(s32 arg)
  * @note Address: shun .text 0x7F4
  * @note Size: 0x4
  */
-extern "C" void DrawStageHud(s32 arg)
+extern "C" void DrawStageHud(void* arg)
 {
 }
 
@@ -439,7 +466,7 @@ extern "C" void DrawStageHud(s32 arg)
  * @note Address: shun .text 0x7F8
  * @note Size: 0x4
  */
-extern "C" void UpdateStage(s32 arg)
+extern "C" void UpdateStage(void* arg)
 {
 }
 
@@ -447,7 +474,7 @@ extern "C" void UpdateStage(s32 arg)
  * @note Address: shun .text 0x7FC
  * @note Size: 0x4
  */
-extern "C" void InitStage(s32 arg)
+extern "C" void InitStage(void* arg)
 {
 }
 
@@ -510,9 +537,9 @@ extern "C" void InitStage(s32 arg)
     stw      r29, 0x24(r1)
     fmr      f31, f1
     cmpwi    r4, 0x0
-    lis      r4, sShunVectorTemplates@ha
+    lis      r4, lbl_3_rodata_0@ha
     mr       r29, r3
-    addi     r31, r4, sShunVectorTemplates@l
+    addi     r31, r4, lbl_3_rodata_0@l
     bne      .L_00000D3C
     lfs      f0, 0x14(r29)
     fcmpu    cr0, f31, f0
@@ -635,9 +662,9 @@ extern "C" void InitStage(s32 arg)
     stw      r29, 0x24(r1)
     fmr      f31, f1
     cmpwi    r4, 0x0
-    lis      r4, sShunVectorTemplates@ha
+    lis      r4, lbl_3_rodata_0@ha
     mr       r29, r3
-    addi     r31, r4, sShunVectorTemplates@l
+    addi     r31, r4, lbl_3_rodata_0@l
     bne      .L_00000EE4
     lfs      f0, 0x18(r29)
     fcmpu    cr0, f31, f0
@@ -760,9 +787,9 @@ extern "C" void InitStage(s32 arg)
     stw      r29, 0x24(r1)
     fmr      f31, f1
     cmpwi    r4, 0x0
-    lis      r4, sShunVectorTemplates@ha
+    lis      r4, lbl_3_rodata_0@ha
     mr       r29, r3
-    addi     r31, r4, sShunVectorTemplates@l
+    addi     r31, r4, lbl_3_rodata_0@l
     bne      .L_0000108C
     lfs      f0, 0x1c(r29)
     fcmpu    cr0, f31, f0
@@ -878,17 +905,17 @@ extern "C" void InitStage(s32 arg)
     stwu     r1, -0x30(r1)
     mflr     r0
     cmpwi    r4, 0x0
-    lis      r4, sShunVectorTemplates@ha
+    lis      r4, lbl_3_rodata_0@ha
     stw      r0, 0x34(r1)
     stw      r31, 0x2c(r1)
-    addi     r31, r4, sShunVectorTemplates@l
+    addi     r31, r4, lbl_3_rodata_0@l
     stw      r30, 0x28(r1)
     stw      r29, 0x24(r1)
     mr       r29, r3
     bne      .L_000012A0
-    lis      r3, gJointTranslateZero@ha
+    lis      r3, lbl_3_bss_0@ha
     lfs      f4, 0x4(r29)
-    addi     r4, r3, gJointTranslateZero@l
+    addi     r4, r3, lbl_3_bss_0@l
     li       r0, 0x0
     lwz      r3, 0x0(r4)
     lwz      r5, 0x4(r4)
@@ -989,10 +1016,10 @@ extern "C" void InitStage(s32 arg)
     stwu     r1, -0x30(r1)
     mflr     r0
     cmpwi    r5, 0x0
-    lis      r5, sShunVectorTemplates@ha
+    lis      r5, lbl_3_rodata_0@ha
     stw      r0, 0x34(r1)
     stw      r31, 0x2c(r1)
-    addi     r31, r5, sShunVectorTemplates@l
+    addi     r31, r5, lbl_3_rodata_0@l
     stw      r30, 0x28(r1)
     stw      r29, 0x24(r1)
     mr       r29, r3
@@ -1092,17 +1119,17 @@ extern "C" void InitStage(s32 arg)
     stwu     r1, -0x30(r1)
     mflr     r0
     cmpwi    r4, 0x0
-    lis      r4, sShunVectorTemplates@ha
+    lis      r4, lbl_3_rodata_0@ha
     stw      r0, 0x34(r1)
     stw      r31, 0x2c(r1)
-    addi     r31, r4, sShunVectorTemplates@l
+    addi     r31, r4, lbl_3_rodata_0@l
     stw      r30, 0x28(r1)
     stw      r29, 0x24(r1)
     mr       r29, r3
     bne      .L_00001570
-    lis      r3, gJointScaleZero@ha
+    lis      r3, lbl_3_bss_C@ha
     lfs      f4, 0x24(r29)
-    addi     r4, r3, gJointScaleZero@l
+    addi     r4, r3, lbl_3_bss_C@l
     li       r0, 0x0
     lwz      r3, 0x0(r4)
     lwz      r5, 0x4(r4)
@@ -1203,10 +1230,10 @@ extern "C" void InitStage(s32 arg)
     stwu     r1, -0x30(r1)
     mflr     r0
     cmpwi    r5, 0x0
-    lis      r5, sShunVectorTemplates@ha
+    lis      r5, lbl_3_rodata_0@ha
     stw      r0, 0x34(r1)
     stw      r31, 0x2c(r1)
-    addi     r31, r5, sShunVectorTemplates@l
+    addi     r31, r5, lbl_3_rodata_0@l
     stw      r30, 0x28(r1)
     stw      r29, 0x24(r1)
     mr       r29, r3
@@ -1306,17 +1333,17 @@ extern "C" void InitStage(s32 arg)
     stwu     r1, -0x40(r1)
     mflr     r0
     cmpwi    r4, 0x0
-    lis      r4, sShunVectorTemplates@ha
+    lis      r4, lbl_3_rodata_0@ha
     stw      r0, 0x44(r1)
     stw      r31, 0x3c(r1)
-    addi     r31, r4, sShunVectorTemplates@l
+    addi     r31, r4, lbl_3_rodata_0@l
     stw      r30, 0x38(r1)
     stw      r29, 0x34(r1)
     mr       r29, r3
     bne      .L_00001840
-    lis      r3, gJointRotationZero@ha
+    lis      r3, lbl_3_bss_18@ha
     lfs      f4, 0x4(r29)
-    addi     r4, r3, gJointRotationZero@l
+    addi     r4, r3, lbl_3_bss_18@l
     li       r0, 0x0
     lwz      r3, 0x0(r4)
     lwz      r5, 0x4(r4)

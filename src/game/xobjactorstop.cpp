@@ -1,29 +1,30 @@
-#include "game/xobjactorbase.h"
+#include "game/xobjactor.h"
 
 /**
  * @note Address: 0x8010706C
  * @note Size: 0x18
  */
-void XObjActor::ResetMovementStep()
+extern "C" void fn_8010706C(void* object)
 {
-	mKindStep    = 0;
-	mKindCounter = 0;
-	mMoveSpeed   = sZero;
+	XObjActor* actor = (XObjActor*)object;
+	actor->_990      = 0;
+	actor->_994      = 0;
+	actor->_984      = 0.0f;
 }
 
 /**
  * @note Address: 0x80107084
  * @note Size: 0x1C
  */
-Vec XObjActor::GetCameraTarget()
+extern "C" Vec fn_80107084(XObjActor* actor)
 {
-	return mMoveTranslate;
+	return actor->mMoveTranslate;
 }
 
 /**
  * @note Address: 0x801070A0
  * @note Size: 0x4
  */
-void XObjActor::OnPushDisplacement(const Vec& displacement)
+extern "C" void fn_801070A0(XObjActor* actor)
 {
 }

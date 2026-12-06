@@ -3,23 +3,23 @@
 #include "game/gmath.h"
 #include <stdlib.h>
 
-// A stick flick sends the dust hopping.
+// XObjDust::vf100, a stick flick sends it hopping
 /**
  * @note Address: 0x800DE608
  * @note Size: 0x1EC
  */
-s32 XObjDust::OnPlayerContact(const CVec&, s32 flags)
+extern "C" u32 fn_800DE608(XObjDust* object, void* unused, u32 flags)
 {
 	if ((flags & 3) == 1)
 		return flags;
-	if (GetObjFlags() & 1) {
-		if (0.0f == mBouncePhase) {
+	if (object->GetObjFlags() & 1) {
+		if (0.0f == object->mBouncePhase) {
 			CPad pad(0);
-			mBouncePhase  = DEG2RAD;
-			f32 y         = pad.mPad->mStickY;
-			f32 x         = pad.mPad->mStickX;
-			f32 magnitude = sqrtf(x * x + y * y);
-			mBounceHeight = ((rand() % 400 + 400) / 100.0f) * magnitude;
+			object->mBouncePhase  = DEG2RAD;
+			f32 y                 = pad.mPad->mStickY;
+			f32 x                 = pad.mPad->mStickX;
+			f32 magnitude         = sqrtf(x * x + y * y);
+			object->mBounceHeight = ((rand() % 400 + 400) / 100.0f) * magnitude;
 		}
 	}
 	return 0;

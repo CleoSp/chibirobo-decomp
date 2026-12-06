@@ -2,7 +2,6 @@
 #include <dolphin/base/PPCArch.h>
 #include <dolphin/gx.h>
 #include <dolphin/os.h>
-#include <private/gx/GXCPRegs.h>
 
 #include "__gx.h"
 
@@ -74,6 +73,11 @@ static void GXUnderflowHandler(s16 interrupt, OSContext* context) {
     __GXWriteFifoIntEnable(1, 0);
 }
 
+#define SOME_SET_REG_MACRO(reg, size, shift, val)                                                   \
+	do {                                                                                            \
+		(reg) = (u32)__rlwimi((u32)(reg), (val), (shift), (32 - (shift) - (size)), (31 - (shift))); \
+	} while (0);
+
 /**
  * @note Address: N/A
  * @note Size: ?
@@ -81,8 +85,8 @@ static void GXUnderflowHandler(s16 interrupt, OSContext* context) {
 static void GXBreakPointHandler(__OSInterrupt interrupt, OSContext* context) {
     OSContext exceptionContext;
 
-    SET_REG_FIELD(0, __GXData->cpEnable, 1, GX_CP_ENABLE_BREAKPOINT_INT_SHIFT, 0);
-    GX_SET_CP_REG(GX_CP_REG_ENABLE, __GXData->cpEnable);
+    SOME_SET_REG_MACRO(__GXData->cpEnable, 1, 5, 0);
+    GX_SET_CP_REG(1, __GXData->cpEnable);
     if (BreakPointCB != NULL) {
         OSClearContext(&exceptionContext);
         OSSetCurrentContext(&exceptionContext);
@@ -97,17 +101,14 @@ static void GXBreakPointHandler(__OSInterrupt interrupt, OSContext* context) {
  * @note Size: 0x134
  */
 static void GXCPInterruptHandler(__OSInterrupt interrupt, OSContext* context) {
-    __GXData->cpStatus = GX_GET_CP_REG(GX_CP_REG_STATUS);
-    if (GET_REG_FIELD(__GXData->cpEnable, 1, GX_CP_ENABLE_UNDERFLOW_INT_SHIFT)
-        && GET_REG_FIELD(__GXData->cpStatus, 1, GX_CP_STATUS_UNDERFLOW_SHIFT)) {
+    __GXData->cpStatus = GX_GET_CP_REG(0);
+    if (GET_REG_FIELD(__GXData->cpEnable, 1, 3) && GET_REG_FIELD(__GXData->cpStatus, 1, 1)) {
         GXUnderflowHandler(interrupt, context);
     }
-    if (GET_REG_FIELD(__GXData->cpEnable, 1, GX_CP_ENABLE_OVERFLOW_INT_SHIFT)
-        && GET_REG_FIELD(__GXData->cpStatus, 1, GX_CP_STATUS_OVERFLOW_SHIFT)) {
+    if (GET_REG_FIELD(__GXData->cpEnable, 1, 2) && GET_REG_FIELD(__GXData->cpStatus, 1, 0)) {
         GXOverflowHandler(interrupt, context);
     }
-    if (GET_REG_FIELD(__GXData->cpEnable, 1, GX_CP_ENABLE_BREAKPOINT_INT_SHIFT)
-        && GET_REG_FIELD(__GXData->cpStatus, 1, GX_CP_STATUS_BREAKPOINT_SHIFT)) {
+    if (GET_REG_FIELD(__GXData->cpEnable, 1, 5) && GET_REG_FIELD(__GXData->cpStatus, 1, 4)) {
         GXBreakPointHandler(interrupt, context);
     }
 }
@@ -232,27 +233,27 @@ void GXSetGPFifo(GXFifoObj* fifo) {
     __GXFifoObj* realFifo = (__GXFifoObj*)fifo;
     BOOL enabled = OSDisableInterrupts();
 #if SDK_REVISION >= 2
-    u32 cpEnable;
+    u32 stbtmp;
 #endif
 
     __GXFifoReadDisable();
     __GXWriteFifoIntEnable(0, 0);
     GPFifo = realFifo;
 
-    GX_SET_CP_REG(GX_CP_REG_FIFO_BASE_LO, (u32)realFifo->base & 0xFFFF);
-    GX_SET_CP_REG(GX_CP_REG_FIFO_END_LO, (u32)realFifo->top & 0xFFFF);
-    GX_SET_CP_REG(GX_CP_REG_FIFO_COUNT_LO, realFifo->count & 0xFFFF);
-    GX_SET_CP_REG(GX_CP_REG_FIFO_WRITE_PTR_LO, (u32)realFifo->wrPtr & 0xFFFF);
-    GX_SET_CP_REG(GX_CP_REG_FIFO_READ_PTR_LO, (u32)realFifo->rdPtr & 0xFFFF);
-    GX_SET_CP_REG(GX_CP_REG_FIFO_HIGH_WATERMARK_LO, (u32)realFifo->hiWatermark & 0xFFFF);
-    GX_SET_CP_REG(GX_CP_REG_FIFO_LOW_WATERMARK_LO, (u32)realFifo->loWatermark & 0xFFFF);
-    GX_SET_CP_REG(GX_CP_REG_FIFO_BASE_HI, ((u32)realFifo->base & 0x3FFFFFFF) >> 16);
-    GX_SET_CP_REG(GX_CP_REG_FIFO_END_HI, ((u32)realFifo->top & 0x3FFFFFFF) >> 16);
-    GX_SET_CP_REG(GX_CP_REG_FIFO_COUNT_HI, realFifo->count >> 16);
-    GX_SET_CP_REG(GX_CP_REG_FIFO_WRITE_PTR_HI, ((u32)realFifo->wrPtr & 0x3FFFFFFF) >> 16);
-    GX_SET_CP_REG(GX_CP_REG_FIFO_READ_PTR_HI, ((u32)realFifo->rdPtr & 0x3FFFFFFF) >> 16);
-    GX_SET_CP_REG(GX_CP_REG_FIFO_HIGH_WATERMARK_HI, (u32)realFifo->hiWatermark >> 16);
-    GX_SET_CP_REG(GX_CP_REG_FIFO_LOW_WATERMARK_HI, (u32)realFifo->loWatermark >> 16);
+    GX_SET_CP_REG(16, (u32)realFifo->base & 0xFFFF);
+    GX_SET_CP_REG(18, (u32)realFifo->top & 0xFFFF);
+    GX_SET_CP_REG(24, realFifo->count & 0xFFFF);
+    GX_SET_CP_REG(26, (u32)realFifo->wrPtr & 0xFFFF);
+    GX_SET_CP_REG(28, (u32)realFifo->rdPtr & 0xFFFF);
+    GX_SET_CP_REG(20, (u32)realFifo->hiWatermark & 0xFFFF);
+    GX_SET_CP_REG(22, (u32)realFifo->loWatermark & 0xFFFF);
+    GX_SET_CP_REG(17, ((u32)realFifo->base & 0x3FFFFFFF) >> 16);
+    GX_SET_CP_REG(19, ((u32)realFifo->top & 0x3FFFFFFF) >> 16);
+    GX_SET_CP_REG(25, realFifo->count >> 16);
+    GX_SET_CP_REG(27, ((u32)realFifo->wrPtr & 0x3FFFFFFF) >> 16);
+    GX_SET_CP_REG(29, ((u32)realFifo->rdPtr & 0x3FFFFFFF) >> 16);
+    GX_SET_CP_REG(21, (u32)realFifo->hiWatermark >> 16);
+    GX_SET_CP_REG(23, (u32)realFifo->loWatermark >> 16);
 
     PPCSync();
 
@@ -267,28 +268,30 @@ void GXSetGPFifo(GXFifoObj* fifo) {
     }
 
 #if SDK_REVISION >= 2
-    cpEnable = __GXData->cpEnable;
-    SET_REG_FIELD(0, cpEnable, 1, GX_CP_ENABLE_BREAKPOINT_SHIFT, 0);
-    SET_REG_FIELD(0, cpEnable, 1, GX_CP_ENABLE_BREAKPOINT_INT_SHIFT, 0);
-    GX_SET_CP_REG(GX_CP_REG_ENABLE, cpEnable);
-    GX_SET_CP_REG(GX_CP_REG_ENABLE, __GXData->cpEnable);
+    stbtmp = __GXData->cpEnable;
+    SET_REG_FIELD(0, stbtmp, 1, 1, 0);
+    SET_REG_FIELD(0, stbtmp, 1, 5, 0);
+    GX_SET_CP_REG(1, stbtmp);
+    GX_SET_CP_REG(1, __GXData->cpEnable);
 #endif
     __GXWriteFifoIntReset(1, 1);
     __GXFifoReadEnable();
     OSRestoreInterrupts(enabled);
 }
 
-static inline void __GXReadFifoCPState(__GXFifoObj* fifo) {
-    u32 readAddress = (u32)GX_GET_CP_REG(GX_CP_REG_FIFO_READ_PTR_HI) << 16;
-    u32 count;
+#define SOME_MACRO1(fifo) \
+do { \
+    u32 temp = GX_GET_CP_REG(29) << 16; \
+    temp |= GX_GET_CP_REG(28); \
+    fifo->rdPtr = OSPhysicalToCached(temp); \
+} while (0)
 
-    readAddress |= GX_GET_CP_REG(GX_CP_REG_FIFO_READ_PTR_LO);
-    fifo->rdPtr = OSPhysicalToCached(readAddress);
-
-    count = (u32)GX_GET_CP_REG(GX_CP_REG_FIFO_COUNT_HI) << 16;
-    count |= GX_GET_CP_REG(GX_CP_REG_FIFO_COUNT_LO);
-    fifo->count = count;
-}
+#define SOME_MACRO2(fifo) \
+do { \
+    u32 temp = GX_GET_CP_REG(25) << 16; \
+    temp |= GX_GET_CP_REG(24); \
+    fifo->count = temp; \
+} while (0)
 
 #if SDK_REVISION >= 2
 /**
@@ -301,13 +304,14 @@ static void __GXSaveFifoCPStat(__GXFifoObj* realFifo) {
 
 #if DEBUG
     if (__gxVerif->verifyLevel != GX_WARN_NONE) {
-        cpStatus = GX_GET_CP_REG(GX_CP_REG_STATUS);
-        readIdle = cpStatus & ((1 << GX_CP_STATUS_READ_IDLE_SHIFT) | (1 << GX_CP_STATUS_BREAKPOINT_SHIFT));
+        cpStatus = GX_GET_CP_REG(0);
+        readIdle = cpStatus & 0x14;
         ASSERTMSGLINE(856, readIdle, "GXSaveGPFifo: GP is not idle");
     }
 #endif
 
-    __GXReadFifoCPState(realFifo);
+    SOME_MACRO1(realFifo);
+    SOME_MACRO2(realFifo);
 }
 
 /**
@@ -349,7 +353,8 @@ void __GXSaveCPUFifoAux(__GXFifoObj* realFifo) {
 
     if (CPGPLinked) {
 #if SDK_REVISION < 2
-        __GXReadFifoCPState(realFifo);
+        SOME_MACRO1(realFifo);
+        SOME_MACRO2(realFifo);
 #else
         __GXSaveFifoCPStat(realFifo);
 #endif
@@ -370,17 +375,19 @@ void GXSaveGPFifo(GXFifoObj* fifo) {
 #if SDK_REVISION < 2
     u32 cpStatus;
     u8 readIdle;
+    u32 temp;
 #else
     BOOL enabled = OSDisableInterrupts();
 #endif
 
 #if SDK_REVISION < 2
     ASSERTMSGLINE(908, realFifo == GPFifo, "GXSaveGPFifo: fifo is not attached to GP");
-    cpStatus = ((u16*)__cpReg)[GX_CP_REG_STATUS];
-    readIdle = GET_REG_FIELD(cpStatus, 1, GX_CP_STATUS_READ_IDLE_SHIFT);
+    cpStatus = *(u16*)__cpReg;
+    readIdle = GET_REG_FIELD(cpStatus, 1, 2);
     ASSERTMSGLINE(915, readIdle, "GXSaveGPFifo: GP is not idle");
 
-    __GXReadFifoCPState(realFifo);
+    SOME_MACRO1(realFifo);
+    SOME_MACRO2(realFifo);
 #else
     __GXSaveFifoCPStat(realFifo);
     if (CPGPLinked) {
@@ -395,12 +402,12 @@ void GXSaveGPFifo(GXFifoObj* fifo) {
  * @note Size: ?
  */
 void GXGetGPStatus(GXBool* overhi, GXBool* underlow, GXBool* readIdle, GXBool* cmdIdle, GXBool* brkpt) {
-    __GXData->cpStatus = GX_GET_CP_REG(GX_CP_REG_STATUS);
-    *overhi   = GET_REG_FIELD(__GXData->cpStatus, 1, GX_CP_STATUS_OVERFLOW_SHIFT);
-    *underlow = GET_REG_FIELD(__GXData->cpStatus, 1, GX_CP_STATUS_UNDERFLOW_SHIFT);
-    *readIdle = GET_REG_FIELD(__GXData->cpStatus, 1, GX_CP_STATUS_READ_IDLE_SHIFT);
-    *cmdIdle  = GET_REG_FIELD(__GXData->cpStatus, 1, GX_CP_STATUS_COMMAND_IDLE_SHIFT);
-    *brkpt    = GET_REG_FIELD(__GXData->cpStatus, 1, GX_CP_STATUS_BREAKPOINT_SHIFT);
+    __GXData->cpStatus = GX_GET_CP_REG(0);
+    *overhi   = GET_REG_FIELD(__GXData->cpStatus, 1, 0);
+    *underlow = (int)GET_REG_FIELD(__GXData->cpStatus, 1, 1);
+    *readIdle = (int)GET_REG_FIELD(__GXData->cpStatus, 1, 2);
+    *cmdIdle  = (int)GET_REG_FIELD(__GXData->cpStatus, 1, 3);
+    *brkpt    = (int)GET_REG_FIELD(__GXData->cpStatus, 1, 4);
 }
 
 /**
@@ -416,7 +423,8 @@ void GXGetFifoStatus(GXFifoObj* fifo, GXBool* overhi, GXBool* underflow, u32* fi
     *fifowrap  = GX_FALSE;
 
     if (realFifo == GPFifo) {
-        __GXReadFifoCPState(realFifo);
+        SOME_MACRO1(realFifo);
+        SOME_MACRO2(realFifo);
     }
 
     if (realFifo == CPUFifo) {
@@ -444,7 +452,8 @@ void GXGetFifoPtrs(GXFifoObj* fifo, void** readPtr, void** writePtr) {
     }
 
     if (realFifo == GPFifo) {
-        __GXReadFifoCPState(realFifo);
+        SOME_MACRO1(realFifo);
+        SOME_MACRO2(realFifo);
     } else {
         realFifo->count = (u8*)realFifo->wrPtr - (u8*)realFifo->rdPtr;
         if (realFifo->count < 0) {
@@ -500,6 +509,8 @@ GXBreakPtCallback GXSetBreakPtCallback(GXBreakPtCallback cb) {
     return oldcb;
 }
 
+void* __GXCurrentBP;
+
 /**
  * @note Address: N/A
  * @note Size: ?
@@ -508,16 +519,16 @@ void GXEnableBreakPt(void* break_pt) {
     BOOL enabled = OSDisableInterrupts();
 
     __GXFifoReadDisable();
-    GX_SET_CP_REG(GX_CP_REG_BREAKPOINT_LO, (u32)break_pt);
-    GX_SET_CP_REG(GX_CP_REG_BREAKPOINT_HI, ((u32)break_pt >> 16) & 0x3FFF);
+    GX_SET_CP_REG(30, (u32)break_pt);
+    GX_SET_CP_REG(31, ((u32)break_pt >> 16) & 0x3FFF);
 #if SDK_REVISION >= 2
-    SET_REG_FIELD(0, __GXData->cpEnable, 1, GX_CP_ENABLE_BREAKPOINT_SHIFT, 0);
-    SET_REG_FIELD(0, __GXData->cpEnable, 1, GX_CP_ENABLE_BREAKPOINT_INT_SHIFT, 0);
-    GX_SET_CP_REG(GX_CP_REG_ENABLE, __GXData->cpEnable);
+    SOME_SET_REG_MACRO(__GXData->cpEnable, 1, 1, 0);
+    SOME_SET_REG_MACRO(__GXData->cpEnable, 1, 5, 0);
+    GX_SET_CP_REG(1, __GXData->cpEnable);
 #endif
-    SET_REG_FIELD(0, __GXData->cpEnable, 1, GX_CP_ENABLE_BREAKPOINT_SHIFT, 1);
-    SET_REG_FIELD(0, __GXData->cpEnable, 1, GX_CP_ENABLE_BREAKPOINT_INT_SHIFT, 1);
-    GX_SET_CP_REG(GX_CP_REG_ENABLE, __GXData->cpEnable);
+    SOME_SET_REG_MACRO(__GXData->cpEnable, 1, 1, 1);
+    SOME_SET_REG_MACRO(__GXData->cpEnable, 1, 5, 1);
+    GX_SET_CP_REG(1, __GXData->cpEnable);
     __GXCurrentBP = break_pt;
     __GXFifoReadEnable();
     OSRestoreInterrupts(enabled);
@@ -530,9 +541,9 @@ void GXEnableBreakPt(void* break_pt) {
 void GXDisableBreakPt(void) {
     BOOL enabled = OSDisableInterrupts();
 
-    SET_REG_FIELD(0, __GXData->cpEnable, 1, GX_CP_ENABLE_BREAKPOINT_SHIFT, 0);
-    SET_REG_FIELD(0, __GXData->cpEnable, 1, GX_CP_ENABLE_BREAKPOINT_INT_SHIFT, 0);
-    GX_SET_CP_REG(GX_CP_REG_ENABLE, __GXData->cpEnable);
+    SOME_SET_REG_MACRO(__GXData->cpEnable, 1, 1, 0);
+    SOME_SET_REG_MACRO(__GXData->cpEnable, 1, 5, 0);
+    GX_SET_CP_REG(1, __GXData->cpEnable);
     __GXCurrentBP = NULL;
     OSRestoreInterrupts(enabled);
 }
@@ -542,8 +553,8 @@ void GXDisableBreakPt(void) {
  * @note Size: 0x4C
  */
 void __GXFifoInit(void) {
-    __OSSetInterruptHandler(__OS_INTERRUPT_PI_CP, GXCPInterruptHandler);
-    __OSUnmaskInterrupts(OS_INTERRUPTMASK_PI_CP);
+    __OSSetInterruptHandler(0x11, GXCPInterruptHandler);
+    __OSUnmaskInterrupts(0x4000);
     __GXCurrentThread = OSGetCurrentThread();
     GXOverflowSuspendInProgress = FALSE;
     CPUFifo = NULL;
@@ -555,8 +566,8 @@ void __GXFifoInit(void) {
  * @note Size: 0x24
  */
 static void __GXFifoReadEnable(void) {
-    SET_REG_FIELD(0, __GXData->cpEnable, 1, GX_CP_ENABLE_READ_SHIFT, 1);
-    GX_SET_CP_REG(GX_CP_REG_ENABLE, __GXData->cpEnable);
+    SET_REG_FIELD(0, __GXData->cpEnable, 1, 0, 1);
+    GX_SET_CP_REG(1, __GXData->cpEnable);
 }
 
 /**
@@ -564,8 +575,8 @@ static void __GXFifoReadEnable(void) {
  * @note Size: 0x24
  */
 static void __GXFifoReadDisable(void) {
-    SET_REG_FIELD(0, __GXData->cpEnable, 1, GX_CP_ENABLE_READ_SHIFT, 0);
-    GX_SET_CP_REG(GX_CP_REG_ENABLE, __GXData->cpEnable);
+    SET_REG_FIELD(0, __GXData->cpEnable, 1, 0, 0);
+    GX_SET_CP_REG(1, __GXData->cpEnable);
 }
 
 /**
@@ -573,8 +584,8 @@ static void __GXFifoReadDisable(void) {
  * @note Size: 0x34
  */
 static void __GXFifoLink(u8 en) {
-    SET_REG_FIELD(LINE(1242, 1242, 1299), __GXData->cpEnable, 1, GX_CP_ENABLE_FIFO_LINK_SHIFT, (en != 0) ? 1 : 0);
-    GX_SET_CP_REG(GX_CP_REG_ENABLE, __GXData->cpEnable);
+    SET_REG_FIELD(LINE(1242, 1242, 1299), __GXData->cpEnable, 1, 4, (en != 0) ? 1 : 0);
+    GX_SET_CP_REG(1, __GXData->cpEnable);
 }
 
 /**
@@ -582,9 +593,9 @@ static void __GXFifoLink(u8 en) {
  * @note Size: 0x30
  */
 static void __GXWriteFifoIntEnable(u8 hiWatermarkEn, u8 loWatermarkEn) {
-    SET_REG_FIELD(LINE(1264, 1264, 1321), __GXData->cpEnable, 1, GX_CP_ENABLE_OVERFLOW_INT_SHIFT, hiWatermarkEn);
-    SET_REG_FIELD(LINE(1265, 1265, 1322), __GXData->cpEnable, 1, GX_CP_ENABLE_UNDERFLOW_INT_SHIFT, loWatermarkEn);
-    GX_SET_CP_REG(GX_CP_REG_ENABLE, __GXData->cpEnable);
+    SET_REG_FIELD(LINE(1264, 1264, 1321), __GXData->cpEnable, 1, 2, hiWatermarkEn);
+    SET_REG_FIELD(LINE(1265, 1265, 1322), __GXData->cpEnable, 1, 3, loWatermarkEn);
+    GX_SET_CP_REG(1, __GXData->cpEnable);
 }
 
 /**
@@ -592,9 +603,9 @@ static void __GXWriteFifoIntEnable(u8 hiWatermarkEn, u8 loWatermarkEn) {
  * @note Size: 0x30
  */
 static void __GXWriteFifoIntReset(u8 hiWatermarkClr, u8 loWatermarkClr) {
-    SET_REG_FIELD(LINE(1288, 1288, 1345), __GXData->cpClr, 1, GX_CP_CLEAR_OVERFLOW_SHIFT, hiWatermarkClr);
-    SET_REG_FIELD(LINE(1289, 1289, 1346), __GXData->cpClr, 1, GX_CP_CLEAR_UNDERFLOW_SHIFT, loWatermarkClr);
-    GX_SET_CP_REG(GX_CP_REG_CLEAR, __GXData->cpClr);
+    SET_REG_FIELD(LINE(1288, 1288, 1345), __GXData->cpClr, 1, 0, hiWatermarkClr);
+    SET_REG_FIELD(LINE(1289, 1289, 1346), __GXData->cpClr, 1, 1, loWatermarkClr);
+    GX_SET_CP_REG(2, __GXData->cpClr);
 }
 
 /**
@@ -605,8 +616,8 @@ void __GXInsaneWatermark(void) {
     __GXFifoObj* realFifo = GPFifo;
 
     realFifo->hiWatermark = realFifo->loWatermark + 512;
-    GX_SET_CP_REG(GX_CP_REG_FIFO_HIGH_WATERMARK_LO, (realFifo->hiWatermark & 0x3FFFFFFF) & 0xFFFF);
-    GX_SET_CP_REG(GX_CP_REG_FIFO_HIGH_WATERMARK_HI, (realFifo->hiWatermark & 0x3FFFFFFF) >> 16);
+    GX_SET_CP_REG(20, (realFifo->hiWatermark & 0x3FFFFFFF) & 0xFFFF);
+    GX_SET_CP_REG(21, (realFifo->hiWatermark & 0x3FFFFFFF) >> 16);
 }
 
 /**

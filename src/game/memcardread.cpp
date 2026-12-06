@@ -1,4 +1,3 @@
-#include "Dolphin/mtx.h"
 #include "game/ccard.h"
 #include "game/memcard.h"
 #include "game/cthread.h"
@@ -50,13 +49,16 @@ extern "C" BOOL ReadMemoryCardSaveFile(Memcard* card, s32 channel, s32 file)
 	sprintf(name, gSaveFileNameFormat, file);
 	if (OpenOrCreateSaveFile(card, name, FALSE))
 		return TRUE;
-	if (card->ReadSaveFile())
+	if (ReadValidatedSaveIntoCardBuffer(card))
 		return TRUE;
 	if (card->Close())
 		return TRUE;
-	if (card->Unmount())
+	card->mState = 3;
+	card->mCard.UnmountEx();
+	card->LogResult();
+	if (card->mCard.mResult != CARD_RESULT_READY)
 		return TRUE;
-	card->mState = Memcard::Idle;
+	card->mState = 0;
 	// retail converts the save time and drops it
 	OSCalendarTime calendar;
 	OSTicksToCalendarTime(OSSecondsToTicks((OSTime)card->mStat.time), &calendar);

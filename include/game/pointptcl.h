@@ -3,47 +3,39 @@
 
 #include "types.h"
 
-struct PointPtclOne {
-	s32 mState; // _00
-	u32 mColor;
-	f32 mFade, mAngle, mAngularSpeed, mSpeed;
-	f32 mLastScreenX, mLastScreenY;
-	f32 mLastAngle;
-};
-STATIC_ASSERT(sizeof(PointPtclOne) == 0x24);
-
-struct PointDigit {
-	s32 glyph;
-	f32 fade;
+enum PointParticleType {
+	POINT_PARTICLE_EXPERIENCE = 0,
+	POINT_PARTICLE_LEVEL      = 1,
+	POINT_PARTICLE_MONEY      = 2,
+	POINT_PARTICLE_SCRAP      = 3,
 };
 
-struct PointDisplay {
-	s32 mState, mAmount, mCount;
-	union {
-		PointDigit digits[11];
-		struct {
-			PointDigit firstTen[10];
-			u32 mColor, mColor2;
-		} colors;
-	};
-	f32 holdFrames;
-};
+class XObjChr;
 
-struct PointBurst {
-	s32 mState, mNum;
-	PointPtclOne mPtcls[40];
+struct PointParticle {
+	s32 mState;
+	u8 _04[0x20];
 };
+STATIC_ASSERT(sizeof(PointParticle) == 0x24);
 
-// the sparks that fly in when points change, a pool of 10 at gPointParticlePool. type 0, 2 and 3
-// have their own colors, a negative amount draws them black
 struct PointPtcl {
-	f32 mStartY;
-	f32 mStartX;          // _00
-	s32 mType;            // _08
-	PointDisplay display; // _0C
-	PointBurst burst;     // _74
-	u8 IsFree() const { return display.mState == 0 && burst.mState == 0; }
+	u8 _00[0x8];
+	s32 mType;
+	s32 mState;
+	s32 mAmount;
+	u8 _14[0x54];
+	u32 mPrimaryColor;
+	u32 mSecondaryColor;
+	u8 _70[0x4];
+	s32 mPending;
+	s32 mParticleCount;
+	PointParticle mParticles[40];
 };
 STATIC_ASSERT(sizeof(PointPtcl) == 0x61C);
+
+extern "C" {
+void StartPointParticles(PointPtcl* effect, s32 type, s32 amount);
+void SpawnPlayerPointParticles(XObjChr* player, s32 type, s32 value);
+}
 
 #endif

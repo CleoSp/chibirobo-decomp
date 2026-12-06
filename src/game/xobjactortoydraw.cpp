@@ -4,11 +4,11 @@
  * @note Address: 0x801220A8
  * @note Size: 0xA4
  */
-void XObjActorToy::DrawScreenOverlay()
+extern "C" void fn_801220A8(XObjActorToy* object)
 {
-	XObjActor::DrawScreenOverlay();
-	if (mFirst.mStatus.mFlags & 0x10000ULL)
-		mFirst.DrawScreenOverlay();
-	if (mSecond.mStatus.mFlags & 0x10000ULL)
-		mSecond.DrawScreenOverlay();
+	fn_80107600(object);
+	if (object->mFirst.mStatus.mFlags & 0x10000ULL)
+		object->mFirst.vfC8();
+	if (object->mSecond.mStatus.mFlags & 0x10000ULL)
+		object->mSecond.vfC8();
 }

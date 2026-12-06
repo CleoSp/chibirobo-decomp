@@ -3,27 +3,7 @@
 
 #include "__ax.h"
 
-#define AX_COMMAND_LIST_COUNT         2
-#define AX_AUX_MIX_CYCLES             0xDED
-#define AX_COMPRESSOR_THRESHOLD       0x8000
-#define AX_COMPRESSOR_RELEASE_STAGES  10
-
-enum {
-    AX_CMD_SETUP_STUDIO      = 0x00,
-    AX_CMD_SET_VOICE_LIST    = 0x02,
-    AX_CMD_PROCESS_VOICES    = 0x03,
-    AX_CMD_MIX_AUX_A         = 0x04,
-    AX_CMD_MIX_AUX_B         = 0x05,
-    AX_CMD_LOAD_MAIN_LR      = 0x07,
-    AX_CMD_OUTPUT            = 0x0E,
-    AX_CMD_END               = 0x0F,
-    AX_CMD_MIX_AUX_B_LR      = 0x10,
-    AX_CMD_LOAD_SWAPPED_LR   = 0x11,
-    AX_CMD_COMPRESS          = 0x12,
-    AX_CMD_SEND_AUX_AND_MIX  = 0x13,
-};
-
-static u16 __AXCommandList[AX_COMMAND_LIST_COUNT][AX_COMMAND_LIST_WORDS];
+static u16 __AXCommandList[2][384];
 
 static u32 __AXCommandListPosition;
 static u16* __AXClWrite;
@@ -48,8 +28,8 @@ u32 __AXGetCommandListAddress(void) {
 
     address = (u32)&__AXCommandList[__AXCommandListPosition][0];
     __AXCommandListPosition += 1;
-    __AXCommandListPosition %= AX_COMMAND_LIST_COUNT;
-    __AXClWrite = __AXCommandList[__AXCommandListPosition];
+    __AXCommandListPosition &= 1;
+    __AXClWrite = (void*)&__AXCommandList[__AXCommandListPosition][0];
     return address;
 }
 
@@ -62,115 +42,122 @@ void __AXWriteToCommandList(u16 data) {
     __AXClWrite++;
 }
 
-/*
- * DSP addresses are written as two halfwords, high half first.
- * Pass a value without side effects because the address is read twice.
- */
-#define WRITE_COMMAND_ADDRESS(address)                       \
-    do {                                                     \
-        __AXWriteToCommandList((u16)((u32)(address) >> 16)); \
-        __AXWriteToCommandList((u16)(u32)(address));         \
-    } while (0)
-
 /**
  * @note Address: 0x80177A48
  * @note Size: 0x6B0
  */
-void __AXNextFrame(s32* surroundBuffer, s16* outputBuffer) {
-    u32 address;
-    u16* commandListStart;
+void __AXNextFrame(void* sbuffer, void* buffer) {
+    u32 data;
+    u16* pCommandList;
 
     __AXCommandListCycles = 0x1A9;
-    commandListStart = __AXClWrite;
-    address = __AXGetStudio();
-    __AXWriteToCommandList(AX_CMD_SETUP_STUDIO);
-    WRITE_COMMAND_ADDRESS(address);
+    pCommandList = __AXClWrite;
+    data = __AXGetStudio();
+    __AXWriteToCommandList(0);
+    __AXWriteToCommandList((u16)(data >> 0x10));
+    __AXWriteToCommandList((u16)(data));
     __AXCommandListCycles += 0x2E44;
 
     switch (__AXClMode) {
     case 0:
-        __AXWriteToCommandList(AX_CMD_LOAD_MAIN_LR);
-        WRITE_COMMAND_ADDRESS(surroundBuffer);
+        __AXWriteToCommandList(7);
+        __AXWriteToCommandList((u16)((u32)sbuffer >> 0x10));
+        __AXWriteToCommandList((u32)sbuffer);
         __AXCommandListCycles += 0x546;
         break;
     case 1:
-        __AXWriteToCommandList(AX_CMD_LOAD_SWAPPED_LR);
-        WRITE_COMMAND_ADDRESS(surroundBuffer);
+        __AXWriteToCommandList(0x11);
+        __AXWriteToCommandList((u16)((u32)sbuffer >> 0x10));
+        __AXWriteToCommandList((u32)sbuffer);
         __AXCommandListCycles += 0x5E6;
         break;
-    case AX_CL_MODE_DPL2:
+    case 2:
         break;
     default:
         ASSERTMSGLINE(193, 0, "Unknown AX mode!");
     }
 
-    address = (u32)__AXGetPBs();
-    __AXWriteToCommandList(AX_CMD_SET_VOICE_LIST);
-    WRITE_COMMAND_ADDRESS(address);
-    __AXWriteToCommandList(AX_CMD_PROCESS_VOICES);
+    data = (u32)__AXGetPBs();
+    __AXWriteToCommandList(2);
+    __AXWriteToCommandList((u16)(data >> 0x10));
+    __AXWriteToCommandList((u16)data);
+    __AXWriteToCommandList(3);
 
-    if (__AXClMode == AX_CL_MODE_DPL2) {
-        __AXGetAuxAInput(&address);
-        if (address != 0) {
-            __AXWriteToCommandList(AX_CMD_SEND_AUX_AND_MIX);
-            WRITE_COMMAND_ADDRESS(address);
-            __AXGetAuxAInputDpl2(&address);
-            WRITE_COMMAND_ADDRESS(address);
-            __AXGetAuxAOutput(&address);
-            WRITE_COMMAND_ADDRESS(address);
-            __AXGetAuxAOutputDpl2R(&address);
-            WRITE_COMMAND_ADDRESS(address);
-            __AXGetAuxAOutputDpl2Ls(&address);
-            WRITE_COMMAND_ADDRESS(address);
-            __AXGetAuxAOutputDpl2Rs(&address);
-            WRITE_COMMAND_ADDRESS(address);
-            __AXCommandListCycles += AX_AUX_MIX_CYCLES;
+    if (__AXClMode == 2) {
+        __AXGetAuxAInput(&data);
+        if (data != 0) {
+            __AXWriteToCommandList(0x13);
+            __AXWriteToCommandList(data >> 0x10);
+            __AXWriteToCommandList((u16)data);
+            __AXGetAuxAInputDpl2(&data);
+            __AXWriteToCommandList(data >> 0x10);
+            __AXWriteToCommandList((u16)data);
+            __AXGetAuxAOutput(&data);
+            __AXWriteToCommandList(data >> 0x10);
+            __AXWriteToCommandList((u16)data);
+            __AXGetAuxAOutputDpl2R(&data);
+            __AXWriteToCommandList(data >> 0x10);
+            __AXWriteToCommandList((u16)data);
+            __AXGetAuxAOutputDpl2Ls(&data);
+            __AXWriteToCommandList(data >> 0x10);
+            __AXWriteToCommandList((u16)data);
+            __AXGetAuxAOutputDpl2Rs(&data);
+            __AXWriteToCommandList(data >> 0x10);
+            __AXWriteToCommandList((u16)data);
+            __AXCommandListCycles += 0xDED;
         }
-        __AXWriteToCommandList(AX_CMD_MIX_AUX_B_LR);
-        __AXGetAuxBForDPL2(&address);
-        WRITE_COMMAND_ADDRESS(address);
-        __AXGetAuxBOutputDPL2(&address);
-        WRITE_COMMAND_ADDRESS(address);
-        __AXCommandListCycles += AX_AUX_MIX_CYCLES;
+        __AXWriteToCommandList(0x10);
+        __AXGetAuxBForDPL2(&data);
+        __AXWriteToCommandList(data >> 0x10);
+        __AXWriteToCommandList((u16)data);
+        __AXGetAuxBOutputDPL2(&data);
+        __AXWriteToCommandList(data >> 0x10);
+        __AXWriteToCommandList((u16)data);
+        __AXCommandListCycles += 0xDED;
     } else {
-        __AXGetAuxAInput(&address);
+        __AXGetAuxAInput(&data);
 
-        if (address != 0) {
-            __AXWriteToCommandList(AX_CMD_MIX_AUX_A);
-            WRITE_COMMAND_ADDRESS(address);
-            __AXGetAuxAOutput(&address);
-            WRITE_COMMAND_ADDRESS(address);
-            __AXCommandListCycles += AX_AUX_MIX_CYCLES;
+        if (data != 0) {
+            __AXWriteToCommandList(4);
+            __AXWriteToCommandList((u16)(data >> 0x10));
+            __AXWriteToCommandList((u16)data);
+            __AXGetAuxAOutput(&data);
+            __AXWriteToCommandList((u16)(data >> 0x10));
+            __AXWriteToCommandList((u16)data);
+            __AXCommandListCycles += 0xDED;
         }
 
-        __AXGetAuxBInput(&address);
-        if (address != 0) {
-            __AXWriteToCommandList(AX_CMD_MIX_AUX_B);
-            __AXCommandListCycles += AX_AUX_MIX_CYCLES;
-            WRITE_COMMAND_ADDRESS(address);
-            __AXGetAuxBOutput(&address);
-            WRITE_COMMAND_ADDRESS(address);
+        __AXGetAuxBInput(&data);
+        if (data != 0) {
+            __AXWriteToCommandList(5);
+            __AXCommandListCycles += 0xDED;
+            __AXWriteToCommandList((u16)(data >> 0x10));
+            __AXWriteToCommandList((u16)data);
+            __AXGetAuxBOutput(&data);
+            __AXWriteToCommandList((u16)(data >> 0x10));
+            __AXWriteToCommandList((u16)data);
         }
     }
 
     if (__AXCompressor) {
-        __AXWriteToCommandList(AX_CMD_COMPRESS);
-        __AXWriteToCommandList(AX_COMPRESSOR_THRESHOLD);
-        __AXWriteToCommandList(AX_COMPRESSOR_RELEASE_STAGES);
-        WRITE_COMMAND_ADDRESS(__AXCompressorTable);
+        __AXWriteToCommandList(0x12);
+        __AXWriteToCommandList(0x8000);
+        __AXWriteToCommandList(0xA);
+        __AXWriteToCommandList((u32)__AXCompressorTable >> 0x10);
+        __AXWriteToCommandList((u32)__AXCompressorTable);
         __AXCommandListCycles += 0xBB8;
     }
-
-    __AXWriteToCommandList(AX_CMD_OUTPUT);
-    WRITE_COMMAND_ADDRESS(surroundBuffer);
-    WRITE_COMMAND_ADDRESS(outputBuffer);
+    
+    __AXWriteToCommandList(0xE);
+    __AXWriteToCommandList((u16)((u32)sbuffer >> 0x10));
+    __AXWriteToCommandList((u32)sbuffer);
+    __AXWriteToCommandList((u16)((u32)buffer >> 0x10));
+    __AXWriteToCommandList((u32)buffer);
     __AXCommandListCycles += 0x2710;
-    __AXWriteToCommandList(AX_CMD_END);
+    __AXWriteToCommandList(0xF);
     __AXCommandListCycles += 2;
-    DCFlushRange(commandListStart, sizeof(__AXCommandList[0]));
+    DCFlushRange(pCommandList, 0x300);
 }
-
-#undef WRITE_COMMAND_ADDRESS
 
 /**
  * @note Address: 0x801780F8
@@ -184,7 +171,7 @@ void __AXClInit(void) {
     ASSERTLINE(339, ((u32)&__AXCommandList[1][0] & 0x1F) == 0);
     __AXClMode = 0;
     __AXCommandListPosition = 0;
-    __AXClWrite = __AXCommandList[0];
+    __AXClWrite = (void*)&__AXCommandList;
     __AXCompressor = 1;
 }
 

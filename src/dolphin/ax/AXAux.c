@@ -3,22 +3,11 @@
 
 #include "__ax.h"
 
-#define AX_AUX_BUFFER_COUNT      3
-#define AX_AUX_DPL2_BUFFER_COUNT 2
+static s32 __AXBufferAuxA[3][480] ATTRIBUTE_ALIGN(32);
+static s32 __AXBufferAuxB[3][480] ATTRIBUTE_ALIGN(32);
 
-#define AX_AUX_CHANNEL_COUNT    3
-#define AX_AUX_LEFT_OFFSET      0
-#define AX_AUX_RIGHT_OFFSET     AX_SAMPLES_PER_FRAME
-#define AX_AUX_SURROUND_OFFSET  (2 * AX_SAMPLES_PER_FRAME)
-
-/* Each frame holds consecutive left, right, and surround sample planes. */
-typedef s32 AXAuxFrame[AX_AUX_CHANNEL_COUNT * AX_SAMPLES_PER_FRAME];
-
-static AXAuxFrame __AXBufferAuxA[AX_AUX_BUFFER_COUNT] ATTRIBUTE_ALIGN(32);
-static AXAuxFrame __AXBufferAuxB[AX_AUX_BUFFER_COUNT] ATTRIBUTE_ALIGN(32);
-
-static AXAuxCallback __AXCallbackAuxA;
-static AXAuxCallback __AXCallbackAuxB;
+static void (* __AXCallbackAuxA)(void*, void*);
+static void (* __AXCallbackAuxB)(void*, void*);
 static void* __AXContextAuxA;
 static void* __AXContextAuxB;
 static s32* __AXAuxADspWrite;
@@ -45,21 +34,20 @@ void __AXAuxInit(void) {
 #endif
     __AXCallbackAuxA = NULL;
     __AXCallbackAuxB = NULL;
-    __AXContextAuxA = NULL;
-    __AXContextAuxB = NULL;
+    __AXContextAuxA = 0;
+    __AXContextAuxB = 0;
     __AXAuxDspWritePosition = 0;
     __AXAuxDspReadPosition = 1;
     __AXAuxDspWritePositionDpl2 = 0;
     __AXAuxDspReadPositionDpl2 = 1;
     __AXAuxCpuReadWritePosition = 2;
 
-    /* Only the first frame is cleared when the cursors are initialized. */
-    pA = __AXBufferAuxA[0];
-    pB = __AXBufferAuxB[0];
+    pA = (s32*)&__AXBufferAuxA;
+    pB = (s32*)&__AXBufferAuxB;
 
-    for (i = 0; i < (int)(sizeof(AXAuxFrame) / sizeof(s32)); i++) {
-        *pA++ = 0;
-        *pB++ = 0;
+    for (i = 0; i < 480; i++) {
+        *(pA) = 0; pA++;
+        *(pB) = 0; pB++;
     }
 }
 
@@ -81,7 +69,7 @@ void __AXAuxQuit(void) {
  */
 void __AXGetAuxAInput(u32* p) {
     if (__AXCallbackAuxA) {
-        *p = (u32)&__AXBufferAuxA[__AXAuxDspWritePosition][AX_AUX_LEFT_OFFSET];
+        *p = (u32)&__AXBufferAuxA[__AXAuxDspWritePosition][0];
     } else {
         *p = 0;
     }
@@ -92,7 +80,7 @@ void __AXGetAuxAInput(u32* p) {
  * @note Size: 0x20
  */
 void __AXGetAuxAInputDpl2(u32* p) {
-    *p = (u32)&__AXBufferAuxB[__AXAuxDspWritePosition][AX_AUX_SURROUND_OFFSET];
+    *p = (u32)&__AXBufferAuxB[__AXAuxDspWritePosition][320];
 }
 
 /**
@@ -100,7 +88,7 @@ void __AXGetAuxAInputDpl2(u32* p) {
  * @note Size: 0x1C
  */
 void __AXGetAuxAOutput(u32* p) {
-    *p = (u32)&__AXBufferAuxA[__AXAuxDspReadPosition][AX_AUX_LEFT_OFFSET];
+    *p = (u32)&__AXBufferAuxA[__AXAuxDspReadPosition][0];
 }
 
 /**
@@ -108,7 +96,7 @@ void __AXGetAuxAOutput(u32* p) {
  * @note Size: 0x20
  */
 void __AXGetAuxAOutputDpl2R(u32* p) {
-    *p = (u32)&__AXBufferAuxA[__AXAuxDspReadPosition][AX_AUX_RIGHT_OFFSET];
+    *p = (u32)&__AXBufferAuxA[__AXAuxDspReadPosition][160];
 }
 
 /**
@@ -116,7 +104,7 @@ void __AXGetAuxAOutputDpl2R(u32* p) {
  * @note Size: 0x20
  */
 void __AXGetAuxAOutputDpl2Ls(u32* p) {
-    *p = (u32)&__AXBufferAuxA[__AXAuxDspReadPosition][AX_AUX_SURROUND_OFFSET];
+    *p = (u32)&__AXBufferAuxA[__AXAuxDspReadPosition][320];
 }
 
 /**
@@ -124,7 +112,7 @@ void __AXGetAuxAOutputDpl2Ls(u32* p) {
  * @note Size: 0x20
  */
 void __AXGetAuxAOutputDpl2Rs(u32* p) {
-    *p = (u32)&__AXBufferAuxB[__AXAuxDspReadPosition][AX_AUX_SURROUND_OFFSET];
+    *p = (u32)&__AXBufferAuxB[__AXAuxDspReadPosition][320];
 }
 
 /**
@@ -133,7 +121,7 @@ void __AXGetAuxAOutputDpl2Rs(u32* p) {
  */
 void __AXGetAuxBInput(u32* p) {
     if (__AXCallbackAuxB) {
-        *p = (u32)&__AXBufferAuxB[__AXAuxDspWritePosition][AX_AUX_LEFT_OFFSET];
+        *p = (u32)&__AXBufferAuxB[__AXAuxDspWritePosition][0];
     } else {
         *p = 0;
     }
@@ -144,7 +132,7 @@ void __AXGetAuxBInput(u32* p) {
  * @note Size: 0x1C
  */
 void __AXGetAuxBOutput(u32* p) {
-    *p = (u32)&__AXBufferAuxB[__AXAuxDspReadPosition][AX_AUX_LEFT_OFFSET];
+    *p = (u32)&__AXBufferAuxB[__AXAuxDspReadPosition][0];
 }
 
 /**
@@ -152,7 +140,7 @@ void __AXGetAuxBOutput(u32* p) {
  * @note Size: 0x1C
  */
 void __AXGetAuxBForDPL2(u32* p) {
-    *p = (u32)&__AXBufferAuxB[__AXAuxDspWritePositionDpl2][AX_AUX_LEFT_OFFSET];
+    *p = (u32)&__AXBufferAuxB[__AXAuxDspWritePositionDpl2][0];
 }
 
 /**
@@ -160,7 +148,7 @@ void __AXGetAuxBForDPL2(u32* p) {
  * @note Size: 0x1C
  */
 void __AXGetAuxBOutputDPL2(u32* p) {
-    *p = (u32)&__AXBufferAuxB[__AXAuxDspReadPositionDpl2][AX_AUX_LEFT_OFFSET];
+    *p = (u32)&__AXBufferAuxB[__AXAuxDspReadPositionDpl2][0];
 }
 
 /**
@@ -168,72 +156,72 @@ void __AXGetAuxBOutputDPL2(u32* p) {
  * @note Size: 0x23C
  */
 void __AXProcessAux(void) {
-    __AXAuxADspWrite = &__AXBufferAuxA[__AXAuxDspWritePosition][AX_AUX_LEFT_OFFSET];
-    __AXAuxADspRead = &__AXBufferAuxA[__AXAuxDspReadPosition][AX_AUX_LEFT_OFFSET];
-    __AXAuxBDspWrite = &__AXBufferAuxB[__AXAuxDspWritePosition][AX_AUX_LEFT_OFFSET];
-    __AXAuxBDspRead = &__AXBufferAuxB[__AXAuxDspReadPosition][AX_AUX_LEFT_OFFSET];
+    __AXAuxADspWrite = &__AXBufferAuxA[__AXAuxDspWritePosition][0];
+    __AXAuxADspRead = &__AXBufferAuxA[__AXAuxDspReadPosition][0];
+    __AXAuxBDspWrite = &__AXBufferAuxB[__AXAuxDspWritePosition][0];
+    __AXAuxBDspRead = &__AXBufferAuxB[__AXAuxDspReadPosition][0];
 
     if (__AXCallbackAuxA) {
-        if (__AXClMode == AX_CL_MODE_DPL2) {
+        if (__AXClMode == 2) {
             AX_AUX_DATA_DPL2 auxData;
-            auxData.channels.left = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][AX_AUX_LEFT_OFFSET];
-            auxData.channels.right = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][AX_AUX_RIGHT_OFFSET];
-            auxData.channels.surround = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][AX_AUX_SURROUND_OFFSET];
-            auxData.rightSurround = &__AXBufferAuxB[__AXAuxCpuReadWritePosition][AX_AUX_SURROUND_OFFSET];
-            DCInvalidateRange(auxData.channels.left, sizeof(AXAuxFrame));
-            DCInvalidateRange(auxData.rightSurround, AX_SAMPLES_PER_FRAME * sizeof(*auxData.rightSurround));
-            __AXCallbackAuxA(&auxData, __AXContextAuxA);
-            DCFlushRangeNoSync(auxData.channels.left, sizeof(AXAuxFrame));
-            DCFlushRangeNoSync(auxData.rightSurround, AX_SAMPLES_PER_FRAME * sizeof(*auxData.rightSurround));
+            auxData.l = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][0];
+            auxData.r = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][160];
+            auxData.ls = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][320];
+            auxData.rs = &__AXBufferAuxB[__AXAuxCpuReadWritePosition][320];
+            DCInvalidateRange(auxData.l, 0x780);
+            DCInvalidateRange(auxData.rs, 0x280);
+            __AXCallbackAuxA(&auxData.l, __AXContextAuxA);
+            DCFlushRangeNoSync(auxData.l, 0x780);
+            DCFlushRangeNoSync(auxData.rs, 0x280);
         } else {
             AX_AUX_DATA auxData;
-            auxData.left = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][AX_AUX_LEFT_OFFSET];
-            auxData.right = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][AX_AUX_RIGHT_OFFSET];
-            auxData.surround = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][AX_AUX_SURROUND_OFFSET];
-            DCInvalidateRange(auxData.left, sizeof(AXAuxFrame));
-            __AXCallbackAuxA(&auxData, __AXContextAuxA);
-            DCFlushRangeNoSync(auxData.left, sizeof(AXAuxFrame));
-        }
+            auxData.l = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][0];
+            auxData.r = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][160];
+            auxData.s = &__AXBufferAuxA[__AXAuxCpuReadWritePosition][320];
+            DCInvalidateRange(auxData.l, 0x780);
+            __AXCallbackAuxA(&auxData.l, __AXContextAuxA);
+            DCFlushRangeNoSync(auxData.l, 0x780);
+        }        
     }
 
-    if (__AXCallbackAuxB && __AXClMode != AX_CL_MODE_DPL2) {
+    if (__AXCallbackAuxB && __AXClMode != 2) {
         AX_AUX_DATA auxData;
-        auxData.left = &__AXBufferAuxB[__AXAuxCpuReadWritePosition][AX_AUX_LEFT_OFFSET];
-        auxData.right = &__AXBufferAuxB[__AXAuxCpuReadWritePosition][AX_AUX_RIGHT_OFFSET];
-        auxData.surround = &__AXBufferAuxB[__AXAuxCpuReadWritePosition][AX_AUX_SURROUND_OFFSET];
-        DCInvalidateRange(auxData.left, sizeof(AXAuxFrame));
-        __AXCallbackAuxB(&auxData, __AXContextAuxB);
-        DCFlushRangeNoSync(auxData.left, sizeof(AXAuxFrame));
+        auxData.l = &__AXBufferAuxB[__AXAuxCpuReadWritePosition][0];
+        auxData.r = &__AXBufferAuxB[__AXAuxCpuReadWritePosition][160];
+        auxData.s = &__AXBufferAuxB[__AXAuxCpuReadWritePosition][320];
+        DCInvalidateRange(auxData.l, 0x780);
+        __AXCallbackAuxB(&auxData.l, __AXContextAuxB);
+        DCFlushRangeNoSync(auxData.l, 0x780);
     }
 
     __AXAuxDspWritePosition += 1;
-    __AXAuxDspWritePosition %= AX_AUX_BUFFER_COUNT;
+    __AXAuxDspWritePosition %= 3;
     __AXAuxDspReadPosition += 1;
-    __AXAuxDspReadPosition %= AX_AUX_BUFFER_COUNT;
+    __AXAuxDspReadPosition %= 3;
 
     __AXAuxDspWritePositionDpl2 += 1;
-    __AXAuxDspWritePositionDpl2 %= AX_AUX_DPL2_BUFFER_COUNT;
+    __AXAuxDspWritePositionDpl2 &= 1;
     __AXAuxDspReadPositionDpl2 += 1;
-    __AXAuxDspReadPositionDpl2 %= AX_AUX_DPL2_BUFFER_COUNT;
+    __AXAuxDspReadPositionDpl2 &= 1;
 
     __AXAuxCpuReadWritePosition += 1;
-    __AXAuxCpuReadWritePosition %= AX_AUX_BUFFER_COUNT;
+    __AXAuxCpuReadWritePosition %= 3;
 }
 
 /**
  * @note Address: 0x801779EC
  * @note Size: 0xC
  */
-void AXRegisterAuxACallback(AXAuxCallback callback, void* context) {
+void AXRegisterAuxACallback(void (*callback)(void*, void*), void* context) {
     __AXCallbackAuxA = callback;
-    __AXContextAuxA = context;
+    __AXContextAuxA = context;    
 }
 
 /**
  * @note Address: 0x801779F8
  * @note Size: 0xC
  */
-void AXRegisterAuxBCallback(AXAuxCallback callback, void* context) {
+void AXRegisterAuxBCallback(void (*callback)(void*, void*), void* context) {
     __AXCallbackAuxB = callback;
-    __AXContextAuxB = context;
+    __AXContextAuxB = context;    
 }

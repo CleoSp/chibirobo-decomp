@@ -3,8 +3,8 @@
 #include "stdio.h"
 
 char* __strerror(int errnum, char* str);
-#define BYTE_HIGH_BITS 0x80808080u
-#define ZERO_BYTE_BIAS 0xFEFEFEFFu
+#define K1 0x80808080
+#define K2 0xFEFEFEFF
 
 #define set_char_map(map, ch) map[(u8)(ch) >> 3] |= (1 << ((ch) & 7))
 #define tst_char_map(map, ch) (map[(u8)(ch) >> 3] & (1 << ((ch) & 7)))
@@ -30,59 +30,53 @@ size_t(strlen)(const char* str)
  */
 char*(strcpy)(char* dst, const char* src)
 {
-	u8* destBytes;
-	const u8* sourceBytes;
-	u32* destWords;
-	const u32* sourceWords;
-	u32 word, zeroProbe, align;
+	register u8 *destb, *fromb;
+	register u32 w, t, align;
 
-	sourceBytes = (const u8*)src;
-	destBytes = (u8*)dst;
+	fromb = (u8*)src;
+	destb = (u8*)dst;
 
-	if ((align = ((int)sourceBytes & 3)) != ((int)destBytes & 3)) {
+	if ((align = ((int)fromb & 3)) != ((int)destb & 3)) {
 		goto bytecopy;
 	}
 
 	if (align) {
-		if ((*destBytes = *sourceBytes) == 0)
+		if ((*destb = *fromb) == 0)
 			return (dst);
 		for (align = 3 - align; align; align--) {
-			if ((*(++destBytes) = *(++sourceBytes)) == 0)
+			if ((*(++destb) = *(++fromb)) == 0)
 				return (dst);
 		}
-		++destBytes;
-		++sourceBytes;
+		++destb;
+		++fromb;
 	}
 
-	// Test for a possible NUL before copying an entire word.
-	sourceWords = (const u32*)sourceBytes;
-	word = *sourceWords;
+	w = *((int*)(fromb));
 
-	zeroProbe = word + ZERO_BYTE_BIAS;
+	t = w + K2;
 
-	zeroProbe &= BYTE_HIGH_BITS;
-	if (zeroProbe)
+	t &= K1;
+	if (t)
 		goto bytecopy;
-	destWords = (u32*)destBytes - 1;
+	--((int*)(destb));
 
 	do {
-		*++destWords = word;
-		word = *++sourceWords;
+		*(++((int*)(destb))) = w;
+		w                    = *(++((int*)(fromb)));
 
-		zeroProbe = word + ZERO_BYTE_BIAS;
-		zeroProbe &= BYTE_HIGH_BITS;
-		if (zeroProbe)
+		t = w + K2;
+		t &= K1;
+		if (t)
 			goto adjust;
 	} while (1);
 
 adjust:
-	destBytes = (u8*)(destWords + 1);
-	sourceBytes = (const u8*)sourceWords;
+	++((int*)(destb));
 bytecopy:
-	if ((*destBytes = *sourceBytes) == 0)
+	if ((*destb = *fromb) == 0)
 		return dst;
 	do {
-		if ((*(++destBytes) = *(++sourceBytes)) == 0)
+		if ((*(++destb) = *(++fromb)) == 0)
 			return dst;
 	} while (1);
 
@@ -131,37 +125,46 @@ char* strcat(char* dst, const char* src)
 }
 
 /**
+ * @note Address: N/A
+ * @note Size: 0x4C
+ */
+void strncat(void)
+{
+	// UNUSED FUNCTION
+}
+
+/**
  * @note Address: 0x80158D30
  * @note Size: 0x128
  */
 int strcmp(const char* str1, const char* str2)
 {
-	const u8* left = (const u8*)str1;
-	const u8* right = (const u8*)str2;
-	const u32* leftWords;
-	const u32* rightWords;
-	u32 align, leftValue, rightValue, zeroProbe;
+	// bless metrowerks for this implementation
 
-	leftValue = *left;
-	rightValue = *right;
-	if (leftValue - rightValue) {
-		return (leftValue - rightValue);
+	register u8* left  = (u8*)str1;
+	register u8* right = (u8*)str2;
+	u32 align, l1, r1, x;
+
+	l1 = *left;
+	r1 = *right;
+	if (l1 - r1) {
+		return (l1 - r1);
 	}
 
 	if ((align = ((int)left & 3)) != ((int)right & 3)) {
 		goto bytecopy;
 	}
 	if (align) {
-		if (leftValue == 0) {
+		if (l1 == 0) {
 			return 0;
 		}
 		for (align = 3 - align; align; align--) {
-			leftValue = *(++left);
-			rightValue = *(++right);
-			if (leftValue - rightValue) {
-				return (leftValue - rightValue);
+			l1 = *(++left);
+			r1 = *(++right);
+			if (l1 - r1) {
+				return (l1 - r1);
 			}
-			if (leftValue == 0) {
+			if (l1 == 0) {
 				return 0;
 			}
 		}
@@ -169,45 +172,41 @@ int strcmp(const char* str1, const char* str2)
 		right++;
 	}
 
-	leftWords = (const u32*)left;
-	rightWords = (const u32*)right;
-	leftValue = *leftWords;
-	rightValue = *rightWords;
-	zeroProbe = leftValue + ZERO_BYTE_BIAS;
-	if (zeroProbe & BYTE_HIGH_BITS) {
+	l1 = *(int*)left;
+	r1 = *(int*)right;
+	x  = l1 + K2;
+	if (x & K1) {
 		goto adjust;
 	}
-	while (leftValue == rightValue) {
-		leftValue = *++leftWords;
-		rightValue = *++rightWords;
-		zeroProbe = leftValue + ZERO_BYTE_BIAS;
-		if (zeroProbe & BYTE_HIGH_BITS) {
+	while (l1 == r1) {
+		l1 = *(++((int*)(left)));
+		r1 = *(++((int*)(right)));
+		x  = l1 + K2;
+		if (x & K1) {
 			goto adjust;
 		}
 	}
-	if (leftValue > rightValue)
+	if (l1 > r1)
 		return 1;
 	return -1;
 
 adjust:
-	left = (const u8*)leftWords;
-	right = (const u8*)rightWords;
-	leftValue = *left;
-	rightValue = *right;
-	if (leftValue - rightValue) {
-		return (leftValue - rightValue);
+	l1 = *left;
+	r1 = *right;
+	if (l1 - r1) {
+		return (l1 - r1);
 	}
 bytecopy:
-	if (leftValue == 0) {
+	if (l1 == 0) {
 		return 0;
 	}
 	do {
-		leftValue = *(++left);
-		rightValue = *(++right);
-		if (leftValue - rightValue) {
-			return (leftValue - rightValue);
+		l1 = *(++left);
+		r1 = *(++right);
+		if (l1 - r1) {
+			return (l1 - r1);
 		}
-		if (leftValue == 0) {
+		if (l1 == 0) {
 			return 0;
 		}
 	} while (1);
@@ -252,6 +251,24 @@ char* strchr(const char* str, int chr)
 
 /**
  * @note Address: N/A
+ * @note Size: 0x20
+ */
+void strcoll(void)
+{
+	// UNUSED FUNCTION
+}
+
+/**
+ * @note Address: N/A
+ * @note Size: 0x80
+ */
+void strxfrm(void)
+{
+	// UNUSED FUNCTION
+}
+
+/**
+ * @note Address: N/A
  * @note Size: 0x48
  */
 char* strrchr(const char* str, int chr)
@@ -269,6 +286,33 @@ char* strrchr(const char* str, int chr)
 		return ((char*)q);
 
 	return (c ? 0 : (char*)p);
+}
+
+/**
+ * @note Address: N/A
+ * @note Size: 0xD4
+ */
+void strpbrk(void)
+{
+	// UNUSED FUNCTION
+}
+
+/**
+ * @note Address: N/A
+ * @note Size: 0xD0
+ */
+void strspn(void)
+{
+	// UNUSED FUNCTION
+}
+
+/**
+ * @note Address: N/A
+ * @note Size: 0xD0
+ */
+void strcspn(void)
+{
+	// UNUSED FUNCTION
 }
 
 /**
@@ -319,6 +363,15 @@ char* strtok(char* str, const char* set)
 	s  = n + 1;
 	*n = 0;
 	return (char*)p;
+}
+
+/**
+ * @note Address: N/A
+ * @note Size: 0x68
+ */
+void strstr(void)
+{
+	// UNUSED FUNCTION
 }
 
 /**

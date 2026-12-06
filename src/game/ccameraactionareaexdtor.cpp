@@ -9,7 +9,10 @@ CCameraActionAreaEx::~CCameraActionAreaEx()
 {
 }
 
-// 0x80138230
+/**
+ * @note Address: 0x80138230
+ * @note Size: 0x54
+ */
 CamAreaSlot::~CamAreaSlot()
 {
 }

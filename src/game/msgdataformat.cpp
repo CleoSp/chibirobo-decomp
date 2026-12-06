@@ -1,5 +1,7 @@
+#include "game/evt.h"
+#include "game/hsd_jobj.h"
 #include "game/cgame.h"
-#include "game/cfont.h"
+#include "game/ut.h"
 #include "game/msg.h"
 #include <stdio.h>
 #include <string.h>
@@ -9,20 +11,13 @@ struct MessageFormatBuffers {
 	char text[128];
 };
 
-static inline void CopyMessageBytes(u8*& dst, u8*& src, int length)
+extern "C" void CMsgData_Format(u8* output, u8* input, MsgFormatArgs* args)
 {
-	for (int i = 0; i < length; ++i)
-		*dst++ = *src++;
-}
-
-/**
- * @note Address: 0x800869AC
- * @note Size: 0x578
- */
-void CMsgData::Format(u8* script, MsgFormatArgs* args)
-{
-	u8* src = script;
-	u8* dst = mText;
+#if !defined(VERSION_JP)
+	const u8 japaneseLanguage = 6;
+#endif
+	u8* src = input;
+	u8* dst = output;
 	MessageFormatBuffers buffers;
 	BOOL done = FALSE;
 	while (!done) {
@@ -31,7 +26,7 @@ void CMsgData::Format(u8* script, MsgFormatArgs* args)
 			*dst = 0;
 			done = TRUE;
 			break;
-		case MSG_CODE_FORMAT: { // %fmt% inline format; 'z' makes it wide, "'" groups digits
+		case MSG_CODE_FORMAT: { // z requests full-width text, and an apostrophe groups digits.
 			char* out = buffers.format;
 			bool wide = false;
 #if !defined(VERSION_JP)
@@ -70,7 +65,7 @@ void CMsgData::Format(u8* script, MsgFormatArgs* args)
 			if (grouped) {
 				char separator = ',';
 #if defined(VERSION_PAL)
-				switch (gGame.mLanguage) {
+				switch (lbl_8025C400.mLanguage) {
 				case 1:
 				case 2:
 				case 3:
@@ -87,7 +82,7 @@ void CMsgData::Format(u8* script, MsgFormatArgs* args)
 #endif
 				s32 len = strlen(buffers.text);
 #if defined(VERSION_PAL)
-				u8 lang = gGame.mLanguage;
+				u8 lang = lbl_8025C400.mLanguage;
 #endif
 				s32 i, count;
 				for (i = 0, count = 0; i < len; ++i, ++count) {
@@ -101,13 +96,14 @@ void CMsgData::Format(u8* script, MsgFormatArgs* args)
 					}
 					buffers.format[count + 1] = 0;
 				}
-				// an empty value leaves the format string in the scratch buffer
+				// When the formatted value is empty, retail reverses the format string left in the scratch buffer.
 				count = strlen(buffers.format);
 				for (i = 0; i < count; ++i)
 					buffers.text[i] = buffers.format[(count - 1) - i];
 				buffers.text[count] = 0;
+				strcpy((char*)dst, buffers.text);
 			}
-			if (wide && gGame.mLanguage == 6)
+			if (wide && lbl_8025C400.mLanguage == japaneseLanguage)
 				strcpy((char*)dst, ConvertHalfWidthToFullWidthSJIS(buffers.text, NULL));
 			else
 				strcpy((char*)dst, buffers.text);
@@ -118,7 +114,7 @@ void CMsgData::Format(u8* script, MsgFormatArgs* args)
 		case MSG_CODE_NEWLINE:
 		case MSG_CODE_NEWLINE_VT:
 		case MSG_CODE_STAY:
-			CopyMessageBytes(dst, src, 1);
+			*dst++ = *src++;
 			break;
 		case MSG_CODE_SPEED:
 		case MSG_CODE_WAIT:
@@ -128,43 +124,75 @@ void CMsgData::Format(u8* script, MsgFormatArgs* args)
 		case MSG_CODE_LAYOUT:
 		case MSG_CODE_ICON:
 		case MSG_CODE_CENTER:
-			CopyMessageBytes(dst, src, 2);
+			for (int i = 0; i < 2; ++i) {
+				*dst++ = *src++;
+			}
 			break;
 		case MSG_CODE_ROTATE:
 		case MSG_CODE_QUESTION:
-			CopyMessageBytes(dst, src, 3);
+			for (int i = 0; i < 3; ++i) {
+				*dst++ = *src++;
+			}
 			break;
 		case MSG_CODE_SCALE:
-			CopyMessageBytes(dst, src, 5);
+			for (int i = 0; i < 5; ++i) {
+				*dst++ = *src++;
+			}
 			break;
 		case MSG_CODE_SHAKE:
 		case MSG_CODE_NUM_INPUT:
-			CopyMessageBytes(dst, src, 4);
+			for (int i = 0; i < 4; ++i) {
+				*dst++ = *src++;
+			}
 			break;
 		case MSG_CODE_DEFAULT:
-			CopyMessageBytes(dst, src, 6);
+			for (int i = 0; i < 6; ++i) {
+				*dst++ = *src++;
+			}
 			break;
 		case MSG_CODE_ANIM:
-			CopyMessageBytes(dst, src, 8);
+			for (int i = 0; i < 8; ++i) {
+				*dst++ = *src++;
+			}
 			break;
 		case MSG_CODE_SFX:
-			CopyMessageBytes(dst, src, 6);
-			if (dst[-1] == MSG_SFX_FADE_OUT || dst[-1] == MSG_SFX_FADE_IN)
-				CopyMessageBytes(dst, src, 2);
-			else if (dst[-1] == MSG_SFX_FADE)
-				CopyMessageBytes(dst, src, 3);
+			for (int i = 0; i < 6; ++i) {
+				*dst++ = *src++;
+			}
+			if (dst[-1] == MSG_SFX_FADE_OUT || dst[-1] == MSG_SFX_FADE_IN) {
+				for (int i = 0; i < 2; ++i) {
+					*dst++ = *src++;
+				}
+			} else if (dst[-1] == MSG_SFX_FADE) {
+				for (int i = 0; i < 3; ++i) {
+					*dst++ = *src++;
+				}
+			}
 			break;
 		case MSG_CODE_RGBA:
-			CopyMessageBytes(dst, src, 5);
+			for (int i = 0; i < 5; ++i) {
+				*dst++ = *src++;
+			}
 			break;
-		default:
+		default: {
 #if defined(VERSION_JP)
-			if (IsSjisLead(*src)) {
+			const bool useShiftJis = true;
 #else
-			if (gGame.mLanguage == 6 && IsSjisLead(*src)) {
+			const bool useShiftJis = lbl_8025C400.mLanguage == japaneseLanguage;
 #endif
-				CopyMessageBytes(dst, src, 2);
-			} else if (*src == '$') { // '$' becomes '"' ('/' in Japan)
+			if (useShiftJis) {
+				const unsigned int byte = *src;
+				u8 lead                 = FALSE;
+				if ((byte >= 0x81 && byte <= 0x9F) || (byte >= 0xE0 && byte <= 0xFC))
+					lead = TRUE;
+				if (lead) {
+					for (int i = 0; i < 2; ++i) {
+						*dst++ = *src++;
+					}
+					break;
+				}
+			}
+			if (*src == '$') { // '$' becomes '"' ('/' in Japan)
 				++src;
 #if defined(VERSION_JP)
 				*dst++ = '/';
@@ -174,6 +202,8 @@ void CMsgData::Format(u8* script, MsgFormatArgs* args)
 			} else {
 				*dst++ = *src++;
 			}
+			break;
+		}
 		}
 	}
 }

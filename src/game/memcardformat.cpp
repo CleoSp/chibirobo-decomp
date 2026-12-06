@@ -1,4 +1,3 @@
-#include "Dolphin/mtx.h"
 #include "game/ccard.h"
 #include "game/memcard.h"
 #include "game/cthread.h"
@@ -8,9 +7,9 @@
  * @note Address: 0x80088848
  * @note Size: 0x58
  */
-extern "C" void PollMemoryCardWorker(Memcard* card)
+extern "C" void fn_80088848(Memcard* card)
 {
-	if (card->mBusy && OSIsThreadTerminated(&gMemoryCardThread.mThread)) // the busy flag clears when the worker exits
+	if (card->mBusy && OSIsThreadTerminated(&gMemoryCardThread.mThread))
 		card->mBusy = FALSE;
 }
 
@@ -18,7 +17,7 @@ extern "C" void PollMemoryCardWorker(Memcard* card)
  * @note Address: 0x800888A0
  * @note Size: 0x278
  */
-extern "C" BOOL DeleteMemoryCardSaveFile(Memcard* card, s32 channel, s32 file)
+extern "C" BOOL fn_800888A0(Memcard* card, s32 channel, s32 file)
 {
 	if (card->Probe(channel))
 		return TRUE;
@@ -28,9 +27,12 @@ extern "C" BOOL DeleteMemoryCardSaveFile(Memcard* card, s32 channel, s32 file)
 	sprintf(name, gSaveFileNameFormat, file);
 	if (card->Delete(name))
 		return TRUE;
-	if (card->Unmount())
+	card->mState = 3;
+	card->mCard.UnmountEx();
+	card->LogResult();
+	if (card->mCard.mResult != CARD_RESULT_READY)
 		return TRUE;
-	card->mState = Memcard::Idle;
+	card->mState = 0;
 	return FALSE;
 }
 
@@ -38,10 +40,10 @@ extern "C" BOOL DeleteMemoryCardSaveFile(Memcard* card, s32 channel, s32 file)
  * @note Address: 0x80088B18
  * @note Size: 0x34
  */
-extern "C" void* DeleteMemoryCardSaveThread(void* arg)
+extern "C" void* fn_80088B18(void* arg)
 {
 	MemcardJob* job = (MemcardJob*)arg;
-	DeleteMemoryCardSaveFile(job->mCard, job->mChannel, job->mFile);
+	fn_800888A0(job->mCard, job->mChannel, job->mFile);
 	return NULL;
 }
 
@@ -49,15 +51,15 @@ extern "C" void* DeleteMemoryCardSaveThread(void* arg)
  * @note Address: 0x80088B4C
  * @note Size: 0xAC
  */
-extern "C" BOOL StartMemoryCardSaveDeletion(Memcard* card, s32 channel, s32 file, BOOL log)
+extern "C" BOOL fn_80088B4C(Memcard* card, s32 channel, s32 file, BOOL log)
 {
-	if (card->mBusy) // one job at a time
+	if (card->mBusy)
 		return FALSE;
 	card->mLog          = log;
 	card->mJob.mCard    = card;
 	card->mJob.mChannel = channel;
 	card->mJob.mFile    = file;
-	gMemoryCardThread.Start(DeleteMemoryCardSaveThread, &card->mJob, gMemoryCardThreadStack, sizeof(gMemoryCardThreadStack));
+	gMemoryCardThread.Start(fn_80088B18, &card->mJob, gMemoryCardThreadStack, sizeof(gMemoryCardThreadStack));
 	card->mBusy = TRUE;
 	return TRUE;
 }
@@ -66,14 +68,14 @@ extern "C" BOOL StartMemoryCardSaveDeletion(Memcard* card, s32 channel, s32 file
  * @note Address: 0x80088BF8
  * @note Size: 0x250
  */
-extern "C" BOOL CheckAndFormatMemoryCard(Memcard* card, s32 channel)
+extern "C" BOOL fn_80088BF8(Memcard* card, s32 channel)
 {
 	if (card->Probe(channel))
 		return TRUE;
 	if (card->Mount(channel, FALSE)) {
 		switch (card->mCard.mResult) {
 		case CARD_RESULT_BROKEN:
-		case CARD_RESULT_ENCODING: // a broken or wrong-encoding card gets reformatted
+		case CARD_RESULT_ENCODING:
 			if (card->Format())
 				return TRUE;
 			break;
@@ -82,9 +84,12 @@ extern "C" BOOL CheckAndFormatMemoryCard(Memcard* card, s32 channel)
 			return TRUE;
 		}
 	}
-	if (card->Unmount())
+	card->mState = 3;
+	card->mCard.UnmountEx();
+	card->LogResult();
+	if (card->mCard.mResult != CARD_RESULT_READY)
 		return TRUE;
-	card->mState = Memcard::Idle;
+	card->mState = 0;
 	return FALSE;
 }
 
@@ -92,10 +97,10 @@ extern "C" BOOL CheckAndFormatMemoryCard(Memcard* card, s32 channel)
  * @note Address: 0x80088E48
  * @note Size: 0x30
  */
-extern "C" void* CheckAndFormatMemoryCardThread(void* arg)
+extern "C" void* fn_80088E48(void* arg)
 {
 	MemcardJob* job = (MemcardJob*)arg;
-	CheckAndFormatMemoryCard(job->mCard, job->mChannel);
+	fn_80088BF8(job->mCard, job->mChannel);
 	return NULL;
 }
 
@@ -103,14 +108,14 @@ extern "C" void* CheckAndFormatMemoryCardThread(void* arg)
  * @note Address: 0x80088E78
  * @note Size: 0xA8
  */
-extern "C" BOOL StartMemoryCardFormatCheck(Memcard* card, s32 channel, BOOL log)
+extern "C" BOOL fn_80088E78(Memcard* card, s32 channel, BOOL log)
 {
 	if (card->mBusy)
 		return FALSE;
 	card->mLog          = log;
 	card->mJob.mCard    = card;
 	card->mJob.mChannel = channel;
-	gMemoryCardThread.Start(CheckAndFormatMemoryCardThread, &card->mJob, gMemoryCardThreadStack, sizeof(gMemoryCardThreadStack));
+	gMemoryCardThread.Start(fn_80088E48, &card->mJob, gMemoryCardThreadStack, sizeof(gMemoryCardThreadStack));
 	card->mBusy = TRUE;
 	return TRUE;
 }

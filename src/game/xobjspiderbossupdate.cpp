@@ -13,39 +13,40 @@ static inline void SetPosAndTarget(CObjVec* vec, const Vec& value)
  * @note Address: 0x80105D58
  * @note Size: 0x2A8
  */
-// UpdateObject, the update
-void XObjSpiderBoss::UpdateObject(u32 frames)
+// vfA4, the update
+extern "C" void fn_80105D58(XObjSpiderBoss* spider, u32 frames)
 {
-	if (gGame.mStatus.mFlags & 0x400ULL) {
-		Vec& move = gGame.GetPlayer()->_158C4;
+	CPad pad(0); // retail does this
+	if (lbl_8025C400.mStatus.mFlags & 0x400ULL) {
+		Vec& move = lbl_8025C400.mPlayer->_158C4;
 		move.x    = 0.0f;
 		move.y    = 0.0f;
 		move.z    = 0.0f;
 		return;
 	}
-	if (mPoolIndex == 0) {
-		UpdateSpiderCoinBounces(NULL, frames);
+	if (spider->_258 == 0) {
+		fn_800EA780(&lbl_8065B2E8, frames);
 	}
-	if (!(mStatus.mFlags & 0x10000ULL) && mState != 1) {
+	if (!(spider->mStatus.mFlags & 0x10000ULL) && spider->mState != 1) {
 		return;
 	}
-	UpdateAnimationSounds();
-	UpdateSpiderBossDamage(this, frames);
-	if (!(mSpiderStatus.mFlags & 0x02000000)) {
-		(this->*gSpiderBossStateHandlers[mState])(frames);
+	spider->vf148();
+	fn_8010473C(spider, frames);
+	if (!(spider->mSpiderStatus.mFlags & 0x02000000)) {
+		(spider->*lbl_8022BB7C[spider->mState])(frames);
 		CVec step;
-		if (mSpiderStatus.mFlags & 8) {
-			mMoveTranslate.y += mSpeedY;
+		if (spider->mSpiderStatus.mFlags & 8) {
+			spider->mMoveTranslate.y += spider->mSpeedY;
 		} else {
-			mMoveTranslate.y = mBasePos.y;
+			spider->mMoveTranslate.y = spider->mBasePos.y;
 		}
-		step.x = mSpeed * (f32)sin(mHeading);
-		step.z = mSpeed * (f32)cos(mHeading);
+		step.x = spider->mSpeed * (f32)sin(spider->mHeading);
+		step.z = spider->mSpeed * (f32)cos(spider->mHeading);
 		step.y = 0.0f;
-		SetRotateY(mTargetRotY, mRotSpeed);
-		SetPosAndTarget(&mMoveTranslate, mMoveTranslate + step * (f32)frames);
-		SetPos(mMoveTranslate, 0);
+		spider->SetRotateY(spider->mTargetRotY, spider->mRotSpeed);
+		SetPosAndTarget(&spider->mMoveTranslate, spider->mMoveTranslate + step * (f32)frames);
+		spider->SetPos(spider->mMoveTranslate, 0);
 	}
-	XObj::UpdateObject(frames);
-	UpdateSpiderBossAttachments(this, frames);
+	fn_80090ED4(spider, frames);
+	fn_80103F54(spider, frames);
 }

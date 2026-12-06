@@ -9,13 +9,13 @@
  * @note Address: 0x800E1E60
  * @note Size: 0xD0
  */
-BOOL XObjCoin::LoadFromPlacement(const CoordInfo& info)
+extern "C" BOOL fn_800E1E60(XObjCoin* coin, CoordInfo* info)
 {
-	mPlacementParam1 = info.mPlacement->mParam1;
-	if (IsFlagSet())
+	coin->mPlacementParam1 = info->_00->_2C;
+	if (coin->IsFlagSet())
 		return TRUE;
-	if (XObj::LoadFromPlacement(info)) {
-		mStatus.mFlags |= 0x10000000ULL;
+	if (fn_80091C80(coin, info)) {
+		coin->mStatus.mFlags |= 0x10000000ULL;
 		return TRUE;
 	}
 	return FALSE;
@@ -25,50 +25,20 @@ BOOL XObjCoin::LoadFromPlacement(const CoordInfo& info)
  * @note Address: 0x800E1F30
  * @note Size: 0x1C8
  */
-void XObjCoin::ResetObjectState()
+extern "C" void fn_800E1F30(XObjCoin* coin)
 {
-	XObj::ResetObjectState();
+	fn_800928E8(coin);
 	s32 sign       = rand() & 1 ? 1 : -1;
-	mSpin          = (DEG2RAD * (rand() % 360)) * sign;
-	HSD_AObj* aobj = GetAObj(mJObj);
+	coin->mSpin    = (DEG2RAD * (rand() % 360)) * sign;
+	HSD_AObj* aobj = GetAObj(coin->mJObj);
 	f32 end        = aobj != NULL ? HSD_AObjGetEndFrame(aobj) : 0.0f;
 	if (end > 0.0f) {
-		f32 frame                 = fmod((f32)rand(), end);
-		StagePlacement* placement = mCoord.mPlacement;
-		SetAnim(placement->mStartAnim, TRUE, NULL, NULL, NULL, frame, 1.0f, 1.0f, 10.0f);
+		f32 frame              = fmod((f32)rand(), end);
+		UnkStageObj* placement = coin->mCoord._00;
+		coin->SetAnim(placement->_30, TRUE, NULL, NULL, NULL, frame, 1.0f, 1.0f, 10.0f);
 	}
-	mFade     = 0.0f;
-	mState    = 0;
-	mParam0   = 0;
-	mBouncing = 0;
-}
-
-/**
- * @note Address: 0x800E20F8
- * @note Size: 0x44
- */
-s32 XObjCoin::GetFlagIndex()
-{
-	return GetPlacementFlagIndex(1);
-}
-
-/**
- * @note Address: 0x800E213C
- * @note Size: 0xC0
- */
-BOOL XObjItem::LoadFromPlacement(const CoordInfo& info)
-{
-	BOOL result = XObj::LoadFromPlacement(info);
-	if (result && IsFlagSet())
-		mStatus.mFlags &= ~0x10000ULL;
-	return result;
-}
-
-/**
- * @note Address: 0x800E21FC
- * @note Size: 0x44
- */
-s32 XObjItem::GetFlagIndex()
-{
-	return GetPlacementFlagIndex(0);
+	coin->_98C      = 0.0f;
+	coin->mState    = 0;
+	coin->mParam0   = 0;
+	coin->mBouncing = 0;
 }

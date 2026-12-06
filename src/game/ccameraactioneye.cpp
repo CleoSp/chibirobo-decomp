@@ -1,5 +1,4 @@
 #include "game/ccameraactioneye.h"
-
 #include "game/gmath.h"
 #include "Version.h"
 #include "game/csound.h"
@@ -7,56 +6,100 @@
 #include "game/cgame.h"
 #include "game/xchr.h"
 
-u32 CCameraActionEye::GetCameraFlags()
-{
-	return 0x20019;
+#define EYE_PLAYER lbl_8025C400.mPlayer
+
+extern "C" {
+Vec fn_800A09BC(XObj* player);
 }
 
-void CCameraActionEye::Init()
-{
-}
+// reversed for deferred inlining
+
+/**
+ * @note Address: 0x80147460
+ * @note Size: 0x4
+ */
 
 /**
  * @note Address: 0x80147358
  * @note Size: 0x108
  */
-void CCameraActionEye::Reset()
+void CCameraActionEye::vf14()
 {
-	const f32 restPitch = 0.05235988f;
-	mLook.Set(0.0f, 0.0f, 0.0f);
-	mLook.SetTarget(0.0f, 0.0f, 0.0f);
-	mOverride.Set(0.0f, 0.0f, 0.0f);
-	mLook.mSpeed.Set(0.05f, 0.05f, 0.05f);
+	mLook.x         = 0.0f;
+	mLook.y         = 0.0f;
+	mLook.z         = 0.0f;
+	mLook.mTarget.x = 0.0f;
+	mLook.mTarget.y = 0.0f;
+	mLook.mTarget.z = 0.0f;
+	mLook.mSpeed.x  = 0.0f;
+	mLook.mSpeed.y  = 0.0f;
+	mLook.mSpeed.z  = 0.0f;
+	mOverride.x     = 0.0f;
+	mOverride.y     = 0.0f;
+	mOverride.z     = 0.0f;
+	mLook.mSpeed.x  = 0.05f;
+	mLook.mSpeed.y  = 0.05f;
+	mLook.mSpeed.z  = 0.05f;
 
-	Vec angle = { restPitch, gGame.GetPlayer()->mMoveRotate.y, 0.0f };
+	Vec angle = { 0.05235988f, EYE_PLAYER->mMoveRotate.y, 0.0f };
 	SetAngle(angle);
 	SetDistance(100.0f);
 	SetFov(40.0f);
-
-	mLook.Set(restPitch, 0.0f, 0.0f);
-	mLook.SetTarget(restPitch, 0.0f, 0.0f);
+	mLook.x         = 0.05235988f;
+	mLook.y         = 0.0f;
+	mLook.z         = 0.0f;
+	mLook.mTarget.x = 0.05235988f;
+	mLook.mTarget.y = 0.0f;
+	mLook.mTarget.z = 0.0f;
 }
 
-static bool PlayerCanLook(const XObjChr& player)
+// todo: cleanup
+/**
+ * @note Address: N/A
+ * @note Size: ?
+ */
+inline bool PlayerCanLook()
 {
-	s32 liftState = player.mLift.mState;
-	return (liftState < 7 || liftState > 18) && player.mHang.mState == 0 && player.mJump.mState == 0 && player.mLadder.mState == 0
-	    && player.mRope.mState == 0 && player.mPush.mState == 0 && player.mTumble.mState == 0;
-}
-
-static inline void ClampStick(f32& value)
-{
-	if (value > 0.8f) {
-		value = 0.8f;
-	} else if (value < -0.8f) {
-		value = -0.8f;
+	bool result = false;
+	bool busy   = false;
+	if (EYE_PLAYER->mLift.mState == 7 || EYE_PLAYER->mLift.mState == 8 || EYE_PLAYER->mLift.mState == 9 || EYE_PLAYER->mLift.mState == 10
+	    || EYE_PLAYER->mLift.mState == 11 || EYE_PLAYER->mLift.mState == 12 || EYE_PLAYER->mLift.mState == 13
+	    || EYE_PLAYER->mLift.mState == 14 || EYE_PLAYER->mLift.mState == 15 || EYE_PLAYER->mLift.mState == 16
+	    || EYE_PLAYER->mLift.mState == 17 || EYE_PLAYER->mLift.mState == 18) {
+		busy = true;
 	}
+	if (!busy && EYE_PLAYER->mHang.mState == 0 && EYE_PLAYER->mJump.mState == 0 && EYE_PLAYER->mLadder.mState == 0
+	    && EYE_PLAYER->mRope.mState == 0 && EYE_PLAYER->mPush.mState == 0 && EYE_PLAYER->mTumble.mState == 0) {
+		result = true;
+	}
+	return result;
 }
 
-static void PlayEyeCameraTurnSound()
+// todo: cleanup
+/**
+ * @note Address: N/A
+ * @note Size: ?
+ */
+inline f32 Clamp(f32 x, f32 max, f32 min)
 {
-	if (!IsGameSoundPlaying(&gGame.mSound, 3)) {
-		PlayGameSound(&gGame.mSound, 3, 0xFF);
+	f32 v = x;
+	if (x > max) {
+		v = max;
+	} else if (x < min) {
+		v = min;
+	}
+	return v;
+}
+
+// todo: cleanup
+/**
+ * @note Address: N/A
+ * @note Size: ?
+ */
+inline void PlayTurnSound()
+{
+	if (!fn_8001E6C8((CSound*)&lbl_8025C400.mSound, 3)) {
+		fn_8001E904((CSound*)&lbl_8025C400.mSound, 3, 0xFF);
 	}
 }
 
@@ -66,54 +109,64 @@ static void PlayEyeCameraTurnSound()
  */
 void CCameraActionEye::Update(u32 step)
 {
-	SetEye(GetPlayerFirstPersonEyePosition(gGame.GetPlayer()));
+	SetEye(fn_800A09BC(lbl_8025C400.mPlayer));
 	CPad pad(0);
 
-	if (!(gGame.mStatus.mFlags & 0xC00)) {
-		if (gGame.IsRunning()) {
-			if ((pad.mPad->mTrigger & 0x40) && (pad.mPad->mButton & 0x20) && (gGame.mStatus.mFlags & 0x80000000)) {
-				gGame.mStatus.mFlags ^= 0x200; // toggle the free-look mode
-				if (gGame.mStatus.mFlags & 0x200) {
-					StartScreenWipeColorTransition(&gGame.mRoboeyes, 0x80, 0x80, 0xFF, 0xFF, 0x80, 0x80, 0xFF, 320.0f, 224.0f, 430.0f,
-					                               400.0f, 430.0f, 400.0f, 0.0f, 0xFF, 0);
+	if (!(lbl_8025C400.mStatus.mFlags & 0xC00)) {
+		bool active = false;
+		if (lbl_8025C400.mStatus.mFlags & 1) {
+			if (!(lbl_8025C400.mStatus.mFlags & 0x22)) {
+				bool held = false;
+				if (lbl_8025C400.mDvdStatus != 0 || lbl_8025C400.mPrevDvdStatus != 0) {
+					if (lbl_8025C400.mDiskOk == 0) {
+						held = true;
+					}
+				}
+				if (!held) {
+					active = true;
+				}
+			}
+		}
+		if (active) {
+			if ((pad.mPad->mTrigger & 0x40) && (pad.mPad->mButton & 0x20) && (lbl_8025C400.mStatus.mFlags & 0x80000000)) {
+				lbl_8025C400.mStatus.mFlags ^= 0x200;
+				if (lbl_8025C400.mStatus.mFlags & 0x200) {
+					fn_80023438((CScrnWipe*)lbl_8025C400.mRoboeyes, 0x80, 0x80, 0xFF, 0xFF, 0x80, 0x80, 0xFF, 320.0f, 224.0f, 430.0f,
+					            400.0f, 430.0f, 400.0f, 0.0f, 0xFF, 0);
 				} else {
-					StartScreenWipeColorTransition(&gGame.mRoboeyes, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 320.0f, 224.0f, 430.0f,
-					                               400.0f, 430.0f, 400.0f, 0.0f, 0xFF, 0);
+					fn_80023438((CScrnWipe*)lbl_8025C400.mRoboeyes, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 320.0f, 224.0f, 430.0f,
+					            400.0f, 430.0f, 400.0f, 0.0f, 0xFF, 0);
 				}
 			}
 
 			f32 zoom;
-			if (gGame.mStatus.mFlags & 0x200) { // free-look: the C-stick aims
-				f32 x = pad.mPad->mSubStickX;
-				ClampStick(x);
-				f32 y = pad.mPad->mSubStickY;
-				ClampStick(y);
-				if (gGame.mEvt.mData.mScript != NULL || !PlayerCanLook(*gGame.GetPlayer())) {
-					x = 0.0f;
+			if (lbl_8025C400.mStatus.mFlags & 0x200) {
+				f32 x = Clamp(pad.mPad->mSubStickX, 0.8f, -0.8f);
+				f32 y = Clamp(pad.mPad->mSubStickY, 0.8f, -0.8f);
+				if (lbl_8025C400._5D080 != NULL || !PlayerCanLook()) {
 					y = 0.0f;
+					x = y;
 				}
 				mLook.mTarget.y = -HALF_PI * x;
 				mLook.mTarget.x = -0.87266463f * y;
 			} else {
-				f32 turn = pad.mPad->mStickX;
-				ClampStick(turn);
-				f32 tilt = pad.mPad->mStickY;
-				ClampStick(tilt);
-				if (gGame.mEvt.mData.mScript != NULL || !PlayerCanLook(*gGame.GetPlayer())) {
-					turn = 0.0f;
+				f32 turn = Clamp(pad.mPad->mStickX, 0.8f, -0.8f);
+				f32 tilt = Clamp(pad.mPad->mStickY, 0.8f, -0.8f);
+				if (lbl_8025C400._5D080 != NULL || !PlayerCanLook()) {
 					tilt = 0.0f;
+					turn = tilt;
 				}
 				f32 pitch       = 0.0f;
 				mLook.mTarget.y = 0.0f;
 				if (tilt > 0.0f) {
-					pitch = mLook.x + 0.06981317f * Abs(tilt); // up to 4 degrees per update, scaled by the stick
+					pitch = mLook.x + 0.06981317f * Abs(tilt);
 					if (pitch > 0.87266463f) {
-						pitch = 0.87266463f; // 50 degrees up
+						pitch = 0.87266463f;
 					}
 				} else if (tilt < 0.0f) {
 					pitch = mLook.x - 0.06981317f * Abs(tilt);
 					if (pitch < -0.87266463f) {
-						pitch = -0.87266463f; // 50 degrees down
+						pitch = -0.87266463f;
 					}
 				}
 				if (mOverride.y != 0.0f) {
@@ -123,19 +176,19 @@ void CCameraActionEye::Update(u32 step)
 					if (pitch != 0.0f) {
 						mLook.mTarget.x = pitch;
 						mLook.x         = pitch;
-						PlayEyeCameraTurnSound();
+						PlayTurnSound();
 					}
 				} else {
 					mLook.mTarget.x = mOverride.x;
 				}
-				gGame.GetPlayer()->SetRotationY(gGame.GetPlayer()->mMoveRotate.y - 0.034906585f * turn * step, 0); // 2 degrees per step
+				lbl_8025C400.mPlayer->SetRotationY(EYE_PLAYER->mMoveRotate.y - (2.0f * DEG2RAD) * turn * step, 0);
 
 				zoom = pad.mPad->mSubStickY;
-				if (gGame.mEvt.mData.mScript != NULL || !PlayerCanLook(*gGame.GetPlayer())) {
+				if (lbl_8025C400._5D080 != NULL || !PlayerCanLook()) {
 					zoom = 0.0f;
 				}
 				if (mOverride.z == 0.0f) {
-					mLook.mTarget.z = -30.0f * zoom; // the C-stick zooms the fov
+					mLook.mTarget.z = -30.0f * zoom;
 				} else {
 					mLook.mTarget.z = mOverride.z;
 				}
@@ -147,26 +200,29 @@ void CCameraActionEye::Update(u32 step)
 			mLook.mSpeed.x = speedX;
 			mLook.mSpeed.y = speedY;
 			mLook.mSpeed.z = speedZ;
-			if (57.295776f * speedY > 0.6f || 57.295776f * speedX > 0.6f) { // still turning fast: keep the sound on
-				PlayEyeCameraTurnSound();
+			if (RAD2DEG * speedY > 0.6f || RAD2DEG * speedX > 0.6f) {
+				PlayTurnSound();
 			}
 			mLook.Step(step);
 
 			Vec look = { mLook.x, mLook.y, 0.0f };
-			SetAngle(gGame.GetPlayer()->mMoveRotate + look);
+			SetAngle(EYE_PLAYER->mMoveRotate + look);
 			SetFov(40.0f + mLook.z);
 
-			static f32 sPreviousZoomSpeed = 0.0f;
-			f32 stick                     = pad.mPad->mSubStickY;
-			// Zoom changes kick the blur up so it can decay back to zero.
-			if (!(Abs(speedZ - sPreviousZoomSpeed) < 0.02f)) {
-				gGame.mBlur.mAlpha = 0.8f;
+			static f32 sLastSpeed = 0.0f;
+			f32 stick             = pad.mPad->mSubStickY;
+			if (Abs(speedZ - sLastSpeed) < 0.02f) {
+				lbl_8025C400._4294 = 0.0f;
+				lbl_8025C400._4298 = 0.1f;
+				lbl_8025C400._429C = lbl_8025C400._42A0 = 2.0f * -stick;
+			} else {
+				lbl_8025C400._4290 = 0.8f;
+				lbl_8025C400._4294 = 0.0f;
+				lbl_8025C400._4298 = 0.1f;
+				lbl_8025C400._429C = lbl_8025C400._42A0 = 2.0f * -stick;
 			}
-			gGame.mBlur.mTarget  = 0.0f;
-			gGame.mBlur.mSpeed   = 0.1f;
-			gGame.mBlur.mOffsetY = gGame.mBlur.mOffsetX = 2.0f * -stick;
-			sPreviousZoomSpeed                          = speedZ;
+			sLastSpeed = speedZ;
 		}
 	}
-	gGame.mRoboeyes.mRotation = mAngle.y;
+	lbl_8025C400._41F4 = mAngle.y;
 }

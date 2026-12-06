@@ -1,12 +1,12 @@
 #include "game/xobj.h"
 
-// XObj::ApplyMaterialPresets, the flags go to ApplyJointMaterialPEPresets on every joint
+// XObj::vfD8, the flags go to fn_80091888 on every joint
 /**
  * @note Address: 0x80091C44
  * @note Size: 0x3C
  */
-void XObj::ApplyMaterialPresets(u32* flags)
+extern "C" void fn_80091C44(XObj* object, u32* flags)
 {
-	if (mJObj != NULL)
-		HSD_JObjWalkTree(mJObj, ApplyJointMaterialPEPresets, flags);
+	if (object->mJObj != NULL)
+		HSD_JObjWalkTree(object->mJObj, fn_80091888, (f32**)flags);
 }

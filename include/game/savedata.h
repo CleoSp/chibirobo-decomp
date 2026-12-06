@@ -16,40 +16,20 @@ struct SaveData {
 	u8 mPlayer[0x400];      // _0058
 	u8 mEvtFlags[0x200];    // _0458
 	u8 mEvtVars[0x2000];    // _0658
-	u8 mCoinFlags[0x200];   // _2658
-	u8 mItemFlags[0x200];   // _2858
-	u8 mDustFlags[0x200];   // _2A58
+	u8 mObjects[3][0x200];  // _2658, pools 4, 5 and 17
 	u8 mPlayerRecord[0x48]; // _2C58
 	s32 mSuit;              // _2CA0
 	Vec mPos;               // _2CA4
 	f32 mRotY;              // _2CB0
-	s32 mSpecialSuit;       // _2CB4, XObjChr mSuits.mSpecial, the special suit index used when mSuit is 7
+	s32 _2CB4;              // _2CB4
 	s32 mCameraAction;      // _2CB8
 	Vec mCameraEye;         // _2CBC
 	Vec mCameraInterest;    // _2CC8
 	Vec mCameraAngle;       // _2CD4
 	f32 mCameraDistance;    // _2CE0
 	f32 mCameraFov;         // _2CE4
-	s32 mSquirterLiquid; // _2CE8, XObjChr _158A8: what the squirter holds. Script command 900 sets it with the item tint, a sprayed object
-	                     // runs event 3000 + it, cleared to 0 with the tint when the squirter runs dry
-	s32 mItemTint;       // _2CEC, XObjChr _158AC
-
-	bool HasValidSignature() const { return mHeader.mSignature == SAVE_SIGNATURE; }
-
-	void CalculateChecksum(u32& checksum) const
-	{
-		checksum       = 0;
-		const u8* data = reinterpret_cast<const u8*>(this);
-		for (u32 i = 0; i < sizeof(SaveData); ++i)
-			checksum += *data++;
-	}
-
-	u32 CalculateChecksum() const
-	{
-		u32 checksum;
-		CalculateChecksum(checksum);
-		return checksum;
-	}
+	s32 _2CE8;              // _2CE8
+	s32 _2CEC;              // _2CEC, XObjChr _158AC
 };
 STATIC_ASSERT(sizeof(SaveData) == 0x2CF0);
 
@@ -71,13 +51,9 @@ struct SaveFile {
 };
 STATIC_ASSERT(sizeof(SaveFile) == 0x6000);
 
-extern "C" {
-s32 GetStageNum();
-extern const f32 gMinSaveBattery;
-extern const f32 gMaxSaveBattery;
-}
+extern "C" s32 GetStageNum();
 
-static inline BOOL ValidateSaveHeader(SaveHeader* save)
+static inline BOOL IsValidSave(SaveHeader* save)
 {
 	if (save->mVersion < 0x400)
 		return FALSE;
@@ -95,9 +71,9 @@ static inline BOOL ValidateSaveHeader(SaveHeader* save)
 		return FALSE;
 	if (save->mRank < 0 || save->mRank > 1000000)
 		return FALSE;
-	if (save->mBattery < gMinSaveBattery || save->mBattery > gMaxSaveBattery)
+	if (save->mBattery < 0.0f || save->mBattery > 999.9f)
 		return FALSE;
-	if (save->mMaxBattery < gMinSaveBattery || save->mMaxBattery > gMaxSaveBattery)
+	if (save->mMaxBattery < 0.0f || save->mMaxBattery > 999.9f)
 		return FALSE;
 	if (save->mMoney < 0 || save->mMoney > 99999)
 		return FALSE;

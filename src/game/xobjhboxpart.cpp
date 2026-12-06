@@ -5,37 +5,37 @@
  * @note Address: 0x800E0F40
  * @note Size: 0x4C
  */
-void XObjHBox::Release()
+extern "C" void fn_800E0F40(XObjHBox* box)
 {
-	mPart.mObj.Release();
-	XObj::Release();
-	mLoadState = 0;
+	box->mPart.mObj.Release();
+	fn_800911C0(box);
+	box->mLoadState = 0;
 }
 
 /**
  * @note Address: 0x800E0F8C
  * @note Size: 0x14C
  */
-BOOL XObjHBox::LoadFromPlacement(const CoordInfo& info)
+extern "C" BOOL fn_800E0F8C(XObjHBox* box, CoordInfo* info)
 {
-	switch (mLoadState) {
+	switch (box->mLoadState) {
 	case 0:
-		if (!XObj::LoadFromPlacement(info))
+		if (!fn_80091C80(box, info))
 			break;
-		mEventScript = NULL;
-		++mLoadState;
+		box->_80C = 0;
+		++box->mLoadState;
 		// fall through, the part starts reading right away
 	case 1:
-		if (!mPart.mObj.LoadFromPlacement(CoordInfo(GetSpawnData(36))))
+		if (!box->mPart.mObj.vf9C(CoordInfo(GetSpawnData(36))))
 			break;
-		mPart.mObj.mStatus.mFlags &= ~0x10000ULL;
-		mPart.mObj.SetAnim(1, FALSE, NULL, NULL, NULL, 0.0f, 1.0f, 0.0f, 10.0f);
-		mPart.mObj.SetPos(mMoveTranslate, 0);
-		++mLoadState;
+		box->mPart.mObj.mStatus.mFlags &= ~0x10000ULL;
+		box->mPart.mObj.SetAnim(1, FALSE, NULL, NULL, NULL, 0.0f, 1.0f, 0.0f, 10.0f);
+		box->mPart.mObj.SetPos(box->mMoveTranslate, 0);
+		++box->mLoadState;
 		break;
 	}
-	if (mLoadState > 1) {
-		mLoadState = 0;
+	if (box->mLoadState > 1) {
+		box->mLoadState = 0;
 		return TRUE;
 	}
 	return FALSE;
@@ -45,31 +45,31 @@ BOOL XObjHBox::LoadFromPlacement(const CoordInfo& info)
  * @note Address: 0x800E10D8
  * @note Size: 0x60
  */
-void XObjHBox::ResetObjectState()
+extern "C" void fn_800E10D8(XObjHBox* box)
 {
-	XObj::ResetObjectState();
-	mLoadState = 0;
-	mRing      = 0.0f;
-	mPart.mObj.ResetObjectState();
-	mPart.mHit   = 0.0f;
-	mPart.mRange = 5.0f;
+	fn_800928E8(box);
+	box->mLoadState = 0;
+	box->mRing      = 0.0f;
+	box->mPart.mObj.vf98();
+	box->mPart.mHit   = 0.0f;
+	box->mPart.mRange = 5.0f;
 }
 
 /**
  * @note Address: 0x800E1138
  * @note Size: 0x30
  */
-void XObjHBox::ResetForNewGame()
+extern "C" void fn_800E1138(XObjHBox* box)
 {
-	mPart.mObj.ResetForNewGame();
+	box->mPart.mObj.vf94();
 }
 
 /**
  * @note Address: 0x800E1168
  * @note Size: 0x50
  */
-void XObjHBox::InitializeObject(u32 id)
+extern "C" void fn_800E1168(XObjHBox* box, u32 id)
 {
-	XObj::InitializeObject(id);
-	mPart.mObj.InitializeObject(id);
+	fn_800929C4(box, id);
+	box->mPart.mObj.vf90(id);
 }

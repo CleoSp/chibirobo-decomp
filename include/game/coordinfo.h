@@ -4,80 +4,70 @@
 #include "types.h"
 
 // one 0x38 byte entry of the stage's object placement table
-struct StagePlacement {
-	s32 mObjectId; // _00, the object id, negative ends the table
+struct UnkStageObj {
+	s32 _00;       // _00, the object id, negative ends the table
 	s32 mPos[3];   // _04, in hundredths
-	s32 mRot[3];   // _10, rotation in whole degrees, x y z
+	s32 _10[3];    // _10
 	s32 mScale[3]; // _1C, in hundredths
-	s32 mParam0; // _28, first per-object placement parameter, copied to XObj _25C; GetObjectPlacementParam(obj, 0) returns it (spider mode,
-	             // custom ledge height)
-	s32 mParam1; // _2C, second per-object placement parameter, copied to XObj _260; GetObjectPlacementParam(obj, 1) returns it; coins, dust
-	             // and hbox use it as their collection flag id, the spider as a height offset
-	s32 mStartAnim; // _30, starting anim
-	u32 mFlags;     // _34, flags, 0x80000000 skips the read
+	u8 _28[0x4];   // _28
+	s32 _2C;       // _2C
+	s32 _30;       // _30, starting anim
+	u32 _34;       // _34, flags, 0x80000000 skips the read
 };
-STATIC_ASSERT(sizeof(StagePlacement) == 0x38);
+STATIC_ASSERT(sizeof(UnkStageObj) == 0x38);
 
 // name from __vt__9CoordInfo
 class CoordInfo {
 public:
-	StagePlacement* mPlacement; // _00, the object's entry in the stage placement table
+	UnkStageObj* _00; // _00
 	// _04 vtable
 
-	CoordInfo() { mPlacement = NULL; }
-	CoordInfo(StagePlacement* placement)
-	    : mPlacement(placement)
+	CoordInfo(void* value)
+	    : _00((UnkStageObj*)value)
 	{
 	}
 	virtual ~CoordInfo() { } // _08
 };
 
-// The data for an object kind in objTable or objTableEx.
-struct XObjSource;
+// an entry of objTable or objTableEx, 0x18 bytes. the kind record an object points at
 struct UnkObjData {
-	XObjSource* mSource; // _00
-	u32 mModel;          // _04
-	u32 mFlags;          // _08
-	u32 mShadowSize;     // _0C, shadow size
-	s16 mLookPriority;   // _10
-	s16 mLookRange;      // _12
-	s16 mCategory;       // _14, category, also which pool in XOBJS
-	s16 mItemIndex;      // _16, item index, some callers test it as flags
+	u8 _00[0xC]; // _00
+	u32 _0C;     // _0C, shadow size
+	u8 _10[0x4]; // _10
+	s16 _14;     // _14, category, also which pool in UnkXObjList
+	s16 _16;     // _16, item index, some callers test it as flags
+
+	s16 GetCategory() const { return this != NULL ? _14 : 0; }
+	s16 GetItem() const { return this != NULL ? _16 : 0; }
 };
 STATIC_ASSERT(sizeof(UnkObjData) == 0x18);
-extern "C" UnkObjData* GetObjData(const CoordInfo* info);
+extern "C" UnkObjData* GetObjData(CoordInfo* info);
 
 // todo: cleanup
 inline s32 GetObjDataPool(const UnkObjData* data)
 {
-	return data != NULL ? data->mCategory : 0;
+	return data != NULL ? data->_14 : 0;
 }
 inline s32 GetObjDataFlags(const UnkObjData* data)
 {
-	return data != NULL ? data->mItemIndex : 0;
+	return data != NULL ? data->_16 : 0;
 }
 
 // name from __vt__8AttrInfo
 class AttrInfo {
 public:
-	UnkObjData* mObjData; // _00, the object's data record from GetObjData (source, shadow size, look range, category, item), NULL until set
-	StagePlacement* mPlacement; // _04, the placement CoordInfo points at
+	UnkObjData* _00;  // _00
+	UnkStageObj* _04; // _04, the placement CoordInfo points at
 	// _08 vtable
 
-	AttrInfo() { mObjData = NULL; }
 	AttrInfo(CoordInfo* info)
-	    : mObjData(GetObjData(info))
-	    , mPlacement(info->mPlacement)
-	{
-	}
-	AttrInfo(const CoordInfo& info)
-	    : mObjData(GetObjData(&info))
-	    , mPlacement(info.mPlacement)
+	    : _00(GetObjData(info))
+	    , _04(info->_00)
 	{
 	}
 	virtual ~AttrInfo() { } // _08
 };
 
-extern "C" StagePlacement* GetStagePlacementByIndex(s32 i);
+extern "C" UnkStageObj* GetStagePlacementByIndex(s32 i);
 
 #endif

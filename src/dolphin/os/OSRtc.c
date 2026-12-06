@@ -1,27 +1,9 @@
-#include <cstddef>
 #include <dolphin/exi.h>
 #include <dolphin/os.h>
 
 #include "__os.h"
 
-#define RTC_CHANNEL 0
-#define RTC_DEVICE 1
-#define RTC_CMD_READ 0x20000000U
-#define RTC_CMD_WRITE 0xA0000000U
-#define SRAM_ADDRESS 0x100U
-#define RTC_ADDRESS_SHIFT 6
-
-#define SRAM_CHECKSUM_FIRST (offsetof(OSSram, counterBias) / sizeof(u16))
-#define SRAM_CHECKSUM_END (sizeof(OSSram) / sizeof(u16))
-
-static union {
-    SramControl control;
-    struct {
-        OSSram base;
-        OSSramEx extended;
-    } settings;
-    u16 checksumWords[SRAM_CHECKSUM_END];
-} Scb ATTRIBUTE_ALIGN(DOLPHIN_ALIGNMENT);
+static SramControl Scb ATTRIBUTE_ALIGN(DOLPHIN_ALIGNMENT);
 
 // prototypes
 static int GetRTC(u32* rtc);
@@ -30,7 +12,7 @@ static void WriteSramCallback(s32, OSContext*);
 static int WriteSram(void* buffer, u32 offset, u32 size);
 static void* LockSram(u32 offset);
 static int UnlockSram(int commit, u32 offset);
-static void __OSReadROMCallback(s32 chan, OSContext*);
+static void __OSReadROMCallback(s32 chan);
 
 /**
  * @note Address: N/A
@@ -40,21 +22,21 @@ static int GetRTC(u32* rtc) {
     int err;
     u32 cmd;
 
-    if (EXILock(RTC_CHANNEL, RTC_DEVICE, NULL) == 0) {
+    if (EXILock(0, 1, NULL) == 0) {
         return 0;
     }
-    if (EXISelect(RTC_CHANNEL, RTC_DEVICE, EXI_FREQ_8M) == 0) {
-        EXIUnlock(RTC_CHANNEL);
+    if (EXISelect(0, 1, 3) == 0) {
+        EXIUnlock(0);
         return 0;
     }
-    cmd = RTC_CMD_READ;
+    cmd = 0x20000000;
     err = 0;
-    err |= !EXIImm(RTC_CHANNEL, &cmd, sizeof(cmd), EXI_WRITE, NULL);
-    err |= !EXISync(RTC_CHANNEL);
-    err |= !EXIImm(RTC_CHANNEL, &cmd, sizeof(cmd), EXI_READ, NULL);
-    err |= !EXISync(RTC_CHANNEL);
-    err |= !EXIDeselect(RTC_CHANNEL);
-    EXIUnlock(RTC_CHANNEL);
+    err |= !EXIImm(0, &cmd, 4, 1, 0);
+    err |= !EXISync(0);
+    err |= !EXIImm(0, &cmd, 4, 0, 0);
+    err |= !EXISync(0);
+    err |= !EXIDeselect(0);
+    EXIUnlock(0);
     rtc[0] = cmd;
     return !err;
 }
@@ -92,21 +74,21 @@ int __OSSetRTC(u32 rtc) {
     int err;
     u32 cmd;
 
-    if (EXILock(RTC_CHANNEL, RTC_DEVICE, NULL) == 0) {
+    if (EXILock(0, 1, NULL) == 0) {
         return 0;
     }
-    if (EXISelect(RTC_CHANNEL, RTC_DEVICE, EXI_FREQ_8M) == 0) {
-        EXIUnlock(RTC_CHANNEL);
+    if (EXISelect(0, 1, 3) == 0) {
+        EXIUnlock(0);
         return 0;
     }
-    cmd = RTC_CMD_WRITE;
+    cmd = 0xA0000000;
     err = 0;
-    err |= !EXIImm(RTC_CHANNEL, &cmd, sizeof(cmd), EXI_WRITE, NULL);
-    err |= !EXISync(RTC_CHANNEL);
-    err |= !EXIImm(RTC_CHANNEL, &rtc, sizeof(rtc), EXI_WRITE, NULL);
-    err |= !EXISync(RTC_CHANNEL);
-    err |= !EXIDeselect(RTC_CHANNEL);
-    EXIUnlock(RTC_CHANNEL);
+    err |= !EXIImm(0, &cmd, 4, 1, 0);
+    err |= !EXISync(0);
+    err |= !EXIImm(0, &rtc, 4, 1, 0);
+    err |= !EXISync(0);
+    err |= !EXIDeselect(0);
+    EXIUnlock(0);
     return !err;
 }
 
@@ -119,21 +101,21 @@ static int ReadSram(void* buffer) {
     u32 cmd;
 
     DCInvalidateRange(buffer, SRAM_SIZE);
-    if (!EXILock(RTC_CHANNEL, RTC_DEVICE, NULL)) {
+    if (!EXILock(0, 1, NULL) ) {
         return 0;
     }
-    if (!EXISelect(RTC_CHANNEL, RTC_DEVICE, EXI_FREQ_8M)) {
-        EXIUnlock(RTC_CHANNEL);
+    if (!EXISelect(0, 1, 3)) {
+        EXIUnlock(0);
         return 0;
     }
-    cmd = RTC_CMD_READ | SRAM_ADDRESS;
+    cmd = 0x20000100;
     err = 0;
-    err |= !EXIImm(RTC_CHANNEL, &cmd, sizeof(cmd), EXI_WRITE, NULL);
-    err |= !EXISync(RTC_CHANNEL);
-    err |= !EXIDma(RTC_CHANNEL, buffer, SRAM_SIZE, EXI_READ, NULL);
-    err |= !EXISync(RTC_CHANNEL);
-    err |= !EXIDeselect(RTC_CHANNEL);
-    EXIUnlock(RTC_CHANNEL);
+    err |= !EXIImm(0, &cmd, 4, 1, 0);
+    err |= !EXISync(0);
+    err |= !EXIDma(0, buffer, SRAM_SIZE, 0, NULL);
+    err |= !EXISync(0);
+    err |= !EXIDeselect(0);
+    EXIUnlock(0);
     return !err;
 }
 
@@ -142,12 +124,12 @@ static int ReadSram(void* buffer) {
  * @note Size: 0x60
  */
 static void WriteSramCallback(s32, OSContext*) {
-    ASSERTLINE(258, !Scb.control.locked);
-    Scb.control.sync = WriteSram(&Scb.control.sram[Scb.control.offset], Scb.control.offset, SRAM_SIZE - Scb.control.offset);
-    if (Scb.control.sync != 0) {
-        Scb.control.offset = SRAM_SIZE;
+    ASSERTLINE(258, !Scb.locked);
+    Scb.sync = WriteSram(&Scb.sram[Scb.offset], Scb.offset, SRAM_SIZE - Scb.offset);
+    if (Scb.sync != 0) {
+        Scb.offset = SRAM_SIZE;
     }
-    ASSERTLINE(264, Scb.control.sync);
+    ASSERTLINE(264, Scb.sync);
 }
 
 /**
@@ -158,21 +140,21 @@ static int WriteSram(void* buffer, u32 offset, u32 size) {
     int err;
     u32 cmd;
 
-    if (!EXILock(RTC_CHANNEL, RTC_DEVICE, WriteSramCallback)) {
+    if (!EXILock(0, 1, WriteSramCallback)) {
         return 0;
     }
-    if (!EXISelect(RTC_CHANNEL, RTC_DEVICE, EXI_FREQ_8M)) {
-        EXIUnlock(RTC_CHANNEL);
+    if (!EXISelect(0, 1, 3)) {
+        EXIUnlock(0);
         return 0;
     }
-    offset <<= RTC_ADDRESS_SHIFT;
-    cmd = RTC_CMD_WRITE | (SRAM_ADDRESS + offset);
+    offset <<= 6;
+    cmd = ((offset + 0x100) | 0xA0000000);
     err = 0;
-    err |= !EXIImm(RTC_CHANNEL, &cmd, sizeof(cmd), EXI_WRITE, NULL);
-    err |= !EXISync(RTC_CHANNEL);
-    err |= !EXIImmEx(RTC_CHANNEL, buffer, size, EXI_WRITE);
-    err |= !EXIDeselect(RTC_CHANNEL);
-    EXIUnlock(RTC_CHANNEL);
+    err |= !EXIImm(0, &cmd, 4, 1, 0);
+    err |= !EXISync(0);
+    err |= !EXIImmEx(0, buffer, size, 1);
+    err |= !EXIDeselect(0);
+    EXIUnlock(0);
     return !err;
 }
 
@@ -181,10 +163,10 @@ static int WriteSram(void* buffer, u32 offset, u32 size) {
  * @note Size: 0x13C
  */
 void __OSInitSram(void) {
-    Scb.control.locked = Scb.control.enabled = FALSE;
-    Scb.control.sync = ReadSram(Scb.control.sram);
-    ASSERTLINE(318, Scb.control.sync);
-    Scb.control.offset = SRAM_SIZE;
+    Scb.locked = Scb.enabled = FALSE;
+    Scb.sync = ReadSram(&Scb);
+    ASSERTLINE(318, Scb.sync);
+    Scb.offset = SRAM_SIZE;
 
     OSSetGbsMode(OSGetGbsMode());
 }
@@ -197,14 +179,14 @@ static void* LockSram(u32 offset) {
     BOOL enabled;
 
     enabled = OSDisableInterrupts();
-    ASSERTLINE(341, !Scb.control.locked);
-    if (Scb.control.locked) {
+    ASSERTLINE(341, !Scb.locked);
+    if (Scb.locked) {
         OSRestoreInterrupts(enabled);
         return NULL;
     }
-    Scb.control.enabled = enabled;
-    Scb.control.locked = TRUE;
-    return (u8*)&Scb.settings + offset;
+    Scb.enabled = enabled;
+    Scb.locked = TRUE;
+    return &Scb.sram[offset];
 }
 
 /**
@@ -230,39 +212,39 @@ OSSramEx* __OSLockSramEx(void) {
 static int UnlockSram(int commit, u32 offset) {
     u16* p;
 
-    ASSERTLINE(375, Scb.control.locked);
+    ASSERTLINE(375, Scb.locked);
     if (commit != 0) {
         if (offset == 0) {
-            OSSram* sram = &Scb.settings.base;
+            OSSram* sram  = (OSSram*)Scb.sram;
             if (2u < (sram->flags & 3)) {
                 sram->flags &= ~3;
             }
 
             sram->checkSum = sram->checkSumInv = 0;
-            for (p = Scb.checksumWords + SRAM_CHECKSUM_FIRST; p < Scb.checksumWords + SRAM_CHECKSUM_END; p++) {
+            for(p = (u16*)&sram->counterBias; p < ((u16*)&Scb.sram[0x14]); p++) {
                 sram->checkSum += *p;
                 sram->checkSumInv += ~(*p);
             }
         }
-        if (offset < Scb.control.offset) {
-            Scb.control.offset = offset;
+        if (offset < Scb.offset) {
+            Scb.offset = offset;
         }
 
-        if (Scb.control.offset <= sizeof(OSSram)) {
-            OSSramEx* sram = &Scb.settings.extended;
+        if (Scb.offset <= 0x14) {
+            OSSramEx* sram = (OSSramEx*)(Scb.sram + sizeof(OSSram));
             if (((u32)sram->gbs & 0x7c00) == 0x5000 || ((u32)sram->gbs & 0xc0) == 0xc0) {
                 sram->gbs = 0;
             }
         }
 
-        Scb.control.sync = WriteSram(&Scb.control.sram[Scb.control.offset], Scb.control.offset, SRAM_SIZE - Scb.control.offset);
-        if (Scb.control.sync != 0) {
-            Scb.control.offset = SRAM_SIZE;
+        Scb.sync = WriteSram(&Scb.sram[Scb.offset], Scb.offset, SRAM_SIZE - Scb.offset);
+        if (Scb.sync != 0) {
+            Scb.offset = SRAM_SIZE;
         }
     }
-    Scb.control.locked = FALSE;
-    OSRestoreInterrupts(Scb.control.enabled);
-    return Scb.control.sync;
+    Scb.locked = FALSE;
+    OSRestoreInterrupts(Scb.enabled);
+    return Scb.sync;
 }
 
 /**
@@ -270,7 +252,7 @@ static int UnlockSram(int commit, u32 offset) {
  * @note Size: 0x24
  */
 int __OSUnlockSram(int commit) {
-    return UnlockSram(commit, 0);
+    UnlockSram(commit, 0);
 }
 
 /**
@@ -286,7 +268,7 @@ int __OSUnlockSramEx(int commit) {
  * @note Size: 0x10
  */
 int __OSSyncSram(void) {
-    return Scb.control.sync;
+    return Scb.sync;
 }
 
 /**
@@ -298,14 +280,15 @@ int __OSCheckSram(void) {
     u16 checkSum;
     u16 checkSumInv;
     OSSram* sram;
+    int unused;
 
-    ASSERTLINE(466, Scb.control.locked);
+    ASSERTLINE(466, Scb.locked);
 
     checkSum = checkSumInv = 0;
 
-    sram = &Scb.settings.base;
+    sram = (OSSram*)Scb.sram;
 
-    for (p = Scb.checksumWords + SRAM_CHECKSUM_FIRST; p < Scb.checksumWords + SRAM_CHECKSUM_END; p++) {
+    for (p = (void*)&sram->counterBias; p < (u16*)&Scb.sram[0x14]; p++) {
         checkSum += *p;
         checkSumInv += ~(*p);
     }
@@ -323,21 +306,21 @@ int __OSReadROM(void * buffer, s32 length, s32 offset) {
 
     ASSERTLINE(497, length <= 1024);
     DCInvalidateRange(buffer, length);
-    if (EXILock(RTC_CHANNEL, RTC_DEVICE, NULL) == 0) {
+    if (EXILock(0, 1, NULL) == 0) {
         return 0;
     }
-    if (EXISelect(RTC_CHANNEL, RTC_DEVICE, EXI_FREQ_8M) == 0) {
-        EXIUnlock(RTC_CHANNEL);
+    if (EXISelect(0, 1, 3) == 0) {
+        EXIUnlock(0);
         return 0;
     }
-    cmd = (u32)offset << RTC_ADDRESS_SHIFT;
+    cmd = offset << 6;
     err = 0;
-    err |= !EXIImm(RTC_CHANNEL, &cmd, sizeof(cmd), EXI_WRITE, NULL);
-    err |= !EXISync(RTC_CHANNEL);
-    err |= !EXIDma(RTC_CHANNEL, buffer, length, EXI_READ, NULL);
-    err |= !EXISync(RTC_CHANNEL);
-    err |= !EXIDeselect(RTC_CHANNEL);
-    EXIUnlock(RTC_CHANNEL);
+    err |= !EXIImm(0, &cmd, 4, 1, 0);
+    err |= !EXISync(0);
+    err |= !EXIDma(0, buffer, length, 0, NULL);
+    err |= !EXISync(0);
+    err |= !EXIDeselect(0);
+    EXIUnlock(0);
     return !err;
 }
 
@@ -345,14 +328,14 @@ int __OSReadROM(void * buffer, s32 length, s32 offset) {
  * @note Address: N/A
  * @note Size: ?
  */
-static void __OSReadROMCallback(s32 chan, OSContext*) {
-    void (*callback)(void);
+static void __OSReadROMCallback(s32 chan) {
+    void (*callback)();
 
     EXIDeselect(chan);
     EXIUnlock(chan);
-    callback = Scb.control.callback;
+    callback = Scb.callback;
     if (callback) {
-        Scb.control.callback = NULL;
+        Scb.callback = NULL;
         callback();
     }
 }
@@ -361,26 +344,26 @@ static void __OSReadROMCallback(s32 chan, OSContext*) {
  * @note Address: N/A
  * @note Size: ?
  */
-int __OSReadROMAsync(void* buffer, s32 length, s32 offset, void (*callback)(void)) {
+int __OSReadROMAsync(void* buffer, s32 length, s32 offset, void (*callback)()) {
     int err;
     u32 cmd;
 
     ASSERTLINE(556, length <= 1024);
     ASSERTLINE(557, callback);
     DCInvalidateRange(buffer, length);
-    Scb.control.callback = callback;
-    if (EXILock(RTC_CHANNEL, RTC_DEVICE, NULL) == 0) {
+    Scb.callback = callback;
+    if (EXILock(0, 1, NULL) == 0) {
         return 0;
     }
-    if (EXISelect(RTC_CHANNEL, RTC_DEVICE, EXI_FREQ_8M) == 0) {
-        EXIUnlock(RTC_CHANNEL);
+    if (EXISelect(0, 1, 3) == 0) {
+        EXIUnlock(0);
         return 0;
     }
-    cmd = (u32)offset << RTC_ADDRESS_SHIFT;
+    cmd = offset << 6;
     err = 0;
-    err |= !EXIImm(RTC_CHANNEL, &cmd, sizeof(cmd), EXI_WRITE, NULL);
-    err |= !EXISync(RTC_CHANNEL);
-    err |= !EXIDma(RTC_CHANNEL, buffer, length, EXI_READ, __OSReadROMCallback);
+    err |= !EXIImm(0, &cmd, 4, 1, 0);
+    err |= !EXISync(0);
+    err |= !EXIDma(0, buffer, length, 0, (void*)__OSReadROMCallback);
     return !err;
 }
 
@@ -402,19 +385,18 @@ u32 OSGetSoundMode(void) {
  */
 void OSSetSoundMode(u32 mode) {
     OSSram* sram;
-    u8 currentFlags;
-    u32 modeBit;
+    int unused;
 
     ASSERTLINE(617, mode == OS_SOUND_MODE_MONO || mode == OS_SOUND_MODE_STEREO);
-    modeBit = (mode << 2) & 4;
+    mode *= 4;
+    mode &= 4;
     sram = __OSLockSram();
-    currentFlags = sram->flags & 4;
-    if (modeBit == currentFlags) {
+    if (mode == (sram->flags & 4)) {
         __OSUnlockSram(0);
         return;
     }
     sram->flags &= 0xFFFFFFFB;
-    sram->flags |= modeBit;
+    sram->flags |= mode;
     __OSUnlockSram(1);
 }
 
@@ -437,23 +419,24 @@ u32 OSGetProgressiveMode(void) {
  * @note Size: 0xA4
  */
 void OSSetProgressiveMode(u32 on) {
+#if !DEBUG
+    u32 padding[1];
+#endif
     OSSram* sram;
-    u8 currentFlags;
-    u32 modeBit;
 
     ASSERTLINE(670, on == OS_PROGRESSIVE_MODE_OFF || on == OS_PROGRESSIVE_MODE_ON);
 
-    modeBit = (on << 7) & 0x80;
+    on <<= 7;
+    on &= 0x80;
 
     sram = __OSLockSram();
-    currentFlags = sram->flags & 0x80;
-    if (modeBit == currentFlags) {
+    if (on == (sram->flags & 0x80)) {
         __OSUnlockSram(FALSE);
         return;
     }
 
     sram->flags &= ~0x80;
-    sram->flags |= modeBit;
+    sram->flags |= on;
     __OSUnlockSram(TRUE);
 }
 
@@ -480,7 +463,7 @@ u32 OSGetVideoMode(void) {
  */
 void OSSetVideoMode(u32 mode) {
     OSSram* sram;
-    u8 currentMode;
+    int unused;
 
     ASSERTLINE(731, OS_VIDEO_MODE_NTSC <= mode && mode <= OS_VIDEO_MODE_MPAL);
 
@@ -490,8 +473,7 @@ void OSSetVideoMode(u32 mode) {
 
     sram = __OSLockSram();
 
-    currentMode = sram->flags & 3;
-    if (mode == currentMode) {
+    if (mode == (sram->flags & 3)) {
         __OSUnlockSram(0);
         return;
     }
@@ -518,10 +500,9 @@ u8 OSGetLanguage(void) {
  */
 void OSSetLanguage(u8 language) {
     OSSram* sram = __OSLockSram();
-    u32 currentLanguage;
+    int unused;
 
-    currentLanguage = sram->language;
-    if (language == currentLanguage) {
+    if (language == sram->language) {
         __OSUnlockSram(0);
         return;
     }
@@ -546,12 +527,11 @@ u8 __OSGetBootMode(void) {
  */
 void __OSSetBootMode(u8 ntd) {
     OSSram* sram;
-    u32 currentMode;
+    int unused;
 
     ntd &= 0x80;
     sram = __OSLockSram();
-    currentMode = sram->ntd & 0x80U;
-    if (ntd == currentMode) {
+    if (ntd == (sram->ntd & 0x80U)) {
         __OSUnlockSram(0);
         return;
     }
@@ -579,20 +559,21 @@ u32 OSGetEuRgb60Mode(void) {
  * @note Size: ?
  */
 void OSSetEuRgb60Mode(u32 on) {
+#if !DEBUG
+    u32 padding[1];
+#endif
     OSSram* sram;
-    u8 currentFlags;
-    u32 modeBit;
 
     ASSERTLINE(895, on == OS_EURGB60_OFF || on == OS_EURGB60_ON);
-    modeBit = (on << 6) & 0x40;
+    on <<= 6;
+    on &= 0x40;
 
     sram = __OSLockSram();
-    currentFlags = sram->ntd & 0x40;
-    if (modeBit == currentFlags) {
+    if (on == (sram->ntd & 0x40)) {
         __OSUnlockSram(0);
     } else {
         sram->ntd &= ~0x40;
-        sram->ntd |= modeBit;
+        sram->ntd |= on;
         __OSUnlockSram(1);
     }
 }
@@ -647,7 +628,9 @@ u16 OSGetGbsMode(void) {
  * @note Size: 0xB8
  */
 void OSSetGbsMode(u16 mode) {
-    u16 currentMode;
+#if !DEBUG
+    u32 padding[1];
+#endif
     OSSramEx* sram;
 
     if (((u32)mode & 0x7c00) == 0x5000 || ((u32)mode & 0xc0) == 0xc0) {
@@ -656,8 +639,7 @@ void OSSetGbsMode(u16 mode) {
 
     sram = __OSLockSramEx();
 
-    currentMode = sram->gbs;
-    if (mode == currentMode) {
+    if (mode == sram->gbs) {
         __OSUnlockSramEx(FALSE);
         return;
     }

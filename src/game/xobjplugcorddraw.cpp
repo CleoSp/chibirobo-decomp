@@ -13,20 +13,25 @@ extern "C" {
  * @note Address: 0x800DA68C
  * @note Size: 0x354
  */
-extern "C" void DrawPlugCordSegments(XObjPlugCord* cord, Mtx view, f32 scaleX, f32 scaleY, f32 scaleZ)
+extern "C" void fn_800DA68C(XObjPlugCord* cord, Mtx view, f32 scaleX, f32 scaleY, f32 scaleZ)
 {
 	CGs* graphics = CaptureGraphics();
-	SetGsColorUpdate(graphics->mCurRenderMode, (cord->mFlags & XObjPlugCord::UpdateColor) != 0);
-	SetGsAlphaUpdate(graphics->mCurRenderMode, (cord->mFlags & XObjPlugCord::UpdateAlpha) != 0);
-	SetGsDestinationAlpha(graphics->mCurRenderMode, (cord->mFlags & XObjPlugCord::SetDestinationAlpha) != 0, cord->mAlpha);
-	SetGsDepthMode(graphics->mCurRenderMode, 1, 3, 1);
-	SetGsBlendMode(graphics->mCurRenderMode, 1, 4, 5, 15);
+	fn_8019B648(graphics->mCurRenderMode, cord->mFlags & 1);
+	fn_8019B5D0(graphics->mCurRenderMode, (cord->mFlags >> 1) & 1);
+	fn_8019B3E8(graphics->mCurRenderMode, (cord->mFlags >> 2) & 1, cord->mAlpha);
+	fn_8019B464(graphics->mCurRenderMode, 1, 3, 1);
+	fn_8019B56C(graphics->mCurRenderMode, 1, 4, 5, 15);
 	FlushCaptureGraphics(graphics);
-	MtxPtr selectedView = view != NULL ? view : gGame.mGs.mCamera->mViewMtx;
+	f32(*selectedView)[4];
+	if (view == NULL)
+		selectedView = ((CGs*)lbl_8025C400.mGs)->mCamera->mViewMtx;
+	else
+		selectedView = view;
 	Mtx combined, local;
 	Vec scale, rotation, position;
+	s32 i   = 0;
 	scale.x = scale.y = cord->mWidth;
-	for (s32 i = 0; i < cord->mCount - 2; ++i) {
+	for (; i < cord->mCount - 2; i++) {
 		CVec* current = &cord->mPoints[i].mPos;
 		CVec* next    = &cord->mPoints[i + 1].mPos;
 		f32 x         = next->x - current->x;
@@ -41,6 +46,7 @@ extern "C" void DrawPlugCordSegments(XObjPlugCord* cord, Mtx view, f32 scaleX, f
 		scale.z       = 0.5f * PSVECDistance(current, next);
 		HSD_MtxSRT(local, &scale, &rotation, &position, NULL);
 		PSMTXConcat(selectedView, local, combined);
-		DrawGsCylinderWithMatrix(&gGame.mGs, combined, cord->mColor, 6);
+		fn_80196C28((CGs*)lbl_8025C400.mGs, combined, cord->mColor, 6);
 	}
+	scale.z = 0.9f * cord->mWidth;
 }

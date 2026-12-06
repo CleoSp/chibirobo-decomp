@@ -6,18 +6,18 @@
  * @note Address: 0x80015C54
  * @note Size: 0x10
  */
-f32 CCameraActionAreaExM::GetBaseFov()
+extern "C" f32 fn_80015C54(CCameraActionAreaExM* action)
 {
-	return gCameraAreaState.mBaseFov;
+	return gCameraAreaState._10;
 }
 
 /**
  * @note Address: 0x80015C64
  * @note Size: 0x10
  */
-s32 CCameraActionAreaExM::GetZoomLevel()
+extern "C" s32 fn_80015C64(CCameraActionAreaExM* action)
 {
-	return gCameraAreaState.mZoomLevel;
+	return gCameraAreaState._14;
 }
 
 /**
@@ -26,14 +26,14 @@ s32 CCameraActionAreaExM::GetZoomLevel()
  */
 void CCameraActionAreaExM::SetZoomLevel(s32 mode)
 {
-	gCameraAreaState.mZoomLevel = mode;
+	gCameraAreaState._14 = mode;
 }
 
 /**
  * @note Address: 0x80015C84
  * @note Size: 0x44
  */
-s32 CCameraActionAreaExM::FindAreaContainingPoint(Vec pos)
+extern "C" s32 fn_80015C84(CCameraActionAreaExM* action, const Vec& pos)
 {
-	return FindFirstCameraAreaContainingPoint(&gCameraAreaState, pos);
+	return fn_801374F4(&gCameraAreaState, pos);
 }

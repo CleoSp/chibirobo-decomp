@@ -1,17 +1,13 @@
 #ifndef _psinterpret_h_
 #define _psinterpret_h_
 
-#include <sysdolphin/particle.h>
+#include <dolphin/types.h>
 
-#ifdef __cplusplus
-extern "C" {
-#endif
+#include <sysdolphin/forward.h>
 
-HSD_Particle* psInterpretParticle0(HSD_Particle* pp, HSD_Particle* prev);
-void psInterpretParticles(u32 flags);
-
-#ifdef __cplusplus
-}
-#endif
+u16 kar_psinterpret__near_80430270(void);
+void kar_psinterpret__near_80430394(s16 linkNo);
+void kar_psinterpret__near_8043051c(void);
+void kar_psinterpret__near_8043070c(HSD_Generator* gen);
 
 #endif

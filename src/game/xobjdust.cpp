@@ -2,29 +2,31 @@
 extern "C" {
 #include <dolphin/mtx/vec.h>
 }
-#include "game/xobjevent.h"
+#include "game/cgame.h"
 #include "game/xchr.h"
 #include "game/gmath.h"
 #include "game/hsd_cobj.h"
 #include <stdlib.h>
+#include "game/evt.h"
+#include "game/xobjchr.h"
 
-extern "C" BOOL UpdateDustEvent(XObjDust* dust, u32 frames);
+extern "C" BOOL fn_800DED24(XObjDust* dust, u32 frames);
 
 /**
  * @note Address: 0x800DF0A0
  * @note Size: 0x238
  */
-extern "C" BOOL CheckDustScatterHeading(XObjDust* dust)
+extern "C" BOOL fn_800DF0A0(XObjDust* dust)
 {
 	if (__fpclassifyf(dust->mHeading) == FP_NAN) {
-		const XObjChr* player = gGame.GetPlayer();
-		if (player->mAnimId == 0x27) { // the player's anim that scatters dust
-			const f32 z  = dust->mMoveTranslate.z - player->mMoveTranslate.z;
-			const f32 x  = dust->mMoveTranslate.x - player->mMoveTranslate.x;
+		if (lbl_8025C400.mPlayer->mAnimId == 0x27) {
+			f32 z        = dust->mMoveTranslate.z - lbl_8025C400.mPlayer->mMoveTranslate.z;
+			f32 x        = dust->mMoveTranslate.x - lbl_8025C400.mPlayer->mMoveTranslate.x;
 			dust->mSpeed = sqrtf(x * x + z * z);
-			if (dust->mSpeed < 20.0f) { // only close dust scatters
-				dust->mHeading = atan2(x, z);
-				dust->mSpeed   = 0.2f * (25.0f - dust->mSpeed); // away from the player, capped at 2
+			if (dust->mSpeed < 20.0f) {
+				dust->mHeading = atan2(dust->mMoveTranslate.x - lbl_8025C400.mPlayer->mMoveTranslate.x,
+				                       dust->mMoveTranslate.z - lbl_8025C400.mPlayer->mMoveTranslate.z);
+				dust->mSpeed   = 0.2f * (25.0f - dust->mSpeed);
 				if (dust->mSpeed > 2.0f)
 					dust->mSpeed = 2.0f;
 				dust->mStatus.mFlags |= 0x4000000000000000ULL;
@@ -41,11 +43,13 @@ extern "C" BOOL CheckDustScatterHeading(XObjDust* dust)
  * @note Address: 0x800DF2D8
  * @note Size: 0x2B0
  */
-extern "C" BOOL UpdateDriftingDust(XObjDust* dust, u32 frames)
+extern "C" BOOL fn_800DF2D8(XObjDust* dust, u32 frames)
 {
 	dust->mPhase = fmod(dust->mPhaseStep * frames + dust->mPhase, TWO_PI);
 	if (0.0f != dust->mBouncePhase) {
-		if ((dust->mBouncePhase += 0.02f * frames) > PI) { // one half-sine bounce
+		f32 phase          = 0.02f * frames + dust->mBouncePhase;
+		dust->mBouncePhase = phase;
+		if (phase > PI) {
 			dust->mBouncePhase  = 0.0f;
 			dust->mBounceHeight = 0.0f;
 		}
@@ -53,7 +57,7 @@ extern "C" BOOL UpdateDriftingDust(XObjDust* dust, u32 frames)
 	f32 bounce             = sin(dust->mBouncePhase);
 	f32 bob                = sin(dust->mPhase);
 	dust->mMoveTranslate.y = dust->mBounceHeight * bounce + (0.8f * bob + dust->mBaseY);
-	if (CheckDustScatterHeading(dust)) {
+	if (fn_800DF0A0(dust)) {
 		if (dust->mSpeed > 0.0f) {
 			f32 speed    = dust->mSpeed - 0.05f * frames;
 			dust->mSpeed = speed;
@@ -65,15 +69,19 @@ extern "C" BOOL UpdateDriftingDust(XObjDust* dust, u32 frames)
 		f32 z = cos(dust->mHeading);
 		dust->mMoveTranslate.z += dust->mSpeed * z;
 	}
-	if (dust->mStatus.mFlags & 0x4000000000000000ULL) { // scattered dust fades out
+	if (dust->mStatus.mFlags & 0x4000000000000000ULL) {
 		f32 opacity = dust->mFade - 0.02f * frames;
 		dust->mFade = opacity;
 		if (opacity <= 0.0f)
 			dust->mFade = 0.0f;
-		PSVECScale(&dust->mMoveScale, &dust->mMoveScale, 1.12f * dust->mFade);
-		if (0.0f == PSVECMag(&dust->mMoveScale)) { // fully gone
+		PSVECScale((Vec*)&dust->mMoveScale, (Vec*)&dust->mMoveScale, 1.12f * dust->mFade);
+		if (0.0f == PSVECMag((Vec*)&dust->mMoveScale)) {
 			if (dust->mStatus.mFlags & 0xC0000000000ULL) {
-				dust->TriggerEvent(dust->mEventId, dust->mEventArg); // flagged dust fires its event on removal
+				s32 arg            = dust->mEventArg;
+				s32 id             = dust->mEventId;
+				const void* script = dust->vf128();
+				if (!fn_8009FDE4(lbl_8025C400.mPlayer))
+					fn_8007EEA4((CEvt*)(&lbl_8025C400._5D07C), (u8*)script, (u32)dust, id, arg);
 			}
 			return TRUE;
 		}
@@ -85,19 +93,19 @@ extern "C" BOOL UpdateDriftingDust(XObjDust* dust, u32 frames)
  * @note Address: 0x800DF588
  * @note Size: 0x148
  */
-void XObjDust::UpdateObject(u32 frames)
+extern "C" void fn_800DF588(XObjDust* dust, u32 frames)
 {
-	XObj::UpdateObject(frames);
-	if (GetObjFlags() & 1) {
-		if (UpdateDriftingDust(this, frames)) {
-			Release();
-			SetFlag();
+	fn_80090ED4(dust, frames);
+	if (dust->GetObjFlags() & 1) {
+		if (fn_800DF2D8(dust, frames)) {
+			dust->Release();
+			dust->SetFlag();
 		}
 	}
-	if (GetObjFlags() & 2) {
-		if (UpdateDustEvent(this, frames)) {
-			Release();
-			SetFlag();
+	if (dust->GetObjFlags() & 2) {
+		if (fn_800DED24(dust, frames)) {
+			dust->Release();
+			dust->SetFlag();
 		}
 	}
 }
@@ -106,39 +114,41 @@ void XObjDust::UpdateObject(u32 frames)
  * @note Address: 0x800DF6D0
  * @note Size: 0x28
  */
-void XObjDust::Release()
+extern "C" void fn_800DF6D0(XObjDust* dust)
 {
-	mMatAnim = NULL;
-	XObj::Release();
+	dust->mMatAnim = NULL;
+	fn_800911C0(dust);
 }
 
 /**
  * @note Address: 0x800DF6F8
  * @note Size: 0x2A8
  */
-BOOL XObjDust::LoadFromPlacement(const CoordInfo& info)
+extern "C" BOOL fn_800DF6F8(XObjDust* dust, CoordInfo* info)
 {
-	mPlacementParam1 = info.mPlacement->mParam1;
-	if (IsFlagSet())
+	dust->mPlacementParam1 = info->_00->_2C;
+	if (dust->IsFlagSet())
 		return TRUE;
-	BOOL result = XObj::LoadFromPlacement(info);
+	BOOL result = fn_80091C80(dust, info);
 	if (result) {
-		mStatus.mFlags |= 0x18100000ULL;
-		HSD_AObj* aobj = GetAObj(mJObj);
+		dust->mStatus.mFlags |= 0x18100000ULL;
+		HSD_AObj* aobj = GetAObj(dust->mJObj);
 		f32 end        = aobj != NULL ? HSD_AObjGetEndFrame(aobj) : 0.0f;
 		if (end > 0.0f) {
-			f32 frame                 = fmod((f32)rand(), end); // a random start frame
-			StagePlacement* placement = mCoord.mPlacement;
-			SetAnim(placement->mStartAnim, TRUE, NULL, NULL, NULL, frame, 1.0f, 1.0f, 10.0f);
+			f32 frame              = fmod((f32)rand(), end);
+			UnkStageObj* placement = dust->mCoord._00;
+			dust->SetAnim(placement->_30, TRUE, NULL, NULL, NULL, frame, 1.0f, 1.0f, 10.0f);
 		}
-		mAnimId2   = mAnimId;
-		mAnimCount = mArchive.mNum[0];
-		if (GetObjFlags() & 1) {
-			f32 scale = (rand() % 100 + 100) / 100.0f; // scale 1.00-1.99
-			PSVECScale(&mMoveScale, &mMoveScale, scale);
+		dust->mAnimId2   = dust->mAnimId;
+		dust->mAnimCount = dust->mArchive.mNum[0];
+		if (dust->GetObjFlags() & 1) {
+			f32 scale = (rand() % 100 + 100) / 100.0f;
+			PSVECScale((Vec*)&dust->mMoveScale, (Vec*)&dust->mMoveScale, scale);
 		}
-		if (GetObjFlags() & 2) {
-			mStartScale = mMoveScale;
+		if (dust->GetObjFlags() & 2) {
+			dust->mStartScale.x = dust->mMoveScale.x;
+			dust->mStartScale.y = dust->mMoveScale.y;
+			dust->mStartScale.z = dust->mMoveScale.z;
 		}
 	}
 	return result;

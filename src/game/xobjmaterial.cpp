@@ -1,49 +1,78 @@
-#include "game/xobj.h"
+#include "game/xobjs.h"
 #include "game/hsd_dobj.h"
+#include <math.h>
+#include "game/evt.h"
 
 extern "C" {
-#include <sysdolphin/class_alloc.h>
+void HSD_JObjWalkTree(HSD_JObj* joint, HSD_JObjWalkTreeCallback callback, f32** arguments);
+void HSD_JObjModifyFlags(HSD_JObj* joint, u32 flags, u32 mask);
+void HSD_DObjModifyFlags(HSD_DObj* draw, u32 flags, u32 mask);
+void HSD_MObjSetAlpha(HSD_MObj* material, f32 alpha);
+}
+
+struct ObjectArchiveLink {
+	void* _00;
+	CObjArchive* archive;
+};
+
+/**
+ * @note Address: 0x800911C0
+ * @note Size: 0xF4
+ */
+extern "C" void fn_800911C0(XObj* object)
+{
+	CJArchive* archive = &object->mAnim;
+	archive->Release();
+	if (object->mEvt.mScript != NULL)
+		fn_8007F040(&object->mEvt, TRUE, FALSE);
+	if (object->mStatus.mFlags & 1) {
+		object->CXObjIntp::Release();
+		ObjectArchiveLink** slot = ((ObjectArchiveLink**)object->mAttr._00);
+		if (slot != NULL && *slot != NULL) {
+			ObjectArchiveLink* link = *slot;
+			if (link->archive != NULL && link->archive->mRefCount <= 0)
+				link->archive = NULL;
+		}
+	}
+	object->mAttr._00 = NULL;
+	object->mAttr._04 = NULL;
+	object->mFloors   = NULL;
+	object->mStatus.mFlags &= ~0x10001ULL;
 }
 
 /**
  * @note Address: 0x800912B4
  * @note Size: 0xB8
  */
-extern "C" void SetJointMaterialOpaque(HSD_JObj* joint, void*, s32)
+extern "C" void fn_800912B4(HSD_JObj* joint, f32** arguments, s32 type)
 {
 	HSD_JObjModifyFlags(joint, 0x40000, 0x1C0000);
 	for (HSD_DObj* draw = HSD_JObjGetDObj(joint); draw != NULL; draw = HSD_DObjGetNext(draw)) {
 		HSD_DObjModifyFlags(draw, 2, 0xE);
 		HSD_MObj* material = HSD_DObjGetMObj(draw);
 		if (material != NULL) {
-			HSD_MObjClearFlags(material, RENDER_XLU | RENDER_NO_ZUPDATE | RENDER_ZMODE_ALWAYS);
-			HSD_MObjSetFlags(material, RENDER_ALPHA_MAT);
+			HSD_MObjClearFlags(material, 0x68000000);
+			HSD_MObjSetFlags(material, 0x2000);
 			HSD_MObjCompileTev(material);
 		}
 	}
 }
 
-struct TranslucentMaterial {
-	CXObj* object;
-	f32 alpha;
-};
-
 /**
  * @note Address: 0x8009136C
  * @note Size: 0x100
  */
-extern "C" void SetJointMaterialTranslucent(HSD_JObj* joint, void* context, s32)
+extern "C" void fn_8009136C(HSD_JObj* joint, f32** arguments, s32 type)
 {
-	const TranslucentMaterial& materialParams = *static_cast<const TranslucentMaterial*>(context);
-	CXObj* object                             = materialParams.object;
-	f32 alpha                                 = materialParams.alpha;
+	CXObj* object = (CXObj*)arguments[0];
+	f32 alpha     = *arguments[1];
 	HSD_JObjModifyFlags(joint, 0x80000, 0x1C0000);
 	for (HSD_DObj* draw = HSD_JObjGetDObj(joint); draw != NULL; draw = HSD_DObjGetNext(draw)) {
 		HSD_DObjModifyFlags(draw, 4, 0xE);
 		HSD_MObj* material = HSD_DObjGetMObj(draw);
 		if (material != NULL) {
-			HSD_MObjSetFlags(material, RENDER_XLU | RENDER_NO_ZUPDATE);
-			HSD_MObjSetFlags(material, RENDER_ALPHA_MAT);
+			HSD_MObjSetFlags(material, 0x60000000);
+			HSD_MObjSetFlags(material, 0x2000);
 			HSD_MObjCompileTev(material);
 			if (material->mat != NULL)
 				HSD_MObjSetAlpha(material, alpha * object->GetMObjAlpha(material));
@@ -55,32 +84,36 @@ extern "C" void SetJointMaterialTranslucent(HSD_JObj* joint, void* context, s32)
  * @note Address: 0x8009146C
  * @note Size: 0x60
  */
-void XObj::SetOpaque()
+extern "C" void fn_8009146C(CXObj* object)
 {
-	if (mJObj != NULL)
-		HSD_JObjWalkTree(mJObj, SetJointMaterialOpaque, NULL);
-	HSD_JObjModifyFlags(mJObj, 0x10000000, 0x70000000);
+	void* arguments[1] = { NULL };
+	arguments[0]       = object;
+	if (object->mJObj != NULL)
+		HSD_JObjWalkTree(object->mJObj, fn_800912B4, (f32**)arguments);
+	HSD_JObjModifyFlags(object->mJObj, 0x10000000, 0x70000000);
 }
 
 /**
  * @note Address: 0x800914CC
  * @note Size: 0x74
  */
-void XObj::SetTranslucent(f32 alpha)
+extern "C" void fn_800914CC(CXObj* object, f32 alpha)
 {
-	TranslucentMaterial material = { this, alpha };
-	if (mJObj != NULL)
-		HSD_JObjWalkTree(mJObj, SetJointMaterialTranslucent, &material);
-	HSD_JObjModifyFlags(mJObj, 0x20000000, 0x70000000);
+	void* arguments[2] = { NULL, NULL };
+	arguments[0]       = object;
+	arguments[1]       = &alpha;
+	if (object->mJObj != NULL)
+		HSD_JObjWalkTree(object->mJObj, fn_8009136C, (f32**)arguments);
+	HSD_JObjModifyFlags(object->mJObj, 0x20000000, 0x70000000);
 }
 
 /**
  * @note Address: 0x80091540
  * @note Size: 0x1EC
  */
-extern "C" void ScaleJointMaterialDiffuse(HSD_JObj* joint, void* context, s32)
+extern "C" void fn_80091540(HSD_JObj* joint, f32** arguments, s32 type)
 {
-	f32 factor = *static_cast<const f32*>(context);
+	f32 factor = *arguments[1];
 	HSD_JObjSetFlags(joint, 0x80);
 	for (HSD_DObj* draw = HSD_JObjGetDObj(joint); draw != NULL; draw = HSD_DObjGetNext(draw)) {
 		HSD_MObj* material = HSD_DObjGetMObj(draw);
@@ -92,8 +125,10 @@ extern "C" void ScaleJointMaterialDiffuse(HSD_JObj* joint, void* context, s32)
 				material->mat->diffuse.b = (u8)(material->mat->diffuse.b * factor);
 			}
 			for (HSD_TObj* texture = HSD_MObjGetTObj(material); texture != NULL; texture = HSD_TObjGetNext(texture)) {
-				texture->flags = (texture->flags & ~(TEX_LIGHTMAP_MASK | TEX_COLORMAP_MASK)) | TEX_LIGHTMAP_DIFFUSE | TEX_LIGHTMAP_AMBIENT
-				               | TEX_COLORMAP_ADD;
+				texture->flags &= ~0x1F0;
+				texture->flags |= 0x50;
+				texture->flags &= ~0xF0000;
+				texture->flags |= 0x70000;
 			}
 			HSD_MObjCompileTev(material);
 		}
@@ -104,33 +139,30 @@ extern "C" void ScaleJointMaterialDiffuse(HSD_JObj* joint, void* context, s32)
  * @note Address: 0x8009172C
  * @note Size: 0x58
  */
-void XObj::EnableLighting(f32 factor)
+extern "C" void fn_8009172C(CXObj* object, f32 factor)
 {
-	if (mJObj != NULL)
-		HSD_JObjWalkTree(mJObj, ScaleJointMaterialDiffuse, &factor);
+	void* arguments[2] = { NULL, NULL };
+	arguments[0]       = object;
+	arguments[1]       = &factor;
+	if (object->mJObj != NULL)
+		HSD_JObjWalkTree(object->mJObj, fn_80091540, (f32**)arguments);
 }
-
-struct DestinationAlpha {
-	BOOL enabled;
-	u8 alpha;
-};
 
 /**
  * @note Address: 0x80091784
  * @note Size: 0xB0
  */
-extern "C" void SetJointMaterialDestAlpha(HSD_JObj* joint, void* context, s32)
+extern "C" void fn_80091784(HSD_JObj* joint, f32** arguments, s32 type)
 {
-	const DestinationAlpha& settings = *static_cast<const DestinationAlpha*>(context);
-	BOOL enabled                     = settings.enabled;
-	u8 alpha                         = settings.alpha;
+	BOOL enabled = (BOOL)arguments[0];
+	u8 alpha     = (u32)arguments[1];
 	for (HSD_DObj* draw = HSD_JObjGetDObj(joint); draw != NULL; draw = HSD_DObjGetNext(draw)) {
 		HSD_MObj* material = HSD_DObjGetMObj(draw);
 		if (material != NULL && material->pe != NULL) {
 			if (enabled)
-				material->pe->flags |= HSD_PE_DST_ALPHA_ENABLE | HSD_PE_ALPHA_UPDATE;
+				material->pe->flags |= 6;
 			else
-				material->pe->flags &= ~(HSD_PE_DST_ALPHA_ENABLE | HSD_PE_ALPHA_UPDATE);
+				material->pe->flags &= ~6;
 			material->pe->dst_alpha = alpha;
 		}
 	}
@@ -140,127 +172,11 @@ extern "C" void SetJointMaterialDestAlpha(HSD_JObj* joint, void* context, s32)
  * @note Address: 0x80091834
  * @note Size: 0x54
  */
-void XObj::SetDestinationAlpha(BOOL enabled, u8 value)
+extern "C" void fn_80091834(CXObj* object, BOOL enabled, u32 value)
 {
-	DestinationAlpha settings = { enabled, value };
-	if (mJObj != NULL)
-		HSD_JObjWalkTree(mJObj, SetJointMaterialDestAlpha, &settings);
-}
-
-static const HSD_PEDesc sDefaultMaterialPE = {
-	HSD_PE_COLOR_UPDATE | HSD_PE_ALPHA_UPDATE | HSD_PE_Z_TEST | HSD_PE_Z_UPDATE | HSD_PE_DITHER,
-	0,
-	255,
-	0,
-	GX_BM_NONE,
-	GX_BL_SRCALPHA,
-	GX_BL_INVSRCALPHA,
-	GX_LO_SET,
-	GX_LEQUAL,
-	GX_GREATER,
-	GX_AOP_AND,
-	GX_LEQUAL,
-};
-
-static const HSD_PEDesc sMaterialPEPresets[] = {
-	{
-	    HSD_PE_ALPHA_UPDATE | HSD_PE_DST_ALPHA_ENABLE | HSD_PE_Z_COMP_BEFORE_TEX | HSD_PE_Z_TEST | HSD_PE_Z_UPDATE,
-	    0,
-	    0,
-	    4,
-	    GX_BM_NONE,
-	    GX_BL_SRCALPHA,
-	    GX_BL_INVSRCALPHA,
-	    GX_LO_SET,
-	    GX_LEQUAL,
-	    GX_ALWAYS,
-	    GX_AOP_AND,
-	    GX_ALWAYS,
-	},
-	{
-	    HSD_PE_COLOR_UPDATE | HSD_PE_ALPHA_UPDATE | HSD_PE_DST_ALPHA_ENABLE | HSD_PE_Z_COMP_BEFORE_TEX | HSD_PE_Z_TEST | HSD_PE_Z_UPDATE,
-	    0,
-	    255,
-	    4,
-	    GX_BM_NONE,
-	    GX_BL_ONE,
-	    GX_BL_ZERO,
-	    GX_LO_SET,
-	    GX_LEQUAL,
-	    GX_GREATER,
-	    GX_AOP_AND,
-	    GX_LEQUAL,
-	},
-	{
-	    HSD_PE_COLOR_UPDATE | HSD_PE_ALPHA_UPDATE | HSD_PE_DST_ALPHA_ENABLE | HSD_PE_Z_COMP_BEFORE_TEX | HSD_PE_Z_TEST | HSD_PE_Z_UPDATE,
-	    0,
-	    255,
-	    4,
-	    GX_BM_NONE,
-	    GX_BL_SRCALPHA,
-	    GX_BL_INVSRCALPHA,
-	    GX_LO_SET,
-	    GX_LEQUAL,
-	    GX_GREATER,
-	    GX_AOP_AND,
-	    GX_LEQUAL,
-	},
-};
-
-// joint walk callback for XObj::ApplyMaterialPresets, the args are five on/off flags
-/**
- * @note Address: 0x80091888
- * @note Size: 0x3BC
- */
-extern "C" void ApplyJointMaterialPEPresets(HSD_JObj* joint, void* context, s32)
-{
-	const u32* flags = static_cast<const u32*>(context);
-	HSD_DObj* draw;
-	u32 reset        = flags[0];
-	u32 firstPreset  = flags[1];
-	u32 secondPreset = flags[2];
-	u32 thirdPreset  = flags[3];
-	u32 toon         = flags[4];
-	for (draw = HSD_JObjGetDObj(joint); draw != NULL; draw = HSD_DObjGetNext(draw)) {
-		HSD_MObj* material = HSD_DObjGetMObj(draw);
-		if (material != NULL) {
-			if (reset) {
-				if (material->pe == NULL)
-					material->pe = (HSD_PEDesc*)hsdAllocMemPiece(sizeof(HSD_PEDesc));
-				*material->pe = sDefaultMaterialPE;
-				if (material->rendermode & RENDER_XLU)
-					material->pe->type = GX_BM_BLEND;
-				if (material->rendermode & RENDER_NO_ZUPDATE)
-					material->pe->flags &= ~HSD_PE_Z_UPDATE;
-				if (material->rendermode & RENDER_ZMODE_ALWAYS)
-					material->pe->flags &= ~HSD_PE_Z_TEST;
-			}
-			if (firstPreset) {
-				if (material->pe == NULL)
-					material->pe = (HSD_PEDesc*)hsdAllocMemPiece(sizeof(HSD_PEDesc));
-				*material->pe = sMaterialPEPresets[0];
-			} else if (secondPreset) {
-				if (material->pe == NULL)
-					material->pe = (HSD_PEDesc*)hsdAllocMemPiece(sizeof(HSD_PEDesc));
-				*material->pe = sMaterialPEPresets[1];
-			} else if (thirdPreset) {
-				if (material->pe == NULL)
-					material->pe = (HSD_PEDesc*)hsdAllocMemPiece(sizeof(HSD_PEDesc));
-				*material->pe = sMaterialPEPresets[2];
-				if (material->rendermode & RENDER_XLU)
-					material->pe->type = GX_BM_BLEND;
-			}
-			if (toon) {
-				if (!(GetMaterialRenderModeFlags(material) & RENDER_TOON)) {
-					HSD_MObjSetFlags(material, RENDER_TOON);
-					HSD_MObjCompileTev(material);
-				}
-			} else {
-				if (GetMaterialRenderModeFlags(material) & RENDER_TOON) {
-					HSD_MObjClearFlags(material, RENDER_TOON);
-					HSD_MObjCompileTev(material);
-				}
-			}
-		}
-	}
+	void* arguments[2] = { NULL, NULL };
+	arguments[0]       = (void*)enabled;
+	arguments[1]       = (void*)(u8)value;
+	if (object->mJObj != NULL)
+		HSD_JObjWalkTree(object->mJObj, fn_80091784, (f32**)arguments);
 }

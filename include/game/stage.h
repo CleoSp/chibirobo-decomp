@@ -16,6 +16,20 @@ struct StageDesc {
 };
 extern "C" StageDesc stageTable[];
 
+// the stage file's environment block, class name from RTTI
+class EnvInfo {
+public:
+	u8* mData; // _00
+	// _04 vtable
+
+	EnvInfo(u8* data)
+	    : mData(data)
+	{
+	}
+	virtual ~EnvInfo() { } // _08
+};
+STATIC_ASSERT(sizeof(EnvInfo) == 8);
+
 // the loaded stage, its file and rel, class name from RTTI
 class Stage {
 public:
@@ -26,42 +40,29 @@ public:
 		mState = 0;
 	}
 
-	char mDataPath[0x40];       // _00
-	char mModulePath[0x40];     // _40
-	s32 mState;                 // _80
-	CFile mDataFile;            // _84
-	EnvInfo mEnvironment;       // _170
-	CoordInfo mPlacements;      // _178
-	u8* mScriptOffsets;         // _180
-	u8* mSetupScript;           // _184
-	u8* mEntryScript;           // _188
-	u8* mBatteryDepletedScript; // _18C
-	u8* mZButtonScript;         // _190
-	u8* mTimerExpiredScript;    // _194
-	void* _198; // _198, the stage file's resource at header offset 0x20, NULL when absent; written in the stage loader, never read
-	const s32* mEventObjectPairs; // _19C
-	void* mCameraAreaRecords;     // _1A0
-	void* mCameraInfoRecords;     // _1A4
-	void* mCameraAreaExRecords;   // _1A8
-	CModule mModule;              // _1AC
-	// _2F0 vtable
+	char mDataPath[0x40];                // _00
+	char mModulePath[0x40];              // _40
+	s32 mState;                          // _80
+	CFile mDataFile;                     // _84
+	EnvInfo mEnvironment;                // _170
+	CoordInfo mPlacements;               // _178
+	u8* mScriptOffsets;                  // _180
+	u8* mSetupScript;                    // _184
+	u8* mEntryScript;                    // _188
+	u8* mBatteryDepletedScript;          // _18C
+	u8* mZButtonScript;                  // _190
+	u8* mTimerExpiredScript;             // _194
+	void* _198;                          // _198
+	const s32* mEventObjectPairs;        // _19C
+	CamAreaRecord* mCameraAreaRecords;   // _1A0
+	CamInfoData* mCameraInfoRecords;     // _1A4
+	CamAreaRecord* mCameraAreaExRecords; // _1A8
+	CModule mModule;                     // _1AC
+	// _2F0 vtable, the 12 bytes after it in the bss symbol are Globals' dtor chain entry
 
 	virtual ~Stage() { } // _08
-
-	// calls into the stage's rel, -1 without one
-	s32 CallModule(s32 function, s32 count, s32* args)
-	{
-		if (mModule.IsLoaded())
-			return ((CModuleProlog)mModule.mModule->prolog)(function, count, args);
-		return -1;
-	}
 };
 STATIC_ASSERT(sizeof(Stage) == 0x2F4);
 extern "C" Stage gStageResources;
-
-static inline bool IsModuleLoaded(CModule* module)
-{
-	return module->IsLoaded();
-}
 
 #endif

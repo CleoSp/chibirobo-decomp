@@ -7,9 +7,6 @@
 struct InventoryItem {
 	s16 mId;    // _00
 	s16 mCount; // _02, 0 is a free slot
-
-	s16 GetId() const { return mId; }
-	s16 GetCount() const { return mCount; }
 };
 
 // the player's items, the tail of Params. ten of a kind at most
@@ -23,9 +20,9 @@ extern "C" {
 void CompactInventory(Inventory* inventory);
 // takes amount of item id away
 s32 RemoveInventoryItemCount(Inventory* inventory, s16 id, s32 amount);
-// Sets or adds the amount. Returns overflow above ten, zero on success, or -1 if full.
+// adds or takes amount of item id, gives back the new count
 s32 SetOrAddInventoryItemCount(Inventory* inventory, s16 id, s16 amount, BOOL add);
-s32 FindOwnedInventoryItemIndex(InventoryItem* items, s16 id);
+s32 fn_800DCD30(InventoryItem* items, s16 id);
 }
 
 #endif

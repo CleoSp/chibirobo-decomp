@@ -4,7 +4,7 @@
  * @note Address: 0x80105CDC
  * @note Size: 0x4
  */
-void XObjSpiderBoss::DrawObjectEffects()
+extern "C" void fn_80105CDC(XObjSpiderBoss* spider)
 {
 }
 
@@ -12,7 +12,7 @@ void XObjSpiderBoss::DrawObjectEffects()
  * @note Address: 0x80105CE0
  * @note Size: 0x4
  */
-void XObjSpiderBoss::DrawDebugStatus()
+extern "C" void fn_80105CE0(XObjSpiderBoss* spider)
 {
 }
 
@@ -20,7 +20,7 @@ void XObjSpiderBoss::DrawDebugStatus()
  * @note Address: 0x80105CE4
  * @note Size: 0x4
  */
-void XObjSpiderBoss::DrawScreenOverlay()
+extern "C" void fn_80105CE4(XObjSpiderBoss* spider)
 {
 }
 
@@ -28,25 +28,25 @@ void XObjSpiderBoss::DrawScreenOverlay()
  * @note Address: 0x80105CE8
  * @note Size: 0x20
  */
-void XObjSpiderBoss::DrawGroundShadowAt(const Vec* origin, f32 opacity)
+extern "C" void fn_80105CE8(XObjSpiderBoss* spider, const Vec* origin, f32 opacity)
 {
-	XObj::DrawGroundShadowAt(origin, opacity);
+	fn_8009056C(spider, origin, opacity);
 }
 
 /**
  * @note Address: 0x80105D08
  * @note Size: 0x20
  */
-void XObjSpiderBoss::DrawGroundShadow()
+extern "C" void fn_80105D08(XObjSpiderBoss* spider)
 {
-	XObj::DrawGroundShadow();
+	fn_80090864(spider);
 }
 
 /**
  * @note Address: 0x80105D28
  * @note Size: 0x30
  */
-void XObjSpiderBoss::DrawObject()
+extern "C" void fn_80105D28(XObjSpiderBoss* spider)
 {
-	DrawWithView(NULL);
+	spider->vfB0(NULL);
 }

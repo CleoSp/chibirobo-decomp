@@ -1,4 +1,3 @@
-#include "game/xobjflags.h"
 #include "game/xact.h"
 #include "game/xobjattachment.h"
 
@@ -7,21 +6,21 @@
  * @note Size: 0x18
  */
 // XAction::Reset
-void XAction::Reset()
+extern "C" void fn_800BB708(XAction* action)
 {
-	mState         = 0;
-	mMoveDirection = 0;
-	mTarget        = NULL;
-	mTargetState   = 0;
+	action->mState         = 0;
+	action->mMoveDirection = 0;
+	action->mTarget        = NULL;
+	action->_24            = 0;
 }
 
 /**
  * @note Address: 0x800BB720
  * @note Size: 0x8
  */
-s32 XObjFlags::GetFlagIndex()
+extern "C" s32 fn_800BB720(XObj* object)
 {
-	return mPlacementParam1;
+	return object->mPlacementParam1;
 }
 
 /**
@@ -29,9 +28,9 @@ s32 XObjFlags::GetFlagIndex()
  * @note Size: 0x54
  */
 // XObjAttachment::Hide
-void XObjAttachment::Hide()
+extern "C" void fn_800BB728(XObjAttachment* attachment)
 {
-	mVisible = FALSE;
-	if (mStatus.mFlags & 1ULL)
-		HSD_JObjSetFlagsAll(mJObj, 0x10);
+	attachment->mVisible = FALSE;
+	if (attachment->mStatus.mFlags & 1ULL)
+		HSD_JObjSetFlagsAll(attachment->mJObj, 0x10);
 }

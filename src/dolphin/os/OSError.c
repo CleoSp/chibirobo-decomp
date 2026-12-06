@@ -4,10 +4,8 @@
 #include "Dolphin/PPCArch.h"
 #include "Dolphin/hw_regs.h"
 
-// Clear the exception status and fraction-inexact flags when setting or handling a trap.
-#define FPSCR_EXCEPTION_STATUS                                                                      \
-	(FPSCR_FX | FPSCR_OX | FPSCR_UX | FPSCR_ZX | FPSCR_XX | FPSCR_VXSNAN | FPSCR_VXISI | FPSCR_VXIDI\
-	 | FPSCR_VXZDZ | FPSCR_VXIMZ | FPSCR_VXVC | FPSCR_FI | FPSCR_VXSOFT | FPSCR_VXSQRT | FPSCR_VXCVI)
+// All enable
+#define FPSCR_ENABLE 0xF8
 
 OSErrorHandler __OSErrorTable[OS_ERROR_MAX];
 u32 __OSFpscrEnableBits = FPSCR_ENABLE;
@@ -81,39 +79,38 @@ OSErrorHandler OSSetErrorHandler(OSError error, OSErrorHandler handler)
 		OSThread* thread;
 
 		msr = PPCMfmsr();
-		PPCMtmsr(msr | MSR_FP); // Enable FPU
+		PPCMtmsr(msr | 0x2000); // Enable FPU
 		fpscr = PPCMffpscr();
 		if (handler) {
 			for (thread = __OSActiveThreadQueue.head; thread; thread = thread->linkActive.next) {
-				thread->context.srr1 |= (MSR_FE0 | MSR_FE1);
+				thread->context.srr1 |= 0x900;
 				if ((thread->context.state & OS_CONTEXT_STATE_FPSAVED) == 0) {
 					int i;
-					const u64 initialFPR = ~0ULL;
 
-					// Fill the saved register slots with the all-ones NaN bit pattern.
+					// Initialize FPU context too so that FPSCR can be changed per thread
 					thread->context.state |= OS_CONTEXT_STATE_FPSAVED;
 					for (i = 0; i < 32; ++i) {
-						*(u64*)&thread->context.fpr[i] = initialFPR;
-						*(u64*)&thread->context.psf[i] = initialFPR;
+						*(u64*)&thread->context.fpr[i] = (u64)0xffffffffffffffffLL;
+						*(u64*)&thread->context.psf[i] = (u64)0xffffffffffffffffLL;
 					}
-					thread->context.fpscr = FPSCR_NI;
+					thread->context.fpscr = 4;
 				}
 				thread->context.fpscr |= __OSFpscrEnableBits & FPSCR_ENABLE;
-				thread->context.fpscr &= ~FPSCR_EXCEPTION_STATUS;
+				thread->context.fpscr &= 0x6005F8FF; // idk what this value represents, but it matches
 			}
 			fpscr |= __OSFpscrEnableBits & FPSCR_ENABLE;
-			msr |= (MSR_FE0 | MSR_FE1);
+			msr |= 0x900;
 		} else {
 			for (thread = __OSActiveThreadQueue.head; thread; thread = thread->linkActive.next) {
-				thread->context.srr1 &= ~(MSR_FE0 | MSR_FE1);
+				thread->context.srr1 &= ~(0x900);
 				thread->context.fpscr &= ~FPSCR_ENABLE;
-				thread->context.fpscr &= ~FPSCR_EXCEPTION_STATUS;
+				thread->context.fpscr &= 0x6005F8FF;
 			}
 			fpscr &= ~FPSCR_ENABLE;
-			msr &= ~(MSR_FE0 | MSR_FE1);
+			msr &= ~0x900;
 		}
 
-		fpscr &= ~FPSCR_EXCEPTION_STATUS;
+		fpscr &= 0x6005F8FF; // mismatch on this line
 
 		PPCMtfpscr(fpscr);
 		PPCMtmsr(msr); // Restore FPU
@@ -133,25 +130,26 @@ void __OSUnhandledException(__OSException exception, OSContext* context, u32 dsi
 
 	now = OSGetTime();
 
-	if (!(context->srr1 & MSR_RI)) {
+	if (!(context->srr1 & 2)) {
 		OSReport("Non-recoverable Exception %d", exception);
 
 	} else {
-		if (exception == __OS_EXCEPTION_PROGRAM && (context->srr1 & SRR1_PROG_FPE) && __OSErrorTable[OS_ERROR_FPE] != 0) {
+		if (exception == __OS_EXCEPTION_PROGRAM && (context->srr1 & (0x80000000 >> 11)) && __OSErrorTable[OS_ERROR_FPE] != 0) {
 			u32 fpscr;
 			u32 msr;
 
 			exception = OS_ERROR_FPE;
 
 			msr = PPCMfmsr();
-			PPCMtmsr(msr | MSR_FP);
+			PPCMtmsr(msr | 0x2000);
 
 			if (__OSFPUContext) {
 				OSSaveFPUContext((OSContext*)__OSFPUContext);
 			}
 
 			fpscr = PPCMffpscr();
-			fpscr &= ~FPSCR_EXCEPTION_STATUS;
+			fpscr &= ~(FPSCR_VXVC | FPSCR_VXIMZ | FPSCR_VXZDZ | FPSCR_VXIDI | FPSCR_VXISI | FPSCR_VXSNAN | FPSCR_VXSOFT | FPSCR_VXSQRT
+			           | FPSCR_VXCVI | FPSCR_XX | FPSCR_ZX | FPSCR_UX | FPSCR_OX | FPSCR_FX | FPSCR_FI);
 			PPCMtfpscr(fpscr);
 
 			PPCMtmsr(msr);
@@ -159,14 +157,15 @@ void __OSUnhandledException(__OSException exception, OSContext* context, u32 dsi
 			if (__OSFPUContext == context) {
 				OSDisableScheduler();
 				__OSErrorTable[exception](exception, context, dsisr, dar);
-				context->srr1 &= ~MSR_FP;
+				context->srr1 &= ~0x2000;
 				__OSFPUContext = nullptr;
 
-				context->fpscr &= ~FPSCR_EXCEPTION_STATUS;
+				context->fpscr &= ~(FPSCR_VXVC | FPSCR_VXIMZ | FPSCR_VXZDZ | FPSCR_VXIDI | FPSCR_VXISI | FPSCR_VXSNAN | FPSCR_VXSOFT
+				                    | FPSCR_VXSQRT | FPSCR_VXCVI | FPSCR_XX | FPSCR_ZX | FPSCR_UX | FPSCR_OX | FPSCR_FX | FPSCR_FI);
 				OSEnableScheduler();
 				__OSReschedule();
 			} else {
-				context->srr1 &= ~MSR_FP;
+				context->srr1 &= ~0x2000;
 				__OSFPUContext = nullptr;
 			}
 
