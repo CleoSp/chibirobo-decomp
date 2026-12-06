@@ -29,8 +29,8 @@ extern "C" void fn_800C9C34(XObj* object)
  */
 extern "C" void fn_800C9C70(XActLadder* act, const CPadOne* pad, f32* amount)
 {
-	act->_2C = FALSE;
-	if (act->mState == 5) {
+	act->mDropRequested = FALSE;
+	if (act->mState == XActLadder::CLIMBING) {
 		bool active = false;
 		if (lbl_8025C400.mStatus.mFlags & 1ULL) {
 			if (!(lbl_8025C400.mStatus.mFlags & 0x22ULL)) {
@@ -45,7 +45,7 @@ extern "C" void fn_800C9C70(XActLadder* act, const CPadOne* pad, f32* amount)
 		}
 		if (active) {
 			if (lbl_8025C400._5D080 == NULL && (pad->mTrigger & 0x200))
-				act->_2C = TRUE;
+				act->mDropRequested = TRUE;
 		}
 	} else if (act->mState != 0) {
 		*amount = 0.0f;

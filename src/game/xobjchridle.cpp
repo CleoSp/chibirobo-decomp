@@ -35,7 +35,7 @@ extern "C" void fn_8009D778(XObjChr* chr, s32 input, s32 elapsed)
 	    || (chr->mPopper.mState != 0 && chr->mPopper.mState != 4) || chr->mRadar.mState != 0
 	    || (!(idle = (u8)(chr->mLift.mState == 0)) && chr->mLift.mState != 4) || chr->mHang.mState != 0 || chr->mJump.mState != 0
 	    || chr->mLadder.mState != 0 || chr->mRope.mState != 0 || chr->mPush.mState != 0 || chr->mTumble.mState != 0
-	    || chr->mAttachmentRequest != -1 || chr->mSuitChanged != 0)
+	    || chr->mAttachmentRequest != -1 || chr->mSuitChangeStep != SUIT_CHANGE_IDLE)
 		return;
 	if (input != -1)
 		return;

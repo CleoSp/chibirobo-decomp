@@ -1,7 +1,4 @@
-#include "game/xact.h"
-#include "game/cgame.h"
-#include "game/cparticle.h"
-#include "game/csound.h"
+#include "game/xactpoppercharge.h"
 
 /**
  * @note Address: 0x800C159C
@@ -41,8 +38,8 @@ extern "C" void fn_800C1674(XActPopper* act, XObjChr* owner)
 	act->Init(owner);
 	XActPopperShot* shot = act->mShot;
 	for (s32 i = 0; i < 10; ++i, ++shot) {
-		shot->mActive = FALSE;
-		shot->mState  = 0;
+		shot->mActive    = FALSE;
+		shot->mHitTarget = NULL;
 		fn_80024E0C(&shot->mPtcl);
 		shot->mRing[0].mAmount = 0.0f;
 		shot->mRing[1].mAmount = 0.0f;
@@ -54,7 +51,7 @@ extern "C" void fn_800C1674(XActPopper* act, XObjChr* owner)
 			((CParticle*)lbl_8025C400.mParticle)->Kill(shot->mChargeGen);
 			shot->mChargeGen = NULL;
 		}
-		fn_80024FAC(&shot->mPtcl, shot->mPtcls, sizeof(CPtclOne), 40);
+		fn_80024FAC(&shot->mPtcl, shot->mPtcls, sizeof(shot->mPtcls[0]), ARRAY_SIZE(shot->mPtcls));
 		shot->mRing[0].mAmount = 0.0f;
 		shot->mRing[1].mAmount = 0.0f;
 		shot->mGen             = NULL;
@@ -62,7 +59,7 @@ extern "C" void fn_800C1674(XActPopper* act, XObjChr* owner)
 		if (shot->mJoint == NULL)
 			shot->mJoint = HSD_JObjAlloc();
 	}
-	act->mCharge.mState     = 0;
+	act->mCharge.mActive    = FALSE;
 	act->mCharge.mChargeGen = NULL;
 	act->mCharge.mGen       = NULL;
 	if (act->mCharge.mJoint == NULL)
@@ -75,17 +72,5 @@ extern "C" void fn_800C1674(XActPopper* act, XObjChr* owner)
  */
 extern "C" void fn_800C17BC(XActPopperCharge* charge)
 {
-	charge->mState = 0;
-	charge->mTimer = 0.0f;
-	if (charge->mGen != NULL) {
-		((CParticle*)lbl_8025C400.mParticle)->Kill(charge->mGen);
-		charge->mGen = NULL;
-	}
-	if (charge->mChargeGen != NULL) {
-		((CParticle*)lbl_8025C400.mParticle)->Kill(charge->mChargeGen);
-		charge->mChargeGen = NULL;
-	}
-	CSound* sound = (CSound*)&lbl_8025C400.mSound;
-	fn_8001E660(sound, 0x186);
-	fn_8001E660(sound, 0x18B);
+	charge->Reset();
 }

@@ -1,20 +1,11 @@
 #include "types.h"
 #include <string.h>
 #include "game/stagedata.h"
+#include "game/startup.h"
 
 class CGame;
 
-// the boot options, -1 for anything not given
-struct StartupArguments {
-	s32 mStage;          // _00, /stage:name
-	s32 mSlot;           // _04, /slot:A, 0 based
-	u8 _08[0x20 - 0x08]; // _08
-};
-
-extern "C" {
-char* strtok(char* string, const char* delimiters);
-extern StartupArguments lbl_8020FBC0;
-}
+extern "C" char* strtok(char* string, const char* delimiters);
 
 /**
  * @note Address: 0x80013580

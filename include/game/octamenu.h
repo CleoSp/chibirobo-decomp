@@ -9,63 +9,47 @@
 
 class XObjChr;
 
-// a joint of the menu model bobbing up and down, with its sparkles
-struct OctaMenuBob {
-	CJObj* mObj;          // _00
-	u8 _04[0x30 - 0x4];   // _04
-	f32 mPhase;           // _30
-	f32 mHeight;          // _34
-	u32 _38;              // _38
-	u8 _3C[0xC0 - 0x3C];  // _3C
-	f32 _C0;              // _C0
-	u8 _C4[0xD8 - 0xC4];  // _C4
-	f32 _D8;              // _D8
-	u8 _DC[0xE4 - 0xDC];  // _DC
-	CPtcl mPtcl;          // _E4
-	u8 _F8[0xD78 - 0xF8]; // _F8
-	HSD_Generator* mGen;  // _D78
-	HSD_Generator* mGen2; // _D7C
-};
-STATIC_ASSERT(sizeof(OctaMenuBob) == 0xD80);
-
 // one item on the ring
 struct OctaMenuItem {
 	s32 mType;           // _00, attachment or costume id
 	s32 mAvailable;      // _04
 	f32 _08;             // _08, spin, the pulse phase while it's selected
 	f32 _0C;             // _0C
-	f32 _10;             // _10
-	u8 _14[0x28 - 0x14]; // _14
+	f32 mIconScale;      // _10, controls icon size and ring radius
+	f32 mLabelFade;      // _14
+	f32 mScrollPosition; // _18
+	f32 mScrollTarget;   // _1C
+	u8 _20[0x28 - 0x20]; // _20
 };
 STATIC_ASSERT(sizeof(OctaMenuItem) == 0x28);
 
-// one of the sparks around the ring
-struct OctaMenuSpark {
-	u32 _00; // _00
-	f32 _04; // _04
-	f32 _08; // _08
+struct OctaMenuGlyph {
+	const char* mText;  // _00, points into the current label buffer during a draw
+	f32 mWobblePhase;   // _04
+	f32 mRotationPhase; // _08
 };
-STATIC_ASSERT(sizeof(OctaMenuSpark) == 0xC);
+STATIC_ASSERT(sizeof(OctaMenuGlyph) == 0xC);
 
 class OctaMenu {
 public:
 	s32 mOpen;              // _00, above 0 while open, below 0 while it closes
 	s32 mCursorIndex;       // _04
-	u32 _08;                // _08
+	f32 mVisibility;       // _08, scales the ring and its opacity
 	f32 _0C;                // _0C, glow, 1 when opened from the pad
 	u32 _10;                // _10
 	OctaMenuItem mItems[8]; // _14
-	u32 _154;               // _154
+	f32 mPulsePhase;       // _154, wraps at 2
 	f32 _158;               // _158, ring center on screen
 	f32 _15C;               // _15C
-	u8 _160[0x168 - 0x160]; // _160
+	f32 mSelectionMarkerX; // _160
+	f32 mSelectionMarkerY; // _164
 	XObjChr* mChr;          // _168
 	f32 _16C;               // _16C, mChr's heading when it opened
-	s32 _170;               // _170
+	s32 mLabelGlyphCount;   // _170
 #if defined(VERSION_JP)
-	OctaMenuSpark _174[20]; // _174
+	OctaMenuGlyph mLabelGlyphs[20]; // _174
 #else
-	OctaMenuSpark _174[22]; // _174
+	OctaMenuGlyph mLabelGlyphs[22]; // _174
 #endif
 	// _27C vtable, _264 in japan
 
@@ -79,15 +63,15 @@ public:
 	virtual void ConfirmSelection();                // _1C
 	virtual s32 GetItemIconTextureIndex(s32 index); // _20
 	virtual const char* GetItemLabel(s32 index);    // _24
-	virtual void vf28();                            // _28
+	virtual u32 GetItemColor(s32 index);          // _28
 	virtual u8 IsItemEquipped(s32 index);           // _2C
 
-	s32 mMenuType;          // _280, _268 in japan
-	u32 _284;               // _284
-	s32 _288;               // _288, item to start on
-	s32 mQueuedStartItem;   // _28C, queued start item, -1 for none
-	s32 mFocus;             // _290, set on the menu that has the cursor
-	u8 _294[0x298 - 0x294]; // _294
+	s32 mMenuType;         // _280, _268 in japan
+	f32 mScrollY;          // _284, vertical offset from the normal carousel center
+	s32 mScrollStart;      // _288, first slot in the carousel
+	s32 mQueuedStartItem;  // _28C, queued start item, -1 for none
+	s32 mFocus;            // _290, 0 when the ring has focus
+	f32 mHeadTurnOverride; // _294, _27C in japan
 };
 #if defined(VERSION_JP)
 STATIC_ASSERT(sizeof(OctaMenu) == 0x280);
@@ -103,7 +87,7 @@ public:
 	virtual void ConfirmSelection();                // _1C
 	virtual s32 GetItemIconTextureIndex(s32 index); // _20
 	virtual const char* GetItemLabel(s32 index);    // _24
-	virtual void vf28();                            // _28
+	virtual u32 GetItemColor(s32 index);          // _28
 	virtual u8 IsItemEquipped(s32 index);           // _2C
 };
 
@@ -115,7 +99,7 @@ public:
 	virtual void ConfirmSelection();                // _1C
 	virtual s32 GetItemIconTextureIndex(s32 index); // _20
 	virtual const char* GetItemLabel(s32 index);    // _24
-	virtual void vf28();                            // _28
+	virtual u32 GetItemColor(s32 index);          // _28
 	virtual u8 IsItemEquipped(s32 index);           // _2C
 };
 

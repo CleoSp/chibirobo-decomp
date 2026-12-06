@@ -10,9 +10,10 @@ extern "C" {
 #include "game/cgame.h"
 #include "game/xchr.h"
 
-// CGame's camera fields, by offset
-
-extern "C" f32 lbl_8022E6E8[3];
+// Spring stiffness settings. The follow update uses the first entry.
+extern "C" {
+f32 lbl_8022E6E8[3] = { 0.5f, 2.5f, 4.5f };
+}
 
 // backwards from here, deferred inlining
 

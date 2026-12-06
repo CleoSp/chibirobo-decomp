@@ -46,7 +46,14 @@ STATIC_ASSERT(sizeof(XObjMap) == 0x2658);
 STATIC_ASSERT(sizeof(XObjMap) == 0x2668);
 #endif
 
+struct XObjMapHit {
+	s32 mTriangle;
+	s32 mTrigon;
+	f32 mHeight;
+};
+
 extern "C" {
+bool fn_800B2ABC(XObjMap* map, Vec* pos, XObjMapHit* hit, Vec* triangle);
 // the floor color of one of the map's triangles, 1 to 12, 0 for none
 s32 fn_80093210(XObjMap* map, s32 trigon, s32 tri);
 }

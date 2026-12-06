@@ -21,7 +21,7 @@ static inline u8* AnimationHead(HSD_JObj* joint)
  */
 extern "C" void fn_800A9DBC(XObjChr* object, u32 elapsed)
 {
-	XObjChrIdleJoint* entries = object->_9500;
+	XObjChrIdleJoint* entries = object->mIdleJoint;
 	if (!entries[0].mJObj)
 		return;
 	if (!entries[1].mJObj)

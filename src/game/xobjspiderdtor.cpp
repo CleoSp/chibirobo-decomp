@@ -15,7 +15,7 @@ extern "C" XObjSpider* __dt__10XObjSpiderFv(XObjSpider* spider, s32 del)
 {
 	if (spider != NULL) {
 		*(void***)((u8*)spider + 0x34) = __vt__10XObjSpider;
-		spider->_AC8.~CarryInfo();
+		spider->mSlotCarry.~CarryInfo();
 		spider->mCarry.~CarryInfo();
 		spider->mFlags.CStatus::~CStatus();
 		fn_8000877C((XObj*)spider, 0);

@@ -23,10 +23,10 @@ extern "C" void fn_800A0014(XObjChr* chr, BOOL start, BOOL cancel, f32 value)
 		} else if (cancel) {
 			if (chr->mHang.mState == 5)
 				chr->mHang.mState = 8;
-			else if (chr->mLadder.mState == 5)
-				chr->mLadder.mState = 8;
-			else if (chr->mRope.mState == 5)
-				chr->mRope.mState = 7;
+			else if (chr->mLadder.mState == XActLadder::CLIMBING)
+				chr->mLadder.mState = XActLadder::FORCED_DROP;
+			else if (chr->mRope.mState == XActRope::CLIMBING)
+				chr->mRope.mState = XActRope::FORCED_DROP;
 		}
 	}
 	if (0.0f != value) {
@@ -48,7 +48,7 @@ extern "C" void fn_800A0014(XObjChr* chr, BOOL start, BOOL cancel, f32 value)
  */
 extern "C" void fn_800A0234(XObjChr* chr, s32 blend, u8 red, u8 green, u8 blue, f32 time)
 {
-	if (chr->mSuitChanged != 0) {
+	if (chr->mSuitChangeStep != SUIT_CHANGE_IDLE) {
 		if (blend == 2)
 			blend = 1;
 		else if (blend == 1)

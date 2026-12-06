@@ -1,8 +1,9 @@
 #include "game/xchr.h"
+#include <dolphin/pad.h>
 
 extern "C" {
-BOOL fn_8009FEDC(void* player);
-void fn_800D7AC8(XObj* object);
+BOOL fn_8009FEDC(XObjChr* player);
+void fn_800D7AC8(XObjCopter* object);
 }
 
 /**
@@ -11,17 +12,18 @@ void fn_800D7AC8(XObj* object);
  */
 extern "C" void fn_800C361C(XActCopter* act, const CPadOne* pad, f32* weight)
 {
-	if (act->mState == 3) {
-		if ((pad->mTrigger & 0x200) || fn_8009FEDC(act->mOwner)) {
-			act->mState = 4;
+	if (act->mState == XActCopter::GLIDE) {
+		if ((pad->mTrigger & PAD_BUTTON_B) || fn_8009FEDC(act->mOwner)) {
+			act->mState = XActCopter::DESCEND;
 			fn_800D7AC8(&act->mOwner->mCopterObj);
 		}
 		*weight = 1.0f;
-	} else if (act->mState == 4 || act->mState == 7 || act->mState == 8) {
-		if (!(pad->mTrigger & 0x200))
+	} else if (act->mState == XActCopter::DESCEND || act->mState == XActCopter::DESCEND_ANIM_38
+	           || act->mState == XActCopter::DESCEND_ANIM_1A) {
+		if (!(pad->mTrigger & PAD_BUTTON_B))
 			fn_8009FEDC(act->mOwner);
 		*weight = 1.0f;
-	} else if (act->mState != 0) {
+	} else if (act->mState != XActCopter::IDLE) {
 		*weight = 0.0f;
 	}
 }

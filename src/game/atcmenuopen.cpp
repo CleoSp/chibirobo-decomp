@@ -37,25 +37,25 @@ extern "C" void fn_80098E48(AtcMenu* menu, s32 focus)
 	for (s32 i = 0; i < 8; ++i) {
 		menu->mItems[i]._08 = DEG2RAD * (f32)(rand() % 360);
 		menu->mItems[i]._0C = DEG2RAD * (f32)(rand() % 360);
-		menu->mItems[i]._10 = menu->mFocus != 0 ? 0.3f : 0.5f;
+		menu->mItems[i].mIconScale = menu->mFocus != 0 ? 0.3f : 0.5f;
 	}
-	menu->mCursorIndex = -1;
-	menu->_170         = 0;
-	for (s32 i = 0; i < (s32)ARRAY_SIZE(menu->_174); ++i) {
-		menu->_174[i]._04 = DEG2RAD * (f32)(rand() % 360);
-		menu->_174[i]._08 = DEG2RAD * (f32)(rand() % 360);
+	menu->mCursorIndex     = -1;
+	menu->mLabelGlyphCount = 0;
+	for (s32 i = 0; i < (s32)ARRAY_SIZE(menu->mLabelGlyphs); ++i) {
+		menu->mLabelGlyphs[i].mWobblePhase = DEG2RAD * (f32)(rand() % 360);
+		menu->mLabelGlyphs[i].mRotationPhase = DEG2RAD * (f32)(rand() % 360);
 	}
 	menu->mChr->SetAnim(17, FALSE, NULL, NULL, NULL, 0.0f, 1.0f, 0.0f, 10.0f);
 	if (menu->mMenuType == 3) {
 		if (menu->mQueuedStartItem >= 0) {
-			menu->_288             = menu->mQueuedStartItem;
+			menu->mScrollStart      = menu->mQueuedStartItem;
 			menu->mQueuedStartItem = -1;
 		} else {
 			for (s32 i = 0; i < 8; ++i) {
 				if (menu->mItems[i].mType == menu->mChr->GetAttachment()) {
-					menu->_288 = i - 3;
-					if (menu->_288 < 0)
-						menu->_288 += 7;
+					menu->mScrollStart = i - 3;
+					if (menu->mScrollStart < 0)
+						menu->mScrollStart += 7;
 				}
 			}
 		}

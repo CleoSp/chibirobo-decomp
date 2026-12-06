@@ -1,24 +1,6 @@
-#include "types.h"
+#include "game/efftrail.h"
 #include <math.h>
 #include "game/gmath.h"
-
-// one point of a spiral trail
-struct EffTrailPoint {
-	f32 mX;      // _00
-	f32 mY;      // _04
-	f32 mZ;      // _08
-	f32 mAmount; // _0C, fades to 0
-	u32 _10;     // _10
-	f32 mPhase;  // _14
-};
-STATIC_ASSERT(sizeof(EffTrailPoint) == 0x18);
-
-// two spirals rising off chibi robo, the newest point first
-struct EffTrail {
-	BOOL mActive;                // _00
-	EffTrailPoint mPoint[2][10]; // _04
-};
-STATIC_ASSERT(sizeof(EffTrail) == 0x1E4);
 
 /**
  * @note Address: 0x800940A4

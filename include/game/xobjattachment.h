@@ -14,8 +14,8 @@ public:
 	f32 mRate;                 // _984
 	s32 mEffect;               // _988, -1 when off
 	HSD_Generator* mGenerator; // _98C
-	s32 _990;                  // _990
-	s32 _994;                  // _994
+	s32 mLoosePlugEffect;     // _990, 0 for the trailing plug effect
+	s32 mLoosePlugEffectTimer; // _994, frames until the next puff
 
 	XObjWireEff();
 
@@ -59,23 +59,21 @@ struct XObjPlugCordNodes {
 	XObjPlugCordNode mNode[10]; // _00
 	u32 mColor;                 // _2F8
 	u32 mCount;                 // _2FC
-	u32 mMode;                  // _300, handed to each new node
-	BOOL mEnabled;              // _304
+	s32 mMode;                 // _300, direction handed to each new node
+	BOOL mEnabled;              // _304, 2 updates sparks without drawing them
 };
 STATIC_ASSERT(sizeof(XObjPlugCordNodes) == 0x308);
 
 struct XObjPlugCord {
 	s32 mCount;                 // _00
 	XObjPlugCordPoint* mPoints; // _04, one shared buffer of 128
-	f32 mSpeed;                 // _08
+	f32 mSegmentLength;        // _08, rest length for the segments before the plug
 	Vec mEnd[3];                // _0C, the plug end first, then the last point
 	const Vec* mEndSource[3];   // _30, followed every frame when set
 	f32 _3C;                    // _3C
 	f32 _40;                    // _40
 	u32 _44;                    // _44
-	u32 _48;                    // _48
-	u32 _4C;                    // _4C
-	u32 _50;                    // _50
+	const f32* mEndHeightSource[3]; // _48, height-only anchors
 	u8 _54;                     // _54
 	u8 _55[0x58 - 0x55];        // _55
 	f32 mWidth;                 // _58
@@ -84,8 +82,10 @@ struct XObjPlugCord {
 	u8 mAlpha;                  // _64
 	u8 _65[0x68 - 0x65];        // _65
 	u32 mFlags;                 // _68
-	CVec _6C;                   // _6C
-	u8 _7C[0x88 - 0x7C];        // _7C
+	CVec mPlayerPull;           // _6C, correction at the player end
+	s32 mFloorTriangle;         // _7C, map triangle below the plug
+	s32 mFloorTrigon;           // _80, map collision group
+	f32 mFloorHeight;           // _84, raised when a nearby object supports the plug
 	u32 mMode;                  // _88
 	XObjPlugCordNodes mNodes;   // _8C
 };
@@ -93,12 +93,15 @@ STATIC_ASSERT(sizeof(XObjPlugCord) == 0x394);
 
 class XObjPlug : public XObj {
 public:
-	XObjPlugCord mCord;     // _980
-	u8 _D14[0xD3C - 0xD14]; // _D14
-	u32 _D3C;               // _D3C, XActLift's _54 with 0x10000 set
-	s32 mLoadState;         // _D40
-	u32 _D44;               // _D44
-	XObjWireEff mWire;      // _D48
+	XObjPlugCord mCord;  // _980
+	Vec mPlayerAnchor;  // _D14
+	Vec mPlugAnchor;    // _D20
+	Vec mPlugTip;       // _D2C
+	BOOL mUsePlugAnchors; // _D38, cord endpoints 1 and 2 follow the plug joint
+	u32 _D3C;           // _D3C, XActLift's _54 with 0x10000 set
+	s32 mLoadState;     // _D40
+	u32 _D44;           // _D44
+	XObjWireEff mWire;  // _D48
 
 	XObjPlug();
 
@@ -186,13 +189,19 @@ public:
 };
 
 extern "C" {
+void fn_800D909C(void* plug, Vec* position, Vec* rotation, Vec* scale);
+CVec GetPlugCordPointPosition(const XObjPlugCord* cord, s32 index);
+void fn_800DA9E0(XObjPlugCord* cord, u32 frames);
+f32 fn_800D9B10(XObjPlugCord* cord, Vec* position, f32 radius, f32 height);
+BOOL fn_800D9F5C(Vec* position, XObj* object, f32 extraRadius);
+
 // the cord, the scale arguments go unused
 void fn_800DA4D0(XObjPlugCord* cord, Mtx view, f32 scaleX, f32 scaleY, f32 scaleZ);
 void fn_800DA68C(XObjPlugCord* cord, Mtx view, f32 scaleX, f32 scaleY, f32 scaleZ);
 void fn_800DB7A8(XObjPlugCord* cord, BOOL enabled, u32 alpha);
 void fn_800DB7D8(XObjPlugCord* cord, u32 index, const Vec* source);
 void fn_800DB810(XObjPlugCord* cord, f32 x, f32 y, f32 z);
-void fn_800DBA7C(XObjPlugCord* cord, s32 count, f32 x, f32 y, f32 z, f32 speed);
+void fn_800DBA7C(XObjPlugCord* cord, s32 count, f32 x, f32 y, f32 z, f32 segmentLength);
 void fn_800DBC98(XObjPlugCordNodes* nodes, XObjPlugCordPoint* points, s32 count);
 void fn_800DBDDC(XObjPlugCordNode* node, XObjPlugCordPoint* points, s32 count, f32 value);
 void fn_800DC43C(XObjPlugCordNode* node, XObjPlugCordPoint* points, s32 count, f32 time, s32 mode);

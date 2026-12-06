@@ -11,30 +11,13 @@ extern "C" {
 #include "game/video.h"
 }
 
-// CGame camera stuff, by offset for now
-// japan's camera, area and map sit 0xCE8 lower
-
-// pal goes by the current refresh rate, 50 or 60
-#if defined(VERSION_PAL)
-#define FRAME_TIME (1.0f / lbl_80660D4C)
-#else
-#define FRAME_TIME (1.0f / 60.0f)
-#endif
-
-/**
- * @note Address: 0x80147630
- * @note Size: 0x8
- */
-
-/**
- * @note Address: 0x80147638
- * @note Size: 0x8
- */
-
-/**
- * @note Address: 0x80147640
- * @note Size: 0x8
- */
+namespace {
+enum ResetState {
+	RESET_SELECT_ACTION = 0,
+	RESET_INTERPOLATING = 1,
+	RESET_ENTERING      = 100,
+};
+}
 
 /**
  * @note Address: 0x80147648
@@ -45,8 +28,8 @@ void CCameraActionReset::Update(u32 step)
 	if (mTarget == NULL) {
 		return;
 	}
-	if (mState == 100) {
-		mState = 0;
+	if (mState == RESET_ENTERING) {
+		mState = RESET_SELECT_ACTION;
 		return;
 	}
 
@@ -75,56 +58,56 @@ void CCameraActionReset::PreviousUpdate()
 {
 	Vec eye;
 
-	if (mState == 100) {
-		if (0.0f != mAngle.z) {
-			_38       = 0x40010;
+	if (mState == RESET_ENTERING) {
+		if (mAngle.z != 0.0f) {
+			_38       = 0x40000 | CAMFLAG_ANGLE;
 			Vec angle = mAngle;
 			angle.z   = 0.0f;
 			SetAngle(angle);
 		}
 		return;
 	}
-	if (mState == 1) {
+	if (mState == RESET_INTERPOLATING) {
 		if (mEyeInterp == NULL && mFovInterp == NULL) {
-			((CMotionControlCamera*)lbl_8025C400.mCamera)->ChangeAction(_50);
+			((CMotionControlCamera*)lbl_8025C400.mCamera)->ChangeAction(mReturnAction);
 		}
 		return;
 	}
 
-	_38 = 0xB;
+	_38 = CAMFLAG_EYE | CAMFLAG_INTEREST | CAMFLAG_FOV;
 	fn_80137D00(&gCameraAreaState, 0);
-	s32 arg = gCameraAreaState._0C;
-	_50     = fn_80135D28(&gCameraAreaState);
-	if (_4C == TRUE) {
+	s32 slotIndex = gCameraAreaState._0C;
+	mReturnAction = fn_80135D28(&gCameraAreaState);
+	if (mImmediateReturn == TRUE) {
 		CMotionControlCamera* camera = (CMotionControlCamera*)lbl_8025C400.mCamera;
-		camera->ChangeAction(_50);
-		if (_50 == 1) {
-			fn_801382D4((CCameraActionArea*)lbl_8025C400.mCameraTable[1], gCameraAreaState._14);
+		camera->ChangeAction(mReturnAction);
+		if (mReturnAction == CAMACTION_AREA) {
+			fn_801382D4((CCameraActionArea*)lbl_8025C400.mCameraTable[CAMACTION_AREA], gCameraAreaState._14);
 		} else {
-			fn_8013C510((CCameraActionMap*)lbl_8025C400.mCameraTable[7], gCameraAreaState._14, 15.0f);
-			fn_8013BCE4((CCameraActionMap*)lbl_8025C400.mCameraTable[7]);
+			fn_8013C510((CCameraActionMap*)lbl_8025C400.mCameraTable[CAMACTION_MAP], gCameraAreaState._14, 15.0f);
+			fn_8013BCE4((CCameraActionMap*)lbl_8025C400.mCameraTable[CAMACTION_MAP]);
 			f32 dy = camera->mCamera.mInterest.y - mTarget->GetCameraTarget().y;
 			if (0.0f != dy) {
-				fn_8013A204((CCameraActionMap*)lbl_8025C400.mCameraTable[7], dy, 0.0f, 8.0f);
+				fn_8013A204((CCameraActionMap*)lbl_8025C400.mCameraTable[CAMACTION_MAP], dy, 0.0f, 8.0f);
 			}
 		}
-		_4C = FALSE;
+		mImmediateReturn = FALSE;
 		return;
 	}
 
-	if (_50 == 1) {
+	if (mReturnAction == CAMACTION_AREA) {
 		CMotionControlCamera* camera = (CMotionControlCamera*)lbl_8025C400.mCamera;
-		camera->ChangeAction(_50);
-		fn_801382D4((CCameraActionArea*)lbl_8025C400.mCameraTable[1], gCameraAreaState._14);
-		fn_80138CA4((CCameraActionArea*)lbl_8025C400.mCameraTable[1], mMode, mTime, arg);
+		camera->ChangeAction(mReturnAction);
+		fn_801382D4((CCameraActionArea*)lbl_8025C400.mCameraTable[CAMACTION_AREA], gCameraAreaState._14);
+		fn_80138CA4((CCameraActionArea*)lbl_8025C400.mCameraTable[CAMACTION_AREA], mMode, mTime, slotIndex);
 		if (mMode == 3) {
 			camera->ApplyAction();
 		}
 		return;
 	}
 
-	if (_50 == 7) {
-		fn_8013BD28((CCameraActionMap*)lbl_8025C400.mCameraTable[7], eye, 1);
+	if (mReturnAction == CAMACTION_MAP) {
+		fn_8013BD28((CCameraActionMap*)lbl_8025C400.mCameraTable[CAMACTION_MAP], eye, 1);
 		if (fpclassify(eye.x) == FP_NAN || fpclassify(eye.y) == FP_NAN || fpclassify(eye.z) == FP_NAN) {
 			CVec cameraEye      = ((CMotionControlCamera*)lbl_8025C400.mCamera)->mCamera.mEye;
 			CVec cameraInterest = ((CMotionControlCamera*)lbl_8025C400.mCamera)->mCamera.mInterest;
@@ -140,14 +123,14 @@ void CCameraActionReset::PreviousUpdate()
 		f32 fov = fn_801353E4(&gCameraAreaState, gCameraAreaState._14);
 		SetFov_Interp(mMode, fov, mTime);
 
-		fn_801382D4((CCameraActionArea*)lbl_8025C400.mCameraTable[1], gCameraAreaState._14);
+		fn_801382D4((CCameraActionArea*)lbl_8025C400.mCameraTable[CAMACTION_AREA], gCameraAreaState._14);
 		if (mMode == 3 || 0.0f == mTime) {
-			_58 = 0;
+			mInterestMode = 0;
 		} else {
-			_58 = 2;
+			mInterestMode = 2;
 		}
 	}
-	mState = 1;
+	mState = RESET_INTERPOLATING;
 }
 /*
     stwu     r1, -0x90(r1)
@@ -574,9 +557,9 @@ void CCameraActionReset::SetCamera(CCamera* camera)
 	SetDistance(camera->mDistance);
 	SetFov(camera->mFov);
 	SetAngle(camera->mAngle);
-	mTarget = lbl_8025C400.mPlayer;
-	mState  = 100;
-	_58     = 2;
+	mTarget       = lbl_8025C400.mPlayer;
+	mState        = RESET_ENTERING;
+	mInterestMode = 2;
 }
 
 /**
@@ -585,9 +568,9 @@ void CCameraActionReset::SetCamera(CCamera* camera)
  */
 void CCameraActionReset::Init()
 {
-	mMode = 1;
-	mTime = 2.0f;
-	_4C   = FALSE;
+	mMode            = 1;
+	mTime            = 2.0f;
+	mImmediateReturn = FALSE;
 	fn_8013801C(&gCameraAreaState);
 	mEyeInterps[0] = &mEyeLinear;
 	mEyeInterps[1] = &mEyeEaseInOut;

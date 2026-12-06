@@ -28,6 +28,19 @@ public:
 
 	virtual ~CAnmQueue(); // _08
 
+	void Add(s32 id, u16 frame, s16 rate)
+	{
+		for (s32 i = 0; i < 16; ++i) {
+			CAnmQueueEntry& entry = mEntry[(mNext + i) % 16];
+			if (entry.mId == -1) {
+				entry.mId = id;
+				entry.mFrame = frame;
+				entry.mRate = rate;
+				break;
+			}
+		}
+	}
+
 	// todo: cleanup
 	void Clear()
 	{
@@ -136,8 +149,8 @@ public:
 	virtual HSD_AnimJoint* vfF0(s32 id);               // _F0, joint anim
 	virtual HSD_MatAnimJoint* vfF4(s32 id);            // _F4, material anim
 	virtual HSD_ShapeAnimJoint* vfF8(s32 id);          // _F8, shape anim
-	virtual u32 vfFC(const Vec* from, const Vec* to, f32 radius, f32 height, Vec* push, Vec* contact, s32 arg6,
-	                 s32 arg7);                                                                 // _FC, collision test
+	virtual u32 vfFC(const Vec* from, const Vec* to, f32 radius, f32 height, Vec* push, Vec* contact, s32* floorIndex,
+	                 u32 flags);                                                                // _FC, collision test
 	virtual s32 vf100(s32 unused, s32 value);                                                   // _100
 	virtual void vf104();                                                                       // _104
 	virtual f32 vf108();                                                                        // _108, shadow radius
@@ -150,11 +163,11 @@ public:
 	virtual s32 vf124(s32 count, s32* args);                                                    // _124
 	virtual const void* vf128();                                                                // _128, script passed to an object event
 	virtual void vf12C(s32 blend, u8 r, u8 g, u8 b, f32 time);                                  // _12C, interpolates a material color
-	virtual void vf130();                                                                       // _130
-	virtual BOOL vf134();                                                                       // _134
+	virtual void vf130(Vec* movement);                                                                       // _130
+	virtual BOOL vf134(f32 power);                                                                       // _134
 	virtual void vf138(const Vec& position, f32 strength);                                      // _138, hit from a position
-	virtual void vf13C(s32 unused, s32 value);                                                  // _13C
-	virtual BOOL vf140(s32 unused, s32 value);                                                  // _140
+	virtual void vf13C(const Vec* contact, s32 value, s32 tint);                                // _13C
+	virtual BOOL vf140(const Vec* position, s32 tool);                                         // _140
 	virtual void vf144();                                                                       // _144
 
 	// todo: cleanup
@@ -188,9 +201,11 @@ extern "C" {
 XObj* fn_8000877C(XObj* object, s32 flags);
 BOOL LoadJointAnimationAsync(CJAnim* anim, const char* path);
 void fn_8008A6C0(XObj* object, f32 value);
-CVec fn_8008C274(CXObj* object, s32 floor, const Vec* offset);
+CVec fn_8008C274(XObj* object, s32 floor, const Vec* offset);
 // the default vf12C
 void fn_8008A820(XObj* object, s32 blend, u8 red, u8 green, u8 blue, f32 time);
+// Refreshes the highest floor and index under the first contact mask.
+void fn_8008C7CC(XObj* object);
 void fn_8008C8A4(XObj* object);
 void fn_8008D220(XObj* object);
 void fn_8009047C(XObj* object);

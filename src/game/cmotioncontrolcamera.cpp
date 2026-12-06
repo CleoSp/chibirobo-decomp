@@ -9,6 +9,7 @@
 
 extern "C" {
 #include <dolphin/os.h>
+#include <dolphin/pad.h>
 #include "game/csound.h"
 #include "game/xobjchr.h"
 #include "game/xaction.h"
@@ -16,11 +17,6 @@ extern "C" {
 }
 
 #define PLAYER lbl_8025C400.mPlayer
-
-extern "C" {
-void fn_8001D2D0(CCamera* camera);
-void fn_800BADAC(XObj* player);
-}
 
 extern "C" {
 f32 fn_80148768(CMotionControlCamera* camera);
@@ -127,13 +123,13 @@ void CMotionControlCamera::Update(u32 step)
 		CCameraActionScroll2* room = (CCameraActionScroll2*)GetAction(CAMACTION_SCROLL2);
 		if (room->GetLimits(lbl_8025C400.mStage) != NULL && !(lbl_8025C400.mStatus.mFlags & 0xC00)) {
 			if (mAction == GetAction(CAMACTION_AREA) || mAction == GetAction(CAMACTION_SCROLL) || mAction == GetAction(CAMACTION_MAP)) {
-				if ((pad.mPad->mTrigger & 0x20) && !(pad.mPad->mButton & 0x200)) {
+				if ((pad.mPad->mTrigger & PAD_TRIGGER_R) && !(pad.mPad->mButton & PAD_BUTTON_B)) {
 					PushAction(GetAction(CAMACTION_SCROLL2));
 					((CCameraActionScroll2*)GetAction(CAMACTION_SCROLL2))->HideObjs();
 					lbl_8025C400.mStatus.mFlags |= 2;
 				}
 			} else if (mAction == GetAction(CAMACTION_SCROLL2)) {
-				if ((pad.mPad->mTrigger & 0x20) || (pad.mPad->mTrigger & 0x200)) {
+				if ((pad.mPad->mTrigger & PAD_TRIGGER_R) || (pad.mPad->mTrigger & PAD_BUTTON_B)) {
 					PopAction();
 					((CCameraActionScroll2*)GetAction(CAMACTION_SCROLL2))->ShowObjs();
 					lbl_8025C400.mStatus.mFlags &= ~2ULL;
@@ -143,7 +139,7 @@ void CMotionControlCamera::Update(u32 step)
 		}
 	}
 
-	if ((lbl_8025C400.mStatus.mFlags & 0x80000000) && (pad.mPad->mTrigger & 0x40) && (pad.mPad->mButton & 0x200)) {
+	if ((lbl_8025C400.mStatus.mFlags & 0x80000000) && (pad.mPad->mTrigger & PAD_TRIGGER_L) && (pad.mPad->mButton & PAD_BUTTON_B)) {
 		if (mAction != GetAction(CAMACTION_CHASE)) {
 			ChangeAction(CAMACTION_CHASE);
 		} else {
@@ -152,7 +148,7 @@ void CMotionControlCamera::Update(u32 step)
 	}
 
 	BOOL look = FALSE;
-	if (((pad.mPad->mTrigger & 0x800) || (pad.mPad->mTrigger & 0x200)) && lbl_8025C400._5D080 == NULL) {
+	if (((pad.mPad->mTrigger & PAD_BUTTON_Y) || (pad.mPad->mTrigger & PAD_BUTTON_B)) && lbl_8025C400._5D080 == NULL) {
 		bool free = false;
 		if ((lbl_8025C400.mStatus.mFlags & 1) && !(lbl_8025C400.mStatus.mFlags & 0x22)) {
 			bool blocked = false;
@@ -164,16 +160,16 @@ void CMotionControlCamera::Update(u32 step)
 			}
 		}
 		if (free && (PLAYER->_980.mFlags & 0x20000000) && !(lbl_8025C400.mStatus.mFlags & 0x80)) {
-			if (!(lbl_8025C400.mStatus.mFlags & 0xC00) && PLAYER->mAttachmentRequest < 0 && PLAYER->mSuitChanged == 0
+			if (!(lbl_8025C400.mStatus.mFlags & 0xC00) && PLAYER->mAttachmentRequest < 0 && PLAYER->mSuitChangeStep == SUIT_CHANGE_IDLE
 			    && (PLAYER->mLift.mState == 0 || fn_800D4D54(&PLAYER->mLift) == 0)) {
-				if (pad.mPad->mTrigger & 0x200) {
+				if (pad.mPad->mTrigger & PAD_BUTTON_B) {
 					if (lbl_8025C400.mStatus.mFlags & 0x100) {
 						look = TRUE;
 					}
 				} else {
 					look = TRUE;
 				}
-			} else if (pad.mPad->mTrigger & 0x800) {
+			} else if (pad.mPad->mTrigger & PAD_BUTTON_Y) {
 				fn_8001E904((CSound*)&lbl_8025C400.mSound, 0x85, 0xFF);
 			}
 		}
@@ -1926,8 +1922,8 @@ void CMotionControlCamera::StartEye()
 		PushAction(GetAction(CAMACTION_EYE));
 		fn_800BADAC(lbl_8025C400.mPlayer);
 		fn_800A30EC(lbl_8025C400.mPlayer, 1);
-		fn_80023438((CScrnWipe*)lbl_8025C400.mRoboeyes, 0xFF, 0xFF, 0xFF, 0, 0xFF, 0xFF, 0xFF, 320.0f, 224.0f, 550.0f, 500.0f, 430.0f,
-		            400.0f, 0.15f, 0xFF, 0);
+		fn_80023438(lbl_8025C400.GetRoboeyes(), 0xFF, 0xFF, 0xFF, 0, 0xFF, 0xFF, 0xFF, 320.0f, 224.0f, 550.0f, 500.0f, 430.0f, 400.0f,
+		            0.15f, 0xFF, 0);
 		fn_8001E904((CSound*)&lbl_8025C400.mSound, 4, 0xFF);
 	}
 }
@@ -1942,8 +1938,8 @@ void CMotionControlCamera::EndEye()
 		lbl_8025C400.mStatus.mFlags &= ~0x300ULL;
 		PopAction();
 		fn_800A30EC(lbl_8025C400.mPlayer, 0);
-		fn_80023438((CScrnWipe*)lbl_8025C400.mRoboeyes, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 320.0f, 224.0f, 430.0f, 400.0f, 550.0f,
-		            500.0f, 0.2f, 0, 1);
+		fn_80023438(lbl_8025C400.GetRoboeyes(), 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 320.0f, 224.0f, 430.0f, 400.0f, 550.0f, 500.0f,
+		            0.2f, 0, 1);
 		fn_8001E904((CSound*)&lbl_8025C400.mSound, 2, 0xFF);
 	}
 }
@@ -2031,7 +2027,7 @@ BOOL CMotionControlCamera::SetMemento(const CCameraMemento* memento)
  */
 extern "C" f32 fn_80148768(CMotionControlCamera* camera)
 {
-	f32 zoom = ((CCameraActionAreaExM*)CMotionControlCamera::GetAction(CAMACTION_AREA))->vf68();
+	f32 zoom = ((CCameraActionAreaExM*)CMotionControlCamera::GetAction(CAMACTION_AREA))->GetZoomFactor();
 	if (0.0f != zoom) {
 		return camera->mCamera.mFov / zoom;
 	}

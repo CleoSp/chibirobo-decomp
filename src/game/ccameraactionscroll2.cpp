@@ -13,14 +13,11 @@ extern "C" {
 #include "game/evt.h"
 #include "game/cgame.h"
 #include "game/xchr.h"
+#include "game/xobjleticker.h"
 #include "game/cgs.h"
 
-#define PLAYER lbl_8025C400.mPlayer
-// two of the object pools
-#define GAME_POOL_OBJ(i)  ((XObj*)(lbl_8025C400.mPools[19].mObjects + (i) * lbl_8025C400.mPools[19].mStride))
-#define GAME_POOL2_OBJ(i) ((XObj*)(lbl_8025C400.mPools[6].mObjects + (i) * lbl_8025C400.mPools[6].mStride))
-// lit flag on the second pool's objects
-#define POOL2_LIT(obj) (*((u8*)(obj) + 0xA2C))
+#define PLAYER           lbl_8025C400.mPlayer
+#define GAME_POOL_OBJ(i) ((XObj*)(lbl_8025C400.mPools[19].mObjects + (i) * lbl_8025C400.mPools[19].mStride))
 
 #define MARK_SCALE 0.65f
 
@@ -30,8 +27,51 @@ struct CaptionMsg {
 	const char* mText; // _04
 };
 
-extern const f32 lbl_8022E988[4];
-extern const f32 lbl_8022E998[4];
+// Each room's pan bounds at wide and narrow FOV, followed by its FOV limits.
+static Scroll2Limits sRoom1Limits  = { 0.0f, 0.0f, 0.0f, 0.0f, -252.42f, 235.19f, -112.42f, 138.56f, 60.0f, 15.0f, 33.0f };
+static Scroll2Limits sRoom2Limits  = { 0.0f, 0.0f, 0.0f, 0.0f, -174.25f, 174.25f, -316.0f, 260.0f, 60.0f, 15.0f, 60.0f };
+static Scroll2Limits sRoom7Limits  = { 0.0f, 0.0f, 0.0f, 0.0f, -214.98f, 214.98f, -293.72f, 293.72f, 60.0f, 15.0f, 60.0f };
+static Scroll2Limits sRoom3Limits  = { 0.0f, 0.0f, 0.0f, 0.0f, -125.0f, 125.0f, -110.0f, 110.0f, 60.0f, 15.0f, 60.0f };
+static Scroll2Limits sRoom4Limits  = { 0.0f, 0.0f, 0.0f, 0.0f, -200.0f, 200.0f, -200.0f, 200.0f, 60.0f, 15.0f, 60.0f };
+static Scroll2Limits sRoom6Limits  = { 0.0f, 0.0f, 0.0f, 0.0f, -200.0f, 200.0f, -200.0f, 200.0f, 60.0f, 15.0f, 33.0f };
+static Scroll2Limits sRoom9Limits  = { 0.0f, 0.0f, 0.0f, 0.0f, -130.43f, 149.38f, -268.49f, 439.07f, 60.0f, 15.0f, 60.0f };
+static Scroll2Limits sRoom11Limits = { 0.0f, 0.0f, 0.0f, 0.0f, -160.0f, 160.0f, -80.0f, 80.0f, 40.0f, 15.0f, 27.07f };
+
+// Indexed by room number. Room 14 uses the same limits as room 7.
+#define ROOM_LIMIT_ENTRIES                                                           \
+	{ NULL, &sRoom1Limits,  &sRoom2Limits, &sRoom3Limits, &sRoom4Limits, /* 0-4 */   \
+	  NULL, &sRoom6Limits,  &sRoom7Limits, NULL,          &sRoom9Limits, /* 5-9 */   \
+	  NULL, &sRoom11Limits, NULL,          NULL,          &sRoom7Limits, /* 10-14 */ \
+	  NULL, NULL,           NULL,          NULL,          NULL }         /* 15-19 */
+
+// The PAL data symbol covers the room limits and both text outline patterns.
+#if defined(VERSION_PAL)
+struct Scroll2PalData {
+	Scroll2Limits* mRoomLimits[20]; // _00
+	f32 mCaptionOutlineX[4];        // _50
+	f32 mCaptionOutlineY[4];        // _60
+	f32 mMarkerOutlineX[4];         // _70
+	f32 mMarkerOutlineY[4];         // _80
+};
+STATIC_ASSERT(sizeof(Scroll2PalData) == 0x90);
+Scroll2PalData lbl_802353A0 = {
+	ROOM_LIMIT_ENTRIES,           { -1.0f, 1.0f, 1.0f, -1.0f }, // caption X
+	{ -1.0f, -1.0f, 1.0f, 1.0f },                               // caption Y
+	{ -1.0f, 1.0f, 1.0f, -1.0f },                               // marker X
+	{ -1.0f, -1.0f, 1.0f, 1.0f },                               // marker Y
+};
+#define ROOM_LIMITS       lbl_802353A0.mRoomLimits
+#define CAPTION_OUTLINE_X lbl_802353A0.mCaptionOutlineX
+#define CAPTION_OUTLINE_Y lbl_802353A0.mCaptionOutlineY
+#else
+Scroll2Limits* lbl_8022E938[20] = ROOM_LIMIT_ENTRIES;
+f32 lbl_8022E988[4]             = { -1.0f, 1.0f, 1.0f, -1.0f };
+f32 lbl_8022E998[4]             = { -1.0f, -1.0f, 1.0f, 1.0f };
+#define ROOM_LIMITS       lbl_8022E938
+#define CAPTION_OUTLINE_X lbl_8022E988
+#define CAPTION_OUTLINE_Y lbl_8022E998
+#endif
+#undef ROOM_LIMIT_ENTRIES
 
 extern "C" {
 const char* GetStageName(s32 stage);
@@ -42,9 +82,6 @@ void fn_800652C0(u32 color, s32 a, f32 x, f32 y, f32 w, f32 h, f32 sx, f32 sy, f
 void fn_80050FE8(s32 id, s32 value, s32 a, f32 x, f32 y, f32 scale);
 void PSMTXRotRad(Mtx m, char axis, f32 rad);
 }
-
-// the pan limits per room, the eighth for any room past the list
-extern Scroll2Limits* lbl_8022E938[8];
 
 // the info block SaveCamInfo keeps, null while there's none
 static void* sSavedInfo;
@@ -265,7 +302,7 @@ void CCameraActionScroll2::Update(u32 step)
 	f32 stickX = pad.mPad->mStickX;
 	f32 stickY = pad.mPad->mStickY;
 	if (stickX != 0.0f || stickY != 0.0f) {
-		CVec center(*mCenterPtr);
+		CVec center(mCenter);
 		CVec eye(mEye);
 		PSVECSubtract(&center, &eye, &center);
 		PSVECNormalize(&center, &center);
@@ -300,7 +337,7 @@ void CCameraActionScroll2::Update(u32 step)
 		PSVECNormalize(&center, &center);
 		PSVECScale(&center, &center, mDistance);
 
-		CVec next = eye + center;
+		CVec next = center + eye;
 		if (sSavedInfo != NULL) {
 			next.y = mInterest.y;
 		} else {
@@ -326,8 +363,9 @@ void CCameraActionScroll2::Update(u32 step)
 	mCenter.y = center.y;
 	mCenter.z = center.z;
 
-	SetInterest(*mCenterPtr);
-	Vec target = *mCenterPtr;
+	const Vec interest = *mCenterPtr;
+	SetInterest(interest);
+	const Vec target = *mCenterPtr;
 	SetEye(mOffset.x + target.x, mOffset.y + target.y, mOffset.z + target.z);
 
 	if (mTurned) {
@@ -348,10 +386,10 @@ void CCameraActionScroll2::Update(u32 step)
  */
 Scroll2Limits* CCameraActionScroll2::GetLimits(s32 room)
 {
-	if (room < lbl_8025C400._344C) {
-		return lbl_8022E938[room];
+	if (room < lbl_8025C400.mStageCount) {
+		return ROOM_LIMITS[room];
 	}
-	return lbl_8022E938[7];
+	return ROOM_LIMITS[7];
 }
 
 /**
@@ -503,20 +541,35 @@ void CCameraActionScroll2::vf20()
 			f32 nameY = y;
 			sin(2.356194496154785);
 			cos(2.356194496154785);
-			f32 width = fn_801968BC((CGs*)lbl_8025C400.mGs, name, 1, 18.0f) * 0.5f;
-			fn_800652C0(0x141414A0, -1, fn_801968BC((CGs*)lbl_8025C400.mGs, name, 1, 18.0f) * 0.5f + nameX, nameY - 18.0f, width, 18.0f,
-			            1.0f, 1.0f, 1.0f);
+#if defined(VERSION_JP)
+			// The Japanese background measures the encoded name in two-byte cells.
+			size_t cells = strlen(name) / 2 + 1;
+			if (cells < 4) {
+				cells = 4;
+			}
+			f32 width   = 18.0f * (cells - 3);
+			f32 centerX = nameX + (18.0f * (cells - 1)) * 0.5f;
+#else
+			f32 width   = fn_801968BC((CGs*)lbl_8025C400.mGs, name, 1, 18.0f) * 0.5f;
+			f32 centerX = fn_801968BC((CGs*)lbl_8025C400.mGs, name, 1, 18.0f) * 0.5f + nameX;
+#endif
+			fn_800652C0(0x141414A0, -1, centerX, nameY - 18.0f, width, 18.0f, 1.0f, 1.0f, 1.0f);
 			fn_80196610(&lbl_8025C400, -1, name, nameX, nameY - 18.0f, 0.0f, 18.0f, 18.0f);
 			break;
 		}
 		}
 	}
 
-	u32 color2    = (u32)(255.0f * slowBlink) | 0xC8C8C800;
+	u32 color2 = (u32)(255.0f * slowBlink) | 0xC8C8C800;
+#if defined(VERSION_PAL)
+	u32 labelAlpha = (u32)(255.0f * (1.0f - slowBlink));
+#else
 	u32 color2Off = (u32)(255.0f * (1.0f - slowBlink)) | 0xC8C8C800;
+#endif
+	const XObjPool& letickerPool = lbl_8025C400.mPools[6];
 	for (s32 i = 0; i < 12; i++) {
-		XObj* obj = GAME_POOL2_OBJ(i);
-		switch ((obj)->GetKind()) {
+		XObjLeticker* leticker = reinterpret_cast<XObjLeticker*>(letickerPool.mObjects + i * letickerPool.mStride);
+		switch (leticker->GetKind()) {
 		case 0xD3:
 		case 0x115:
 		case 0x116:
@@ -524,17 +577,30 @@ void CCameraActionScroll2::vf20()
 		default:
 			continue;
 		}
-		if (!(obj->mStatus.mFlags & 0x10000)) {
+		if (!(leticker->mStatus.mFlags & 0x10000)) {
 			continue;
 		}
 
 		Vec ofs = { 0.0f, 0.0f, 0.0f };
-		obj->vf10C(&ofs, &x, &y, NULL, 0);
-		if (POOL2_LIT(obj)) {
+		leticker->vf10C(&ofs, &x, &y, NULL, 0);
+		if (leticker->mPtcl) {
 			DrawMark(163, x, y, color2);
 
 			f32 markX = x;
 			f32 markY = y;
+#if defined(VERSION_PAL)
+			const f32 labelOffsetY = -20.8f;
+			const f32 labelSize    = 22.0f;
+			for (s32 outline = 0; outline < 4; outline++) {
+				const char* label = GetLocalizedInterfaceText(0x115);
+				f32 labelX        = markX + lbl_802353A0.mMarkerOutlineX[outline];
+				f32 labelY        = markY + lbl_802353A0.mMarkerOutlineY[outline] + labelOffsetY - labelSize * 0.5f;
+				fn_80196610(&lbl_8025C400, labelAlpha, label, labelX, labelY, 0.0f, labelSize, labelSize);
+			}
+			const char* label = GetLocalizedInterfaceText(0x115);
+			fn_80196610(&lbl_8025C400, 0xFFD52C00 | labelAlpha, label, markX, markY + labelOffsetY - labelSize * 0.5f, 0.0f, labelSize,
+			            labelSize);
+#else
 			CTexObj tex;
 			tex = ((CTpl*)lbl_8025C400.mTpl)->mTex.Init(&((TPLPalette*)((CTpl*)lbl_8025C400.mTpl)->mBuffer)->descriptorArray[161], 0);
 			fn_8019AFA0(((CGs*)lbl_8025C400.mGs)->mCurTevStage, 0);
@@ -544,6 +610,7 @@ void CCameraActionScroll2::vf20()
 			fn_80197800((CGs*)lbl_8025C400.mGs, &tex, color2Off, color2Off, color2Off, color2Off, markX + 23.4f, markY + -20.8f, 0.0f,
 			            MARK_SCALE * (1.1f * w) / zoom, MARK_SCALE * h / zoom, 0.0f, 0.0f, 0.0f);
 			fn_8019AFA0(((CGs*)lbl_8025C400.mGs)->mCurTevStage, 4);
+#endif
 		} else {
 			DrawMark(163, x, y, color);
 		}
@@ -604,7 +671,7 @@ void CCameraActionScroll2::vf20()
 	s32 line     = 0;
 	f32 captionY = 24.0f * line + 62.0f;
 	for (s32 i = 0; i < 4; i++) {
-		fn_80196610(&lbl_8025C400, alpha, msg.mText, captionX + lbl_8022E988[i], captionY + lbl_8022E998[i], 0.0f, 20.0f, 20.0f);
+		fn_80196610(&lbl_8025C400, alpha, msg.mText, captionX + CAPTION_OUTLINE_X[i], captionY + CAPTION_OUTLINE_Y[i], 0.0f, 20.0f, 20.0f);
 	}
 	fn_80196610(&lbl_8025C400, white, msg.mText, captionX, captionY, 0.0f, 20.0f, 20.0f);
 

@@ -50,14 +50,15 @@ void fn_800DD234(Params* stats);
 
 // where chibi robo looks, beside the three CJointRots that turn his head
 struct XObjChrLook {
-	BOOL mActive;       // _00
-	s32 mMode;          // _04
-	u8 _08[0x18 - 0x8]; // _08
-	Vec mTarget;        // _18
-	f32 mFade;          // _24, the marker fades in over 0.3 seconds
-	f32 mPhase;         // _28, degrees
-	f32 mPulse;         // _2C, 0 to 2
-	u32 _30;            // _30
+	BOOL mActive;      // _00
+	s32 mMode;         // _04
+	u8 _08[4];         // _08
+	Vec mMarkerOffset; // _0C, offset from the player to the marker above the head
+	Vec mTarget;       // _18
+	f32 mFade;         // _24, the marker fades in over 0.3 seconds
+	f32 mPhase;        // _28, degrees
+	f32 mPulse;        // _2C, 0 to 2
+	u32 _30;           // _30
 };
 STATIC_ASSERT(sizeof(XObjChrLook) == 0x34);
 
@@ -69,7 +70,19 @@ struct XObjChrIdleJoint {
 };
 STATIC_ASSERT(sizeof(XObjChrIdleJoint) == 0xC);
 
-// a count per attachment, id then value for each of the 9
+enum AttachmentKind {
+	ATTACHMENT_NONE       = 0,
+	ATTACHMENT_COPTER     = 1,
+	ATTACHMENT_POPPER     = 2,
+	ATTACHMENT_RADAR      = 3,
+	ATTACHMENT_TOOTHBRUSH = 4,
+	ATTACHMENT_SPOON      = 5,
+	ATTACHMENT_MUG        = 6,
+	ATTACHMENT_SQUIRTER   = 7,
+	ATTACHMENT_CLEAR_SLOT = 8,
+};
+
+// Attachment levels and availability use this record format in the save file.
 struct AttachmentValue {
 	s32 mId;    // _00
 	s32 mValue; // _04
@@ -82,80 +95,123 @@ STATIC_ASSERT(sizeof(AttachmentValues) == 0x48);
 
 // the two ring menus side by side
 struct XObjChrMenu {
-	AtcMenu mAtc;           // _00
-	DrsMenu mDrs;           // _298, _280 in japan
-	u8 _530[0x544 - 0x530]; // _530
-	s32 mSel;               // _544, XObjChr _13388
-	s32 mPrevSel;           // _548, put back into mSel when the rings close
+	AtcMenu mAtc;       // _00
+	DrsMenu mDrs;       // _298, _280 in Japan
+	f32 mHelpFade;      // _530, _500 in Japan
+	f32 mMarkerY;       // _534
+	f32 mMarkerTargetY; // _538
+	f32 mMarkerX;       // _53C
+	f32 mMarkerTargetX; // _540
+	s32 mSel;           // _544, XObjChr _13388
+	s32 mPrevSel;       // _548, put back into mSel when the rings close
 
 	// todo: cleanup
 	u8 IsOpen() const { return mAtc.mOpen != 0 || mDrs.mOpen != 0; }
 };
 
 #if defined(VERSION_JP)
+STATIC_ASSERT(sizeof(XObjChrMenu) == 0x51C);
 extern "C" void SetRingMenuOption(XObjChrMenu* menu, s32 type);
+#else
+STATIC_ASSERT(sizeof(XObjChrMenu) == 0x54C);
 #endif
+
+enum SuitChangeStep {
+	SUIT_CHANGE_IDLE        = 0,
+	SUIT_CHANGE_FLASH       = 1,
+	SUIT_CHANGE_WAIT_FLASH  = 2,
+	SUIT_CHANGE_REMOVE      = 3,
+	SUIT_CHANGE_LOAD        = 4,
+	SUIT_CHANGE_APPEAR      = 5,
+	SUIT_CHANGE_WAIT_APPEAR = 6,
+};
 
 class XObjChr : public XObj {
 public:
 	// _00-_980 = XObj
-	CStatus _980;              // _980
-	CObjVec _988;              // _988, cleared whenever he stops
-	u8 _9B8[0x9D4 - 0x9B8];    // _9B8
-	s32 _9D4[5];               // _9D4, object table index of what's under each floor group, -1 for none
-	CVec _9E8;                 // _9E8
-	u32 _9F8;                  // _9F8
-	CVec _9FC;                 // _9FC
-	u8 _A0C[0xA2C - 0xA0C];    // _A0C
-	s32 _A2C;                  // _A2C, 3 after his anim goes back to standing
-	u32 _A30;                  // _A30
-	s32 _A34;                  // _A34, flash timer
-	s32 _A38;                  // _A38
-	f32 _A3C;                  // _A3C
-	f32 _A40;                  // _A40
-	XActLift mLift;            // _A44
-	XActHang mHang;            // _AC0
-	XActJump mJump;            // _B10
-	XActLadder mLadder;        // _B64
-	XActRope mRope;            // _BA8
-	XActPush mPush;            // _BE8
-	XActTumble mTumble;        // _C40
-	XActCopter mCopter;        // _C88
-	XActPopper mPopper;        // _CC0
-	XActRadar mRadar;          // _9438
-	f32 _94F8;                 // _94F8, anim frame
-	f32 _94FC;                 // _94FC, last anim frame
-	XObjChrIdleJoint _9500[4]; // _9500
-	s32 _9530;                 // _9530, idle joint cooldown
-	u8 _9534[0x953C - 0x9534]; // _9534
-	CJointRot mJointRot[3];    // _953C
-	XObjChrLook mLook;         // _959C
-	s32 mAttachment;           // _95D0, the AtcMenu pick
-	s32 mAttachmentRequest;    // _95D4, -1 when there's none
-	s32 mAttachmentStep;       // _95D8
-	u8 _95DC[0x960C - 0x95DC]; // _95DC
-	CObjVec _960C;             // _960C
-	CVec _963C;                // _963C
-	Params mParams;            // _964C
-	f32 _9A90;                 // _9A90, zeroed when he hits an XObjHBox
-	u8 _9A94[0x9AA8 - 0x9A94]; // _9A94
-	f32 _9AA8;                 // _9AA8, the cameras put _9AAC back here
-	f32 _9AAC;                 // _9AAC
-	u8 _9AB0[0x9AD0 - 0x9AB0]; // _9AB0
-	XObjPlug mPlug;            // _9AD0
-	XObjCopter mCopterObj;     // _B1B0, _B180 in japan
-	XObjPopper mPopperObj;     // _BB38, _BAF8 in japan
-	XObjRadar mRadarObj;       // _C4C0, _C470 in japan
-	XObjOX mOXObj;             // _CE58, _CDF8 in japan
-	s32 mSuitLoad;             // _D7E0, _D770 in japan
-	BOOL mSuitChanged;         // _D7E4
-	s32 mSuit;                 // _D7E8, the DrsMenu pick
-	s32 mSuitRequest;          // _D7EC
-	s32 mSuitSpecial;          // _D7F0
-	u32 _D7F4;                 // _D7F4
-	XObj mSuitObj[9];          // _D7F8, _D788 in japan
-	HSD_JObj* mSuitJoint[9];   // _12D78
-	u32 _12D9C;                // _12D9C
+	CStatus _980;                       // _980
+	CObjVec _988;                       // _988, cleared whenever he stops
+	f32 mLocomotionSpeed;               // _9B8
+	f32 mStickMagnitude;                // _9BC
+	f32 mPreviousStickMagnitude;        // _9C0
+	f32 mStickAngle;                    // _9C4, camera-relative stick heading
+	f32 mPreviousStickAngle;            // _9C8
+	s32 _9CC;                           // _9CC, contact object index, -1 for none
+	s32 mFlaggedContact;                // _9D0, highest contact with an interaction status bit
+	s32 mSupportIndices[2];             // _9D4, current and previous floor support indices
+	s32 mScriptContact;                 // _9DC, contact with an object script
+	XObj* mSupportObject;               // _9E0, support object or the room map
+	s32 mProbeContact;                  // _9E4, object found by the expanding ground probe
+	CVec mProbeObjectPosition;          // _9E8
+	s32 mProbeFloor;                    // _9F8
+	CVec mProbeApproach;                // _9FC
+	f32 mContactDistance;               // _A0C, reach for the expanding ground probe
+	s32 mCarryContactPlacement;         // _A10, placement index of a carry interaction
+	BOOL mContactPromptDisabled;        // _A14
+	u32 _A18;                           // _A18
+	s32 mPlugPressFrames;               // _A1C
+	BOOL mPlugPressStarted;             // _A20
+	s32 mPoweredAttachmentClimbMode;    // _A24, ladder and rope behavior with attachments 1 to 3
+	s32 mHandToolClimbMode;             // _A28, ladder and rope behavior with attachments 4, 5, 7 or 8
+	s32 _A2C;                           // _A2C, 3 after his anim goes back to standing
+	u32 _A30;                           // _A30
+	s32 _A34;                           // _A34, flash timer
+	s32 _A38;                           // _A38
+	f32 _A3C;                           // _A3C
+	f32 _A40;                           // _A40
+	XActLift mLift;                     // _A44
+	XActHang mHang;                     // _AC0
+	XActJump mJump;                     // _B10
+	XActLadder mLadder;                 // _B64
+	XActRope mRope;                     // _BA8
+	XActPush mPush;                     // _BE8
+	XActTumble mTumble;                 // _C40
+	XActCopter mCopter;                 // _C88
+	XActPopper mPopper;                 // _CC0
+	XActRadar mRadar;                   // _9438
+	f32 _94F8;                          // _94F8, anim frame
+	f32 _94FC;                          // _94FC, last anim frame
+	XObjChrIdleJoint mIdleJoint[4];     // _9500
+	s32 _9530;                          // _9530, idle joint cooldown
+	HSD_JObj* mAttachmentIdleJoint;     // _9534
+	HSD_AnimJoint* mAttachmentIdleAnim; // _9538
+	CJointRot mJointRot[3];             // _953C
+	XObjChrLook mLook;                  // _959C
+	s32 mAttachment;                    // _95D0, the AtcMenu pick
+	s32 mAttachmentRequest;             // _95D4, -1 when there's none
+	s32 mAttachmentStep;                // _95D8
+	BOOL mAttachmentScriptUse;          // _95DC, the script supplies the tool-use action
+	s32 mDeferredContactAction;         // _95E0, resume the interaction after changing equipment
+	s32 mPendingContactAction;          // _95E4, ladder (1) or rope (2) awaiting the equipment change
+	Vec mFloorTriangle[3];              // _95E8, world coordinates of the map floor triangle
+	CObjVec _960C;                      // _960C
+	CVec _963C;                         // _963C
+	Params mParams;                     // _964C
+	f32 mFallDistance;                  // _9A90, accumulated vertical drop since leaving a support
+	f32 mJointClampAngles[3];           // _9A94, previous angles subject to the pose clamp
+	f32 mJointClamp;                    // _9AA0
+	f32 mJointClampTarget;              // _9AA4
+	f32 _9AA8;                          // _9AA8, the cameras put _9AAC back here
+	f32 _9AAC;                          // _9AAC
+	f32 mCameraStickAngle;              // _9AB0, stick heading at the camera adjustment
+	u8 _9AB4[0x9AC0 - 0x9AB4];          // _9AB4
+	XObj* mPendingContact;              // _9AC0, object for the pending stick-driven action
+	f32 mContactProgress;               // _9AC4
+	u8 _9AC8[0x9AD0 - 0x9AC8];          // _9AC8
+	XObjPlug mPlug;                     // _9AD0
+	XObjCopter mCopterObj;              // _B1B0, _B180 in japan
+	XObjPopper mPopperObj;              // _BB38, _BAF8 in japan
+	XObjRadar mRadarObj;                // _C4C0, _C470 in japan
+	XObjOX mOXObj;                      // _CE58, _CDF8 in japan
+	s32 mSuitLoad;                      // _D7E0, _D770 in japan
+	s32 mSuitChangeStep;                // _D7E4
+	s32 mSuit;                          // _D7E8, the DrsMenu pick
+	s32 mSuitRequest;                   // _D7EC
+	s32 mSuitSpecial;                   // _D7F0
+	u32 _D7F4;                          // _D7F4
+	XObj mSuitObj[9];                   // _D7F8, _D788 in japan
+	HSD_JObj* mSuitJoint[9];            // _12D78
+	s32 mFloorType;                     // _12D9C
 	// todo: should be an XPad but japan's ctor schedules worse with it, callers cast for now
 	u8 mPad[0x54];                 // _12DA0, _12CA0 in japan
 	BOOL mPadReset;                // _12DF4, XPad's mReset
@@ -163,7 +219,7 @@ public:
 	AttachmentValues mAttachments; // _12DFC, goes in the save as is
 	XObjChrMenu mMenu;             // _12E44, _12D44 in japan
 	OXMenu mOXMenu;                // _13390, _13260 in japan
-	u32 _146D8;                    // _146D8
+	BOOL _146D8;                   // _146D8, scripts enable the floor-clearance test
 	CPtcl mPtcl;                   // _146DC, _1329C in japan
 	CPtclDust3 mPtcls[50];         // _146F0
 	CTexObj mTex[2];               // _15690
@@ -201,5 +257,38 @@ public:
 
 	XObjChr();
 };
+
+// A suit joint whose animation is read from the same path in the suit's archive.
+struct XObjChrItemAnim {
+	s32 mItem;
+	s32 mDepth;
+	s32 mPath[16];
+	f32 mStartFrame;
+};
+STATIC_ASSERT(sizeof(XObjChrItemAnim) == 0x4C);
+
+extern "C" {
+extern XObjChrItemAnim lbl_80226130[];
+// Runs the player actions with one snapshot of the current animation.
+void fn_800AB6E0(XObjChr* player, u32 frames);
+// Finds the support object for the expanding contact probe. Returns -1 on a miss.
+s32 fn_800ABDF8(XObjChr* player, f32 extraReach);
+// Applies one update of player motion, support collision, and contact-driven actions.
+void fn_800AC660(XObjChr* player, u32 frames, f32 strength, f32 angle);
+// Dispatches button actions and returns the resulting movement weight.
+f32 fn_800B35CC(XObjChr* player, u32 frames);
+// Updates the player from controller input through movement, animation and effects.
+void fn_800B5E34(XObjChr* player, u32 frames);
+// Installs a loaded costume and rebinds the player's model joints.
+void fn_800B7D54(XObjChr* player);
+// Restores the base model and releases the active costume's resources.
+void fn_800B8850(XObjChr* player);
+// Advances the costume change, including the visual transition and asset loads.
+void fn_800B9134(XObjChr* player);
+// Gets the first-person eye position from the player model's joints.
+Vec fn_800A09BC(XObjChr* player);
+// Stops player movement when entering first-person view.
+void fn_800BADAC(XObjChr* player);
+}
 
 #endif

@@ -55,7 +55,7 @@ public:
 	f32 mTargetHeight;  // _50
 	f32 mSpeedWidth;    // _54, zero once the wipe is done
 	f32 mSpeedHeight;   // _58
-	f32 _5C;            // _5C
+	f32 mCameraYaw;     // _5C, used by the Roboeyes draw routine
 	f32 _60;            // _60
 };
 typedef char CScrnWipe_size_check[sizeof(CScrnWipe) == 0x64 ? 1 : -1];

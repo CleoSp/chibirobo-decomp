@@ -44,13 +44,14 @@ extern "C" BOOL fn_80107F18(XObjActor* actor, const CoordInfo& info)
 		actor->_980 = 0.0f;
 		actor->_984 = 0.0f;
 		actor->_988 = 0.0f;
-		for (u32 i = 0; i < 20; ++i) {
+		for (u32 i = 0; i < 19; ++i) {
 			actor->mCmd[i] = 0;
 		}
+		actor->mScriptTarget = NULL;
 		actor->_A4C = -1;
 		actor->_A50 = NULL;
 		actor->_A84 = NULL;
-		actor->_A88 = 0;
+		actor->mSecondHeldObject = NULL;
 		actor->ClearStateHandler();
 		actor->ResetActorState();
 		actor->mLookMode   = 0;
@@ -116,7 +117,7 @@ extern "C" void fn_80108014(XObjActor* actor)
 	actor->_A4C             = -1;
 	actor->_A50             = NULL;
 	actor->_A84             = NULL;
-	actor->_A88             = 0;
+	actor->mSecondHeldObject = NULL;
 	actor->mLookMode        = 0;
 	actor->_AA0             = 0.0f;
 	actor->mLookAngle       = 0.0f;
@@ -177,7 +178,7 @@ extern "C" void fn_801081F0(XObjActor* actor)
 	actor->_A4C        = -1;
 	actor->_A50        = NULL;
 	actor->_A84        = NULL;
-	actor->_A88        = 0;
+	actor->mSecondHeldObject = NULL;
 	actor->mLookMode   = 0;
 	actor->_AA0        = 0.0f;
 	actor->mLookAngle  = 0.0f;

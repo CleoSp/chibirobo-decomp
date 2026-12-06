@@ -4,13 +4,10 @@
 #include "game/csound.h"
 #include "game/cscrn.h"
 #include "game/cgame.h"
+#include "game/fbeffect.h"
 #include "game/xchr.h"
 
 #define EYE_PLAYER lbl_8025C400.mPlayer
-
-extern "C" {
-Vec fn_800A09BC(XObj* player);
-}
 
 // reversed for deferred inlining
 
@@ -123,11 +120,11 @@ void CCameraActionEye::Update(u32 step)
 			if ((pad.mPad->mTrigger & 0x40) && (pad.mPad->mButton & 0x20) && (lbl_8025C400.mStatus.mFlags & 0x80000000)) {
 				lbl_8025C400.mStatus.mFlags ^= 0x200;
 				if (lbl_8025C400.mStatus.mFlags & 0x200) {
-					fn_80023438((CScrnWipe*)lbl_8025C400.mRoboeyes, 0x80, 0x80, 0xFF, 0xFF, 0x80, 0x80, 0xFF, 320.0f, 224.0f, 430.0f,
-					            400.0f, 430.0f, 400.0f, 0.0f, 0xFF, 0);
+					fn_80023438(lbl_8025C400.GetRoboeyes(), 0x80, 0x80, 0xFF, 0xFF, 0x80, 0x80, 0xFF, 320.0f, 224.0f, 430.0f, 400.0f,
+					            430.0f, 400.0f, 0.0f, 0xFF, 0);
 				} else {
-					fn_80023438((CScrnWipe*)lbl_8025C400.mRoboeyes, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 320.0f, 224.0f, 430.0f,
-					            400.0f, 430.0f, 400.0f, 0.0f, 0xFF, 0);
+					fn_80023438(lbl_8025C400.GetRoboeyes(), 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 320.0f, 224.0f, 430.0f, 400.0f,
+					            430.0f, 400.0f, 0.0f, 0xFF, 0);
 				}
 			}
 
@@ -204,17 +201,17 @@ void CCameraActionEye::Update(u32 step)
 			static f32 sLastSpeed = 0.0f;
 			f32 stick             = pad.mPad->mSubStickY;
 			if (Abs(speedZ - sLastSpeed) < 0.02f) {
-				lbl_8025C400._4294 = 0.0f;
-				lbl_8025C400._4298 = 0.1f;
-				lbl_8025C400._429C = lbl_8025C400._42A0 = 2.0f * -stick;
+				lbl_8025C400.GetBlur()->mTarget  = 0.0f;
+				lbl_8025C400.GetBlur()->mSpeed   = 0.1f;
+				lbl_8025C400.GetBlur()->mOffsetX = lbl_8025C400.GetBlur()->mOffsetY = 2.0f * -stick;
 			} else {
-				lbl_8025C400._4290 = 0.8f;
-				lbl_8025C400._4294 = 0.0f;
-				lbl_8025C400._4298 = 0.1f;
-				lbl_8025C400._429C = lbl_8025C400._42A0 = 2.0f * -stick;
+				lbl_8025C400.GetBlur()->mAlpha   = 0.8f;
+				lbl_8025C400.GetBlur()->mTarget  = 0.0f;
+				lbl_8025C400.GetBlur()->mSpeed   = 0.1f;
+				lbl_8025C400.GetBlur()->mOffsetX = lbl_8025C400.GetBlur()->mOffsetY = 2.0f * -stick;
 			}
 			sLastSpeed = speedZ;
 		}
 	}
-	lbl_8025C400._41F4 = mAngle.y;
+	lbl_8025C400.GetRoboeyes()->mCameraYaw = mAngle.y;
 }

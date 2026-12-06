@@ -1,5 +1,6 @@
 #include "game/xchr.h"
 #include "game/cgame.h"
+#include <dolphin/pad.h>
 
 static inline u8 IsDiskBusy(CGame* game)
 {
@@ -17,16 +18,16 @@ static inline u8 IsGameRunning(CGame* game)
  */
 extern "C" void fn_800C7AC4(XActRope* act, const CPadOne* pad, f32* weight)
 {
-	if (act->mState == 5) {
+	if (act->mState == XActRope::CLIMBING) {
 		if (!IsGameRunning(&lbl_8025C400))
 			return;
 		if (lbl_8025C400._5D080 != NULL)
 			return;
-		if (pad->mTrigger & 0x200)
-			act->mState = 8;
+		if (pad->mTrigger & PAD_BUTTON_B)
+			act->mState = XActRope::LET_GO;
 		if (act->mOwner->mAnimId == 0x8A || act->mOwner->mAnimId == 0x8C)
 			*weight = 0.0f;
-	} else if (act->mState != 0) {
+	} else if (act->mState != XActRope::IDLE) {
 		*weight = 0.0f;
 	}
 }

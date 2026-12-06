@@ -4,8 +4,7 @@
  * @note Address: 0x8001160C
  * @note Size: 0x28
  */
-// CCameraActionAreaExM's vf64, resets the shared area camera state
-extern "C" void fn_8001160C(CCameraActionAreaExM* action)
+void CCameraActionAreaExM::ResetAreaState()
 {
 	fn_80137EB8(&gCameraAreaState);
 }

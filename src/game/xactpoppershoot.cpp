@@ -10,20 +10,19 @@ extern "C" void fn_800C21A0(XActPopperShot* shot);
  * @note Address: 0x800C2A14
  * @note Size: 0x304
  */
-// fires a shot, kind 1 is the small one
-extern "C" void fn_800C2A14(XActPopperShot* shot, const Vec* pos, s32 kind, void* attachment, f32 first, f32 second, f32 third, f32 fourth,
-                            f32 fifth, f32 strength)
+extern "C" void fn_800C2A14(XActPopperShot* shot, const Vec* pos, s32 kind, XObj* target, f32 yaw, f32 pitch, f32 chargeVariant, f32 speed,
+                            f32 range, f32 strength)
 {
-	shot->mActive = TRUE;
-	shot->mState  = 0;
-	shot->mPos    = CVec(*pos);
-	shot->_14     = first;
-	shot->_18     = second;
-	shot->_1C     = fourth;
-	shot->mPhase  = 0.0f;
-	shot->_24     = fifth;
-	shot->_28     = third;
-	for (u32 i = 0; i < 10; ++i) {
+	shot->mActive           = TRUE;
+	shot->mHitTarget        = NULL;
+	shot->mPos              = CVec(*pos);
+	shot->mYaw              = yaw;
+	shot->mPitch            = pitch;
+	shot->mSpeed            = speed;
+	shot->mDistanceTraveled = 0.0f;
+	shot->mRange            = range;
+	shot->_28               = chargeVariant;
+	for (u32 i = 0; i < ARRAY_SIZE(shot->mHistory); ++i) {
 		shot->mHistory[i].x = shot->mPos.x;
 		shot->mHistory[i].y = shot->mPos.y;
 		shot->mHistory[i].z = shot->mPos.z;
@@ -36,10 +35,10 @@ extern "C" void fn_800C2A14(XActPopperShot* shot, const Vec* pos, s32 kind, void
 	shot->mRing[0].mColor  = 0x00FF0096;
 	shot->mStrength        = strength;
 	shot->mKind            = kind;
-	if (attachment != NULL)
-		shot->mAttachment = attachment;
+	if (target != NULL)
+		shot->mHomingTarget = target;
 	else
-		shot->mAttachment = NULL;
+		shot->mHomingTarget = NULL;
 
 	CParticle* particles = (CParticle*)lbl_8025C400.mParticle;
 	shot->mGen           = particles->Create((kind == 1 ? 0x4E : 0x4F) | 0x10000, 0, shot->mJoint, TRUE);

@@ -3,7 +3,6 @@
 
 extern "C" {
 extern u32 lbl_8065B2C8;
-extern u32 lbl_8065B2CC[2];
 }
 
 /**
@@ -12,13 +11,13 @@ extern u32 lbl_8065B2CC[2];
  */
 extern "C" void fn_800FFB00(XObjSpiderSmall* spider)
 {
-	spider->_980                 = 0.0f;
-	spider->_984                 = 0.0f;
+	spider->mHeading             = 0.0f;
+	spider->mSpeed               = 0.0f;
 	spider->_988                 = 0.0f;
-	spider->_98C                 = 0.1f;
-	spider->_99C                 = 0.0f;
-	spider->_9A0                 = 0.0f;
-	spider->_9A4                 = 0.0f;
+	spider->mTurnSpeed           = 0.1f;
+	spider->mHeightStep          = 0.0f;
+	spider->mTransferScale       = 0.0f;
+	spider->mTargetScale                 = 0.0f;
 	spider->mState               = 0;
 	spider->mPrevState           = 0;
 	spider->mStep                = 0;
@@ -35,9 +34,9 @@ extern "C" void fn_800FFB00(XObjSpiderSmall* spider)
 	}
 	{
 		Vec zero       = { 0.0f, 0.0f, 0.0f };
-		spider->_9D8.x = zero.x;
-		spider->_9D8.y = zero.y;
-		spider->_9D8.z = zero.z;
+		spider->mHome.x = zero.x;
+		spider->mHome.y = zero.y;
+		spider->mHome.z = zero.z;
 	}
 	{
 		Vec zero       = { 0.0f, 0.0f, 0.0f };
@@ -47,13 +46,13 @@ extern "C" void fn_800FFB00(XObjSpiderSmall* spider)
 	}
 	{
 		Vec zero       = { 0.0f, 0.0f, 0.0f };
-		spider->_9FC.x = zero.x;
-		spider->_9FC.y = zero.y;
-		spider->_9FC.z = zero.z;
+		spider->mSteeringTarget.x = zero.x;
+		spider->mSteeringTarget.y = zero.y;
+		spider->mSteeringTarget.z = zero.z;
 	}
 	spider->mHitStrength = 0.0f;
-	spider->_9EC         = 3;
-	spider->_9E8         = spider->_9EC;
+	spider->mInitialHitPoints   = 3;
+	spider->mHitPoints          = spider->mInitialHitPoints;
 	spider->mEvtArgs[0]  = 0;
 	spider->mEvtArgs[1]  = 0;
 	spider->_A48         = 0;
@@ -74,22 +73,22 @@ extern "C" void fn_800FFB00(XObjSpiderSmall* spider)
 	spider->mRadius            = 16.0f;
 	if (spider->_258 == 0) {
 		fn_800EA99C(&lbl_8065B2C8);
-		lbl_8065B2CC[0] = 0;
-		lbl_8065B2CC[1] = 0;
+		lbl_8065B2CC.mFramesLeft = 0;
+		lbl_8065B2CC.mUpdates = 0;
 		lbl_8065B2D4    = 0;
 		lbl_8065B2D8    = 0;
 	}
-	spider->_A84     = 0;
+	spider->mFxModel = NULL;
 	spider->mFxIndex = 255;
-	spider->_A8C     = 0.0f;
-	spider->_A90     = 0.0f;
+	spider->mGripAngleOffset = 0.0f;
+	spider->mShakeStrength   = 0.0f;
 	spider->_A94     = 0;
-	spider->_A98     = 0.0f;
+	spider->mGripStrength    = 0.0f;
 	{
 		Vec zero       = { 0.0f, 0.0f, 0.0f };
-		spider->_A9C.x = zero.x;
-		spider->_A9C.y = zero.y;
-		spider->_A9C.z = zero.z;
+		spider->mGripOffset.x = zero.x;
+		spider->mGripOffset.y = zero.y;
+		spider->mGripOffset.z = zero.z;
 	}
 	{
 		Vec zero           = { 0.0f, 0.0f, 0.0f };
@@ -107,9 +106,9 @@ extern "C" void fn_800FFB00(XObjSpiderSmall* spider)
 	}
 	spider->mTargetRadius = 0.0f;
 	spider->vf12C(1, 0, 0, 0, 0.0f);
-	spider->_ABC = 0;
-	spider->_AC0 = 0;
-	spider->_AC4 = 0;
+	spider->mPlayerGraceTimer = 0;
+	spider->mTransferAttempts = 0;
+	spider->mMusicState = 0;
 	spider->_AA8 = 0;
 }
 
@@ -126,7 +125,7 @@ extern "C" void fn_800FFDE0(XObjSpiderSmall* spider)
 	spider->mPrevState = spider->mState;
 	spider->mState     = 0;
 	spider->mSpiderStatus.mFlags |= 0x04000000;
-	spider->_AAC = -1;
+	spider->mPreviousTrack = -1;
 	spider->_AB4 = -1;
 	if (spider->_258 == 0) {
 		for (s32 i = 0; i < 39; ++i) {
@@ -152,7 +151,7 @@ extern "C" void fn_800FFEBC(XObjSpiderSmall* spider, u32 id)
 	spider->mPrevState = spider->mState;
 	spider->mState     = 0;
 	spider->mSpiderStatus.mFlags |= 0x04000000;
-	spider->_AAC = -1;
+	spider->mPreviousTrack = -1;
 	spider->_AB4 = -1;
 	if (spider->_258 == 0) {
 		for (s32 i = 0; i < 39; ++i) {

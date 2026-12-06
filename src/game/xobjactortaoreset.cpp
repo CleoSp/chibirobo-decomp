@@ -41,11 +41,11 @@ extern "C" void fn_8012F364(XObjActorTao* object)
 	object->mCmd[7] = 0;
 	object->mCmd[8] = 0;
 	object->mCmd[9] = 0;
-	object->_CF4    = -1;
-	object->_CF8    = 0;
-	object->_CFC    = 0;
-	object->_CF4    = 0x82;
-	object->_CF8    = 1;
+	object->mDefaultPropPlacement = -1;
+	object->mDefaultPropState     = XObjActorTao::DEFAULT_PROP_OFF;
+	object->mDefaultProp          = NULL;
+	object->mDefaultPropPlacement = 0x82;
+	object->mDefaultPropState     = XObjActorTao::DEFAULT_PROP_LOAD;
 	object->mActorStatus.mFlags |= 0x2000;
 }
 

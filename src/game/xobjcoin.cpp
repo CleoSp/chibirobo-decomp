@@ -37,8 +37,8 @@ extern "C" void fn_800E1F30(XObjCoin* coin)
 		UnkStageObj* placement = coin->mCoord._00;
 		coin->SetAnim(placement->_30, TRUE, NULL, NULL, NULL, frame, 1.0f, 1.0f, 10.0f);
 	}
-	coin->_98C      = 0.0f;
-	coin->mState    = 0;
-	coin->mParam0   = 0;
-	coin->mBouncing = 0;
+	coin->mCollectScale  = 0.0f;
+	coin->mState         = 0;
+	coin->mLaunchRequest = 0;
+	coin->mBouncing      = 0;
 }

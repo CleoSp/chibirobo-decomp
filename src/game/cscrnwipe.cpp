@@ -122,5 +122,5 @@ extern "C" void fn_800238A4(CScrnWipe* wipe)
 	wipe->mSpeed.g                         = 0.0f;
 	wipe->mSpeed.b                         = 0.0f;
 	wipe->mSpeed.a                         = 0.0f;
-	wipe->_5C = wipe->_60 = 0.0f;
+	wipe->mCameraYaw = wipe->_60 = 0.0f;
 }

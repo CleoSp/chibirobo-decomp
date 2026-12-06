@@ -87,7 +87,7 @@ extern "C" u32 fn_800B304C(const XAction* action)
  */
 extern "C" f32 fn_800B3054(const XActHang* act)
 {
-	return act->_48;
+	return act->mFloorDistance;
 }
 
 /**
@@ -96,7 +96,7 @@ extern "C" f32 fn_800B3054(const XActHang* act)
  */
 extern "C" Vec* fn_800B305C(XActHang* act)
 {
-	return &act->_3C;
+	return &act->mFloorAnchor;
 }
 
 /**

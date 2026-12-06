@@ -29,9 +29,12 @@ public:
 	virtual ~CoordInfo() { } // _08
 };
 
+struct ObjectArchiveLink;
+
 // an entry of objTable or objTableEx, 0x18 bytes. the kind record an object points at
 struct UnkObjData {
-	u8 _00[0xC]; // _00
+	ObjectArchiveLink* mArchiveLink; // _00, shared model and loaded archive
+	u8 _04[0x8]; // _04
 	u32 _0C;     // _0C, shadow size
 	u8 _10[0x4]; // _10
 	s16 _14;     // _14, category, also which pool in UnkXObjList

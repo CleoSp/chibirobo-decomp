@@ -65,10 +65,14 @@ then publishes the interactive page and README badges to
 source, config, or tools change on the default branch, and can also be run from
 the Actions tab. Failed builds leave the last published page in place.
 
-Progress and baseline reports use objdiff with relocation target values checked
-and exclude local symbol mappings.
-Linked progress uses code bytes from units built from source. The workflow
-verifies each build against retail hashes before publishing.
+The normal progress and baseline reports use the pinned objdiff defaults and
+exclude local symbol mappings. The report measures C and C++ progress. It
+keeps standalone assembly and units containing inline assembly in the retail
+totals and excludes them from fuzzy, exact, and linked C/C++ credit. The
+workflow verifies each build against retail hashes before publishing.
+
+The first milestone is 99% fuzzy matching. The later milestone is 100% exact
+source linkage with passing retail checksums for all three versions.
 
 The runner needs `CHIBIROBO_ORIG` set to its local `orig/` folder. Only the
 progress report goes to GitHub; the discs stay on the runner. In the repo’s

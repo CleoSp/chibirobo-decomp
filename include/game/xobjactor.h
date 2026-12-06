@@ -36,7 +36,8 @@ public:
 	f32 mHitStrength;     // _9D4
 	f32 _9D8;             // _9D8
 	f32 _9DC;             // _9DC
-	s32 mCmd[20];         // _9E0, the event command vf124 got and its args, the rest is the kind's scratch
+	s32 mCmd[19];         // _9E0, event command, arguments and actor scratch
+	XObj* mScriptTarget;  // _A2C, Deca and Jenny cache an event target here
 	u8 _A30[0xA38 - 0xA30];
 	f32 _A38; // _A38
 	f32 _A3C; // _A3C
@@ -44,9 +45,9 @@ public:
 	s16 _A4C; // _A4C, id of the attached object, -1 for none
 	u8 _A4E[0xA50 - 0xA4E];
 	XObj* _A50; // _A50, the attached object
-	u8 _A54[0xA84 - 0xA54];
+	Mtx mAttachedPropMtx; // _A54, authored mount before applying prop offsets
 	XObj* _A84;              // _A84, held object
-	u32 _A88;                // _A88
+	XObj* mSecondHeldObject; // _A88, used by Mama for the second part of a carried prop
 	AnimSfx mAnimSfx;        // _A8C, its events are the kind's table
 	s32 mLookMode;           // _A9C, 0 ahead, 1 at mLookTarget, 3 at mLookAngle
 	f32 _AA0;                // _AA0
@@ -86,6 +87,21 @@ class XObjActorToy : public XObjActor {
 public:
 	typedef void (XObjActorToy::*StateFunc)(u32 frames);
 
+	struct Attachment {
+		enum State {
+			EMPTY = 0,
+			REQUESTED = 1,
+			LOADING = 2,
+			MOUNTED = 3,
+		};
+
+		s16 mPlacementIndex; // -1 when the slot has no stage object
+		s32 mState;           // Attachment::State
+		XObj* mObject;
+		Mtx mMountMtx;       // joint matrix before applying the prop's transform
+	};
+	STATIC_ASSERT(sizeof(Attachment) == 0x3C);
+
 	// _00-_C78 = XObjActor
 	StateFunc mState; // _C78, run every frame by RunStateHandler
 	CStatus _C84;     // _C84, kinds queued to hide
@@ -93,8 +109,9 @@ public:
 	XObj mFirst;      // _C90
 	XObj mSecond;     // _1610, _1600 in japan
 	s32 mShownPart;   // _1F90, _1F70 in Japan
-	CVec _1F94;       // _1F94
-	u8 _1FA4[0x2098 - 0x1FA4];
+	CVec mPendingMotion;        // _1F94, consumed by the kind 0xF update
+	u32 _1FA4;                  // _1FA4, cleared on reset
+	Attachment mAttachments[4]; // _1FA8
 	CStatus _2098; // _2098, _2068 in japan
 
 	XObjActorToy();
@@ -108,7 +125,7 @@ public:
 	virtual void vfAC();                           // _AC
 	virtual void vfC8();                           // _C8
 	virtual s32 vf124(s32 count, s32* args);       // _124
-	virtual void vf130();                          // _130
+	virtual void vf130(Vec* movement);                          // _130
 	virtual void vf148(u32 frames);                // _148
 	virtual void RunStateHandler(u32 frames);      // _14C
 	virtual void ClearStateHandler();              // _150
@@ -204,7 +221,7 @@ public:
 	f32 _C84;         // _C84
 	u32 _C88;         // _C88
 	CStatus _C8C;     // _C8C, kinds queued to hide
-	u8 _C94;          // _C94
+	u8 mShowModelJoint; // _C94, command 8 toggles this joint
 	u8 _C95[0xC98 - 0xC95];
 
 	XObjActorPapa();
@@ -235,16 +252,24 @@ class XObjActorTao : public XObjActor {
 public:
 	typedef void (XObjActorTao::*StateFunc)(u32 frames);
 
+	enum {
+		DEFAULT_PROP_OFF,
+		DEFAULT_PROP_LOAD,
+		DEFAULT_PROP_WAIT_FOR_MODEL,
+		DEFAULT_PROP_MOUNT,
+	};
+
 	// _00-_C78 = XObjActor
 	StateFunc mState; // _C78
 	f32 _C84;         // _C84
 	u32 _C88;         // _C88
 	CStatus _C8C;     // _C8C, kinds queued to hide
-	u8 _C94[0xCF4 - 0xC94];
-	s16 _CF4; // _CF4
+	Mtx mPropMountMtx;         // _C94, scripted or carried prop's mount
+	Mtx mDefaultPropMountMtx;  // _CC4, mount for the default prop
+	s16 mDefaultPropPlacement; // _CF4
 	u8 _CF6[0xCF8 - 0xCF6];
-	u32 _CF8; // _CF8
-	u32 _CFC; // _CFC
+	u32 mDefaultPropState; // _CF8, DEFAULT_PROP_*
+	XObj* mDefaultProp;    // _CFC
 
 	XObjActorTao();
 
@@ -279,8 +304,8 @@ public:
 	u32 _C8C;         // _C8C
 	CStatus _C90;     // _C90, 4 head joint
 	CStatus _C98;     // _C98
-	f32 _CA0;         // _CA0
-	f32 _CA4;         // _CA4
+	f32 mJointYaw;       // _CA0
+	f32 mTargetJointYaw; // _CA4
 
 	XObjActorDeca();
 

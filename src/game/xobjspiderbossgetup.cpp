@@ -40,7 +40,7 @@ extern "C" void fn_80103B80(XObjSpiderBoss* spider, u32 frames)
 			spider->mSpiderStatus.mFlags |= 0x40000000;
 			spider->mSpiderStatus.mFlags &= ~0x10;
 			spider->mSpiderStatus.mFlags |= 0x80000;
-			spider->mNextAction = 16;
+			spider->mHitPoints = 16;
 		}
 		break;
 	}

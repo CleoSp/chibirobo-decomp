@@ -33,7 +33,7 @@ static inline void TriggerObjectEvent(CXObj* object, u32 first, u32 second)
  * @note Address: 0x8008A530
  * @note Size: 0xD4
  */
-extern "C" BOOL fn_8008A530(XObj* object, s32 unused, s32 value)
+extern "C" BOOL fn_8008A530(XObj* object, const Vec*, s32 value)
 {
 	if (object->mStatus.mFlags & 0x0000040000000000ULL) {
 		if (value == 56)
@@ -51,7 +51,7 @@ extern "C" BOOL fn_8008A530(XObj* object, s32 unused, s32 value)
  * @note Address: 0x8008A604
  * @note Size: 0xBC
  */
-extern "C" void fn_8008A604(XObj* object, s32 unused, s32 value)
+extern "C" void fn_8008A604(XObj* object, const Vec*, s32 value, s32)
 {
 	if (object->mStatus.mFlags & 0x0000080000000000ULL) {
 		const void* script = ObjectScript(object);
@@ -80,7 +80,7 @@ extern "C" void fn_8008A6C0(XObj* object, f32 value)
  * @note Address: 0x8008A818
  * @note Size: 0x8
  */
-extern "C" BOOL fn_8008A818(void* object)
+extern "C" BOOL fn_8008A818(XObj*, f32)
 {
 	return TRUE;
 }

@@ -33,6 +33,7 @@ BOOL fn_8001E6C8(CSound* sound, s32 sfx);
 s32 fn_8001E904(CSound* sound, s32 sfx, u8 vol);
 
 // hsd axdriver.c: key off an sfx, a pal only one, pause an sfx, stop every stream slot
+BOOL HSD_AudioSFXSetPitchByID(s32 sfx, s16 pitch);
 BOOL fn_801E62A8(s32 sfx);
 BOOL fn_801E8CC0(void);
 BOOL fn_801E94E4(s32 sfx);

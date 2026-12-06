@@ -8,7 +8,7 @@
 // fades the radar's marker in while it has something, and spins it
 extern "C" void fn_800BE648(XActRadar* act, u32 frames)
 {
-	if (act->mState == 0 && act->_2C != NULL && act->mOwner->mTumble.mState == 0) {
+	if (act->mState == XActRadar::IDLE && act->mScanTarget != NULL && act->mOwner->mTumble.mState == 0) {
 		if (act->mFade < 1.0f) {
 			f32 fade   = act->mFade + 0.05f * frames;
 			act->mFade = fade;

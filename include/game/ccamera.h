@@ -16,6 +16,8 @@ f32 fn_801C0DEC(HSD_CObj* cobj);
 class CCamera;
 
 extern "C" {
+// sets up the motion-control camera using the current render mode, cbasesetup.cpp
+CCamera* fn_8001D2D0(CCamera* camera);
 // sets the camera up for a render mode, cbasesetup.cpp
 CCamera* fn_8001D3D4(CCamera* camera, GXRenderModeObj* mode);
 // the same for CBase's second camera

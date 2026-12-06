@@ -26,7 +26,7 @@ extern "C" void fn_800EDEE4(XObjSpider* spider)
 		spider->mFlags.mFlags &= ~0x8000U;
 		for (s32 i = 0; i < 16; ++i) {
 			if (lbl_8037E600[i] == -1) {
-				spider->mSlotObj = lbl_8037E5C0[i];
+				spider->mSlotCarry.mObject = lbl_8037E5C0[i];
 				spider->mSlot    = i;
 				lbl_8037E600[i]  = spider->_258;
 				break;

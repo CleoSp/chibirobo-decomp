@@ -48,8 +48,8 @@ extern "C" void fn_80131B0C(XObjActorDeca* object)
 	object->_C84                = object->_988;
 	object->_C88                = 0.0f;
 	object->_C8C                = 0;
-	object->_CA0                = PI;
-	object->_CA4                = PI;
+	object->mJointYaw           = PI;
+	object->mTargetJointYaw     = PI;
 	object->mState              = lbl_8022DCA0;
 	fn_8010706C(object);
 	object->mCmd[0]  = 0;
@@ -71,5 +71,5 @@ extern "C" void fn_80131B0C(XObjActorDeca* object)
 	object->mCmd[16] = 0;
 	object->mCmd[17] = 0;
 	object->mCmd[18] = 0;
-	object->mCmd[19] = 0;
+	object->mScriptTarget = NULL;
 }

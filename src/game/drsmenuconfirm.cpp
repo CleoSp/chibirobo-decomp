@@ -12,22 +12,22 @@ extern "C" void fn_800984F4(DrsMenu* menu)
 	if (selectable[type]) {
 		if (type == menu->mChr->mSuit) {
 			XObjChr* chr = menu->mChr;
-			if (chr->mSuitChanged == 0) {
-				chr->mSuitRequest = 0;
-				chr->mSuitChanged = 1;
+			if (chr->mSuitChangeStep == SUIT_CHANGE_IDLE) {
+				chr->mSuitRequest    = 0;
+				chr->mSuitChangeStep = SUIT_CHANGE_FLASH;
 			}
 		} else {
 			XObjChr* chr = menu->mChr;
-			if (chr->mSuitChanged == 0) {
-				chr->mSuitRequest = type;
-				chr->mSuitChanged = 1;
+			if (chr->mSuitChangeStep == SUIT_CHANGE_IDLE) {
+				chr->mSuitRequest    = type;
+				chr->mSuitChangeStep = SUIT_CHANGE_FLASH;
 			}
 		}
 	} else {
 		XObjChr* chr = menu->mChr;
-		if (chr->mSuitChanged == 0) {
-			chr->mSuitRequest = 0;
-			chr->mSuitChanged = 1;
+		if (chr->mSuitChangeStep == SUIT_CHANGE_IDLE) {
+			chr->mSuitRequest    = 0;
+			chr->mSuitChangeStep = SUIT_CHANGE_FLASH;
 		}
 	}
 }

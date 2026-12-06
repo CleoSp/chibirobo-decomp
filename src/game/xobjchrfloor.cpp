@@ -21,8 +21,8 @@ extern "C" s32 fn_8009DAA8(XObjChr* chr)
 	} else if (chr->mLadder.mState == 5 && chr->mLadder.mTarget != NULL) {
 		XObj* owner = chr->mLadder.mTarget;
 		type        = owner->mFloors->mType;
-	} else if (chr->_9D4[0] >= 0) {
-		XObj* owner = lbl_8025C400.mObjects[chr->_9D4[0]];
+	} else if (chr->mSupportIndices[0] >= 0) {
+		XObj* owner = lbl_8025C400.mObjects[chr->mSupportIndices[0]];
 		f32 best    = NAN;
 		for (s32 i = 0; owner->mFloors[i].mId != -1; ++i) {
 			if ((owner->_250[0] & (1U << i)) && (__fpclassifyf(best) == FP_NAN || owner->_6FC[i] > best)) {
@@ -52,8 +52,8 @@ extern "C" s32 fn_8009DAA8(XObjChr* chr)
 extern "C" s32 fn_8009DC84(XObjChr* chr, s32 group, s32 preferred)
 {
 	s32 result = -1;
-	if (chr->_9D4[group] >= 0) {
-		XObj* owner = lbl_8025C400.mObjects[chr->_9D4[group]];
+	if (chr->mSupportIndices[group] >= 0) {
+		XObj* owner = lbl_8025C400.mObjects[chr->mSupportIndices[group]];
 		f32 best    = NAN;
 		for (s32 i = 0; owner->mFloors[i].mId != -1; ++i) {
 			if ((owner->_250[group] & (1U << i)) && (__fpclassifyf(best) == FP_NAN || owner->_6FC[i] >= best)) {

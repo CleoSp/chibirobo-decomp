@@ -23,7 +23,7 @@ extern "C" void fn_800FEC24(XObjSpiderSmall* spider)
 {
 	fn_800928E8(spider);
 	spider->mAnimSfx.mEvents = lbl_8022B170;
-	spider->_AAC             = lbl_8025C400.mSound._2C4 <= 0 ? lbl_8025C400.mSound._2B4 : 0;
+	spider->mPreviousTrack   = lbl_8025C400.mSound._2C4 <= 0 ? lbl_8025C400.mSound._2B4 : 0;
 	if (spider->_258 == 0) {
 		s32 found  = 0;
 		XObj** out = lbl_8037E910;

@@ -5,9 +5,9 @@
 #include "game/xobjactor.h"
 #include "game/xchr.h"
 
-static inline CXObj* CommandTarget(s16 id)
+static inline XObj* CommandTarget(s16 id)
 {
-	return lbl_8025C400._5D080 != NULL ? (CXObj*)fn_8007F570(&lbl_8025C400._5D080, id) : NULL;
+	return lbl_8025C400._5D080 != NULL ? fn_8007F570(&lbl_8025C400._5D080, id) : NULL;
 }
 
 /**
@@ -53,7 +53,7 @@ extern "C" s32 fn_8012305C(XObjActorJenny* object, s32 count, s32* command)
 		object->mCmd[8] = command[8];
 		object->mCmd[9] = command[9];
 		if (object->mCmd[1] == 0xD0) {
-			object->mCmd[19] = (s32)CommandTarget(object->mCmd[2]);
+			object->mScriptTarget = CommandTarget(object->mCmd[2]);
 		}
 		break;
 	}

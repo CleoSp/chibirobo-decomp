@@ -88,9 +88,9 @@ static inline void SetScrap(Params* stats, s32 value)
 
 static inline void RequestSuit(XObjChr* chr, s32 value)
 {
-	if (chr->mSuitChanged == FALSE) {
-		chr->mSuitRequest = value;
-		chr->mSuitChanged = TRUE;
+	if (chr->mSuitChangeStep == SUIT_CHANGE_IDLE) {
+		chr->mSuitRequest    = value;
+		chr->mSuitChangeStep = SUIT_CHANGE_FLASH;
 	}
 }
 

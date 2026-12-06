@@ -1091,6 +1091,10 @@ game/gamestatusmask.cpp:
 game/xobjchrutmove.cpp:
 	.text       start:0x800B2FD8 end:0x800B31B8
 
+auto_03_800B31B8_text:
+	.text       start:0x800B31B8 end:0x800B4F28
+	.data       start:0x80227CA8 end:0x80227D48
+
 game/xobjchrmenusel.cpp:
 	.text       start:0x800B4F28 end:0x800B558C
 

@@ -13,6 +13,8 @@ class XObjChr;
 class CCamera;
 class CLight;
 class CInterfaceCameraAction;
+class CFbBlur;
+class CScrnRoboeyes;
 
 // one of CBase's frame timers, class name from RTTI
 class CStopwatch {
@@ -112,6 +114,8 @@ public:
 class CGame : public CBase {
 public:
 	XObj* GetObject(s32 index) const { return mObjects[index]; }
+	CFbBlur* GetBlur() { return reinterpret_cast<CFbBlur*>(mBlur); }
+	CScrnRoboeyes* GetRoboeyes() { return reinterpret_cast<CScrnRoboeyes*>(mRoboeyes); }
 	// all of XOBJS's pools from the first
 	const XObjPool* GetPools() const { return _9694; }
 
@@ -119,7 +123,7 @@ public:
 	u8 mArchive[0x108]; // _333C, a CFileArchive
 	s32 mStage;         // _3444, _342C in japan, _344C in europe
 	s32 mPrevStage;     // _3448
-	s32 _344C;          // _344C, room count
+	s32 mStageCount;    // _344C, _3434 in Japan, _3454 in Europe
 #if defined(VERSION_JP) || defined(VERSION_PAL)
 	u8 _3450[0x3C80 - 0x3450 - 8]; // _3450
 #else
@@ -151,17 +155,9 @@ public:
 	u8 _4180[0x4188 - 0x4180];       // _4180
 	f32 _4188[2];                    // _4188
 	u8 _4190[0x4198 - 0x4190];       // _4190
-	u8 mRoboeyes[0x41F4 - 0x4198];   // _4198, CScrnRoboeyes starts here
-	f32 _41F4;                       // _41F4
-	u8 _41F8[0x4204 - 0x41F8];       // _41F8
+	u8 mRoboeyes[0x6C];              // _4198, CScrnRoboeyes constructed by CGame
 	u8 mOutline[0x64];               // _4204, a CFbOutline, see game/fbeffect.h
-	u8 mBlur[0x4290 - 0x4268];       // _4268, CFbBlur starts here
-	f32 _4290;                       // _4290, its mAlpha
-	f32 _4294;                       // _4294, mTarget
-	f32 _4298;                       // _4298, mSpeed
-	f32 _429C;                       // _429C, mOffsetX
-	f32 _42A0;                       // _42A0, mOffsetY
-	u8 _42A4[0x42AC - 0x42A4];       // _42A4
+	u8 mBlur[0x44];                  // _4268, CFbBlur constructed by CGame
 	u8 mSubwin[0x43D0 - 0x42AC];     // _42AC, FbSubwin starts here
 	u32 _43D0;                       // _43D0, _43B0 in japan
 	u32 _43D4;                       // _43D4
@@ -170,7 +166,9 @@ public:
 	f32 _43E4;                       // _43E4
 	f32 _43E8;                       // _43E8
 	f32 _43EC;                       // _43EC
-	u8 _43F0[0x46BC - 0x43F0];       // _43F0
+	u8 _43F0[0x4588 - 0x43F0];       // _43F0
+	u8 mHitFlashColor[0x34];         // _4588, CScrnColor
+	u8 _45BC[0x46BC - 0x45BC];       // _45BC
 	u8 mColor[0x46DC - 0x46BC];      // _46BC, CScrnColor starts here
 	f32 _46DC[4];                    // _46DC, all zero once it's done
 	u8 _46EC[0x46F0 - 0x46EC];       // _46EC

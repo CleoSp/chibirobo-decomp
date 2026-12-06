@@ -222,12 +222,6 @@ extern "C" CVec* fn_800B2A88(CVec* value)
 	return value;
 }
 
-struct XObjMapHit {
-	s32 mTriangle; // _00
-	s32 mTrigon;   // _04
-	f32 mHeight;   // _08
-};
-
 /**
  * @note Address: 0x800B2ABC
  * @note Size: 0xF4
@@ -326,7 +320,7 @@ extern "C" bool fn_800B2D40(const XActPopper* act, s32 wanted)
  */
 extern "C" CVec* fn_800B2D54(XObjPlug* plug)
 {
-	return &plug->mCord._6C;
+	return &plug->mCord.mPlayerPull;
 }
 
 /**

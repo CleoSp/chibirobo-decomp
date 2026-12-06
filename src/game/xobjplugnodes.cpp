@@ -12,7 +12,7 @@ extern "C" void fn_800DBC98(XObjPlugCordNodes* nodes, XObjPlugCordPoint* points,
 		if (nodes->mNode[nodes->mCount - 1].mState == 0) {
 			for (u32 i = 0; i < nodes->mCount; ++i) {
 				if (nodes->mNode[i].mState == 0) {
-					fn_800DC43C(&nodes->mNode[i], points, count, 20.0f, (s32)nodes->mMode);
+					fn_800DC43C(&nodes->mNode[i], points, count, 20.0f, nodes->mMode);
 					break;
 				}
 			}

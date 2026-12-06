@@ -9,19 +9,19 @@
 extern "C" void fn_800BFC04(XActRadar* act, void*, f32* amount)
 {
 	if (act->mOwner->GetAttachment() == 3) {
-		if (act->mState == 1 || act->mState == 2)
+		if (act->mState == XActRadar::OPEN || act->mState == XActRadar::CLOSE)
 			*amount = 0.0f;
-		else if (act->mState == 3 || act->mState == 4 || act->mState == 5)
+		else if (act->mState == XActRadar::START_SCAN || act->mState == XActRadar::SWEEP || act->mState == XActRadar::FINISH_AIM)
 			*amount = 0.0f;
 	}
 }
 
 static inline void ClearRadar(XActRadar* act)
 {
-	act->_2C   = 0;
-	act->_30.x = act->_30.y = act->_30.z = 0.0f;
-	act->_3C.x = act->_3C.y = act->_3C.z = 0.0f;
-	act->_BC                             = NAN;
+	act->mScanTarget = NULL;
+	act->mYaw.mAngle = act->mYaw.mTarget = act->mYaw.mReached = 0.0f;
+	act->mPitch.mAngle = act->mPitch.mTarget = act->mPitch.mReached = 0.0f;
+	act->mDistance                                                  = NAN;
 	fn_80023EE0(&act->mColor[0], 0, 0, 0, 0, 255, 25, 255, 0, 0.0f);
 	fn_80023EE0(&act->mColor[1], 0, 0, 0, 0, 255, 25, 255, 0, 0.0f);
 	act->mFade = 0.0f;

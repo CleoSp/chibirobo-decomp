@@ -18,7 +18,7 @@ extern "C" XObjArmy* fn_800E6950(XObjArmy* army, s32 del)
 	if (army != NULL) {
 		*(void***)((u8*)army + 0x34) = __vt__8XObjArmy;
 		__destroy_arr(army->mShots, (ConstructorDestructor*)fn_800E69F4, sizeof(XObjArmyShot), ARRAY_SIZE(army->mShots));
-		army->_9A8.CVec::~CVec();
+		army->mShotTarget.CVec::~CVec();
 		army->mFlags.CStatus::~CStatus();
 		fn_8000877C((XObj*)army, 0);
 		if ((s16)del > 0)

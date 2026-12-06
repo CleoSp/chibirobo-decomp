@@ -71,12 +71,13 @@ class XObjCoin : public XObjFlags {
 public:
 	// _00-_988 = XObjFlags
 	f32 mSpin;              // _988
-	f32 _98C;               // _98C
+	f32 mCollectScale;      // _98C, fades non-money pickups after collection
 	s32 mState;             // _990, 1 while falling
-	u32 mParam0;            // _994
-	u32 mParam1;            // _998
+	s32 mLaunchRequest;     // _994, 1 requests a scripted launch
+	s32 mLaunchAngle;       // _998, heading in degrees
 	u32 mFallFrames;        // _99C
-	u32 mParams[8];         // _9A0
+	s32 mLaunchSpeed;       // _9A0, vertical speed in hundredths
+	u32 mParams[7];         // _9A4
 	u8 _9C0[0x9E0 - 0x9C0]; // _9C0
 	f32 mHeading;           // _9E0
 	f32 mFallSpeed;         // _9E4

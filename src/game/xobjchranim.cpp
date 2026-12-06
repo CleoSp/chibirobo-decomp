@@ -1,18 +1,6 @@
 #include "game/xchr.h"
 #include "game/video.h"
 
-// joints that follow an item's own anim
-struct XObjChrItemAnim {
-	s32 mItem;     // _00, -1 ends the table
-	s32 mDepth;    // _04
-	s32 mPath[17]; // _08
-};
-STATIC_ASSERT(sizeof(XObjChrItemAnim) == 0x4C);
-
-extern "C" {
-extern XObjChrItemAnim lbl_80226130[];
-}
-
 // XObjChr::SetAnimRate, 1.135 times faster in lift state 4, and pushed onto the item's joints too
 /**
  * @note Address: 0x800A36E8

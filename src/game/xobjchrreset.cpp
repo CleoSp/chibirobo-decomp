@@ -1,8 +1,6 @@
 #include "game/xchr.h"
 #include "game/evt.h"
 
-extern "C" void fn_800B8850(XObjChr* chr);
-
 /**
  * @note Address: 0x800B7B5C
  * @note Size: 0x1F8

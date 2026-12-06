@@ -266,13 +266,14 @@ public:
 // base of the area, map and reset actions. fields from _40 on differ per subclass
 class CCameraActionAreaExM : public CInterfaceCameraAction {
 public:
-	virtual void vf64();                 // _64
-	virtual f32 vf68();                  // _68
-	virtual void vf6C();                 // _6C
-	virtual void SetZoomLevel(s32 mode); // _70
-	virtual void vf74();                 // _74
-	virtual s32 vf78(s32 id);            // _78, whether an area camera entry exists
-	virtual void vf7C();                 // _7C
+	virtual ~CCameraActionAreaExM();          // _08
+	virtual void ResetAreaState();            // _64
+	virtual f32 GetZoomFactor();              // _68
+	virtual s32 GetZoomLevel();               // _6C
+	virtual void SetZoomLevel(s32 mode);      // _70
+	virtual s32 FindAreaAt(const Vec& pos);   // _74
+	virtual BOOL HasCameraForArea(s32 index); // _78
+	virtual BOOL IsAreaEnabled(s32 index);    // _7C
 };
 
 // an entry in CCameraActionMap's _570 and _9A0 lists
@@ -452,10 +453,10 @@ public:
 	XObj* mTarget;                                 // _40
 	s32 mMode;                                     // _44, picks the interpolators, 3 is none
 	f32 mTime;                                     // _48
-	BOOL _4C;                                      // _4C
-	s32 _50;                                       // _50
+	BOOL mImmediateReturn;                         // _4C, set by the event finish command
+	s32 mReturnAction;                             // _50, area or map action from the stage camera state
 	s32 mState;                                    // _54
-	s32 _58;                                       // _58
+	s32 mInterestMode;                             // _58, read by the motion camera
 	CInterfaceVectorInterpolation* mEyeInterp;     // _5C
 	CInterfaceInterpolation* mFovInterp;           // _60
 	CVectorLinearInterpolation mEyeLinear;         // _64
@@ -474,7 +475,7 @@ public:
 	virtual void SetCamera(CCamera* camera);      // _18
 	virtual void Init();                          // _1C
 	virtual f32 vf58() { return 4.0f; }           // _58
-	virtual u32 vf5C() { return _58; }            // _5C
+	virtual u32 vf5C() { return mInterestMode; }  // _5C
 	virtual XObj* GetTarget() { return mTarget; } // _60
 
 	void SetEye_Interp(s32 mode, const Vec& eye, f32 time)
@@ -663,6 +664,7 @@ struct Scroll2Limits {
 	f32 mMinFov;     // _24
 	f32 mMidFov;     // _28, z narrows only below it
 };
+STATIC_ASSERT(sizeof(Scroll2Limits) == 0x2C);
 
 // the room camera, it pans over the room with the stick and zooms with the c stick
 class CCameraActionScroll2 : public CInterfaceCameraAction {

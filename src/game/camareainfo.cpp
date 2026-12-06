@@ -13,7 +13,7 @@ static inline bool HasAreaFlag(const CamAreaInfo& info, u16 mask)
  * @note Address: 0x80015CC8
  * @note Size: 0x64
  */
-extern "C" BOOL fn_80015CC8(CCameraActionAreaExM* action, s32 index)
+BOOL CCameraActionAreaExM::HasCameraForArea(s32 index)
 {
 	if (HasAreaFlag(CamAreaInfo(&gCameraAreaState._24[index]), 4)) {
 		return TRUE;
@@ -41,7 +41,7 @@ extern "C" CamAreaInfo* fn_80015D2C(CamAreaInfo* info, s32 flags)
  * @note Address: 0x80015D74
  * @note Size: 0x64
  */
-extern "C" BOOL fn_80015D74(CCameraActionAreaExM* action, s32 index)
+BOOL CCameraActionAreaExM::IsAreaEnabled(s32 index)
 {
 	if (HasAreaFlag(CamAreaInfo(&gCameraAreaState._1C[index]), 0x80)) {
 		return FALSE;

@@ -26,7 +26,7 @@ extern "C" void fn_8012C7A0(XObjActorPapa* object)
 	object->_988                = 0.0f;
 	object->_C84                = object->_988;
 	object->_C88                = 0;
-	object->_C94                = 1;
+	object->mShowModelJoint     = 1;
 	object->mState              = lbl_8022D818;
 	fn_8010706C(object);
 }

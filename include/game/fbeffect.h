@@ -2,7 +2,7 @@
 #define _GAME_FBEFFECT_H
 
 #include "Version.h"
-#include "Dolphin/gx.h"
+#include "game/ctpl.h"
 
 // frame buffer effects CGame owns, the outline at CGame + 0x4204 and the blur at CGame + 0x4268.
 // class names from RTTI. no base class, both RTTI base lists are empty

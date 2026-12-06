@@ -7,8 +7,8 @@ extern "C" Vec lbl_8020A650;
 static inline void ReleaseTarget(XActPush* act)
 {
 	XObj* target = act->mTarget;
-	if (target != NULL && (target->mStatus.mFlags & 0x0800000000000000ULL)) {
-		target->mStatus.mFlags &= ~0x0800000000000000ULL;
+	if (target != NULL && (target->mStatus.mFlags & XActPush::TARGET_HELD)) {
+		target->mStatus.mFlags &= ~XActPush::TARGET_HELD;
 	}
 }
 
@@ -18,7 +18,7 @@ static inline void ReleaseTarget(XActPush* act)
  */
 extern "C" void fn_800C591C(XActPush* act)
 {
-	if (act->mState != 0) {
+	if (act->mState != XActPush::IDLE) {
 		ReleaseTarget(act);
 		act->Reset();
 		act->mState    = 0;
@@ -43,7 +43,7 @@ extern "C" void fn_800C5A00(XActPush* action)
  * @note Size: 0x11C
  */
 // walks him around the target at the same distance
-extern "C" void fn_800C5A7C(XActPush* act, f32 angle)
+extern "C" void fn_800C5A7C(XAction* act, f32 angle)
 {
 	if (act->mTarget != NULL) {
 		Vec flat = lbl_8020A650;

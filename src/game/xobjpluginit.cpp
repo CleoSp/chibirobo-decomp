@@ -14,9 +14,9 @@ extern "C" void fn_800D9A54(XObjPlug* object)
  * @note Address: 0x800D9A7C
  * @note Size: 0x8
  */
-extern "C" void fn_800D9A7C(XObjPlug* object, f32 speed)
+extern "C" void fn_800D9A7C(XObjPlug* object, f32 segmentLength)
 {
-	object->mCord.mSpeed = speed;
+	object->mCord.mSegmentLength = segmentLength;
 }
 
 // XObjPlug::vf90

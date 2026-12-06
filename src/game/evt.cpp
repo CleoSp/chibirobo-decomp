@@ -9,6 +9,7 @@ extern "C" {
 #include "game/ccameraaction.h"
 #include "game/ccameraactioneye.h"
 #include "game/cmotioncontrolcamera.h"
+#include "game/fbeffect.h"
 #include "game/fbtexeff.h"
 #include "game/cparticle.h"
 #include "game/ctpl.h"
@@ -2900,13 +2901,13 @@ extern "C" s32 CEvt__cmd_SCRN(CEvt* evt)
 		}
 		break;
 	case EVT_ATOM_ZBLUR: {
-		u8 a0     = CEvt_Evaluate(evt);
-		u8 a1     = CEvt_Evaluate(evt);
-		s32 near  = CEvt_Evaluate(evt);
-		s32 far   = CEvt_Evaluate(evt);
-		f32 time  = CEvt_Evaluate(evt) / 100.0f;
-		f32 start = a0 / 255.0f;
-		f32 end   = a1 / 255.0f;
+		u8 a0       = CEvt_Evaluate(evt);
+		u8 a1       = CEvt_Evaluate(evt);
+		s32 offsetX = CEvt_Evaluate(evt);
+		s32 offsetY = CEvt_Evaluate(evt);
+		f32 time    = CEvt_Evaluate(evt) / 100.0f;
+		f32 start   = a0 / 255.0f;
+		f32 end     = a1 / 255.0f;
 		f32 step;
 		if (time == 0.0f) {
 			start = end;
@@ -2915,14 +2916,14 @@ extern "C" s32 CEvt__cmd_SCRN(CEvt* evt)
 			step = (end - start) / (FRAMES_PER_SEC * time);
 		}
 		if (start >= 0.0f)
-			lbl_8025C400._4290 = start;
+			lbl_8025C400.GetBlur()->mAlpha = start;
 		if (end >= 0.0f)
-			lbl_8025C400._4294 = end;
+			lbl_8025C400.GetBlur()->mTarget = end;
 		if (step < 0.0f)
 			step = -step;
-		lbl_8025C400._4298 = step;
-		lbl_8025C400._429C = near;
-		lbl_8025C400._42A0 = far;
+		lbl_8025C400.GetBlur()->mSpeed   = step;
+		lbl_8025C400.GetBlur()->mOffsetX = offsetX;
+		lbl_8025C400.GetBlur()->mOffsetY = offsetY;
 		break;
 	}
 	case EVT_ATOM_SHAKE: {
@@ -9019,7 +9020,7 @@ extern "C" s32 CEvt__cmd_CAMERA(CEvt* evt)
 		s32 direction = CEvt_Evaluate(evt);
 		s32 mode      = CEvt_Evaluate(evt);
 		f32 time      = CEvt_Evaluate(evt) / 100.0f;
-		if (GetStageCameraInfoRecords() != NULL && area->vf78(id) != 0) {
+		if (GetStageCameraInfoRecords() != NULL && area->HasCameraForArea(id) != 0) {
 			CMotionControlCamera* camera = (CMotionControlCamera*)lbl_8025C400.mCamera;
 			camera->ChangeAction(CAMACTION_AREA);
 			fn_80138B2C((CCameraActionArea*)area, id, direction, mode, 0, time);
@@ -9155,9 +9156,9 @@ extern "C" s32 CEvt__cmd_CAMERA(CEvt* evt)
 		f32 time                     = CEvt_Evaluate(evt) / 100.0f;
 		CMotionControlCamera* camera = (CMotionControlCamera*)lbl_8025C400.mCamera;
 		if (camera->IsAction(CAMACTION_EVT)) {
-			reset->mMode = mode;
-			reset->mTime = time;
-			reset->_4C   = FALSE;
+			reset->mMode            = mode;
+			reset->mTime            = time;
+			reset->mImmediateReturn = FALSE;
 			camera->ChangeAction(CAMACTION_RESET);
 		}
 		break;
@@ -9167,9 +9168,9 @@ extern "C" s32 CEvt__cmd_CAMERA(CEvt* evt)
 		if (camera->IsAction(CAMACTION_AREA)) {
 			fn_80138EBC((CCameraActionArea*)EVT_CAMERA_ACTION(CAMACTION_AREA));
 		} else if (camera->IsAction(CAMACTION_EVT)) {
-			reset->mMode = 0;
-			reset->mTime = 0.0f;
-			reset->_4C   = TRUE;
+			reset->mMode            = 0;
+			reset->mTime            = 0.0f;
+			reset->mImmediateReturn = TRUE;
 			camera->ChangeAction(CAMACTION_RESET);
 		}
 		break;
@@ -14662,9 +14663,9 @@ extern "C" void CEvt_EvalSet(CEvt* evt)
 			break;
 		case EVT_EXPR_CURRENT_SUIT: {
 			XObjChr& player = EVT_PLAYER;
-			if (player.mSuitChanged == FALSE) {
-				player.mSuitRequest = value;
-				player.mSuitChanged = TRUE;
+			if (player.mSuitChangeStep == SUIT_CHANGE_IDLE) {
+				player.mSuitRequest    = value;
+				player.mSuitChangeStep = SUIT_CHANGE_FLASH;
 			}
 			break;
 		}
@@ -18707,7 +18708,7 @@ extern "C" s32 CEvt__cmd_WAIT(CEvt* evt, u8 command, s32 step)
 		break;
 	}
 	case EVT_ATOM_ZBLUR:
-		EvtWaitFor(evt, command, start, !(0.0f != lbl_8025C400._4298), yield);
+		EvtWaitFor(evt, command, start, !(0.0f != lbl_8025C400.GetBlur()->mSpeed), yield);
 		break;
 	case EVT_ATOM_SHAKE:
 		EvtWaitFor(evt, command, start, EvtZero3(lbl_8025C400._967C) != 0, yield);

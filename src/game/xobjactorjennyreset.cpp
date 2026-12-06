@@ -31,8 +31,9 @@ extern "C" void fn_801262F0(XObjActorJenny* object)
 	object->_CA0                = 0;
 	object->mState              = lbl_8022D388;
 	fn_8010706C(object);
-	for (u32 i = 0; i < 20; ++i)
+	for (u32 i = 0; i < 19; ++i)
 		object->mCmd[i] = 0;
+	object->mScriptTarget = NULL;
 	object->_C90.mFlags &= ~8;
 }
 

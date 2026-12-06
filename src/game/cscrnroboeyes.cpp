@@ -37,7 +37,7 @@ extern "C" void fn_80021500(CScrnRoboeyes* eyes)
 	eyes->mSpeed.g                         = 0.0f;
 	eyes->mSpeed.b                         = 0.0f;
 	eyes->mSpeed.a                         = 0.0f;
-	eyes->_5C = eyes->_60 = 0.0f;
-	eyes->mAngle          = 0.0f;
-	eyes->mPhase          = 0.0f;
+	eyes->mCameraYaw = eyes->_60 = 0.0f;
+	eyes->mAngle                 = 0.0f;
+	eyes->mPhase                 = 0.0f;
 }

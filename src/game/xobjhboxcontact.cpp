@@ -25,7 +25,7 @@ extern "C" u32 fn_800DFB68(XObjHBox* box, s32 unused, u32 flags)
 		return flags;
 	if (box->mAnimId == 0)
 		return flags;
-	lbl_8025C400.mPlayer->_9A90 = 0.0f;
+	lbl_8025C400.mPlayer->mFallDistance = 0.0f;
 	box->mStatus.mFlags |= 0x4000000000000000ULL;
 	box->mPart.mHit = 1.0f;
 	fn_8001E904((CSound*)&lbl_8025C400.mSound, 285, 255);

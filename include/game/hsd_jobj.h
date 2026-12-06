@@ -280,7 +280,7 @@ inline Vec GetJointPosition(HSD_JObj* jobj)
 }
 
 // same walk stepping the path pointer, the joint helpers with a fixed depth use this one
-inline HSD_JObj* FindJointByPath(HSD_JObj* jobj, s32* path, s32 depth)
+inline HSD_JObj* FindJointByPath(HSD_JObj* jobj, const s32* path, s32 depth)
 {
 	if (!jobj) {
 		return NULL;

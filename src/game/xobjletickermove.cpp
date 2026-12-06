@@ -39,8 +39,8 @@ extern "C" void fn_800E3050(XObjLeticker* leticker)
 		lbl_8025C400.mStatus.mFlags &= ~0x80ULL;
 		((CMotionControlCamera*)lbl_8025C400.mCamera)->PopAction();
 	}
-	leticker->_A2D = 0;
-	leticker->_A30 = 0;
+	leticker->mCrankActive = 0;
+	leticker->mTurnFrames = 0;
 	if (leticker->mState == 2) {
 		f32 heading = leticker->mHeading;
 		s32 dir;
@@ -53,9 +53,9 @@ extern "C" void fn_800E3050(XObjLeticker* leticker)
 		} else {
 			dir = 3;
 		}
-		leticker->_9A0 = leticker->_9A4[dir];
-		leticker->_9FC = 10.0f * (f32)leticker->_9A0;
-		leticker->_9F8 = 10.0f * (f32)leticker->_99C;
+		leticker->mLevel = leticker->mLevelTable[dir];
+		leticker->mTravelLimit = 10.0f * (f32)leticker->mLevel;
+		leticker->mTravel = 10.0f * (f32)leticker->mCurrentLevel;
 	}
 	leticker->vf12C(1, 0, 0, 0, 0.5f);
 	leticker->SetAnim(0, FALSE, NULL, NULL, NULL, 0.0f, 1.0f, 0.0f, 10.0f);

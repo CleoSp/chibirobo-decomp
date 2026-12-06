@@ -84,9 +84,9 @@ extern "C" void fn_800D5034(XActLift* action)
 {
 	ClearTargetFlags(action);
 	action->Reset();
-	action->_60 = 0;
-	action->_6C = 0;
-	action->_74 = 0;
+	action->mBrushEffect = NULL;
+	action->mMugEffect = NULL;
+	action->mSprayEffect = NULL;
 }
 
 /**
@@ -100,7 +100,7 @@ extern "C" void fn_800D50D4(XActLift* action, XObjChr* owner)
 	action->_48 = -1;
 	ClearTargetFlags(action);
 	action->Reset();
-	action->_60 = 0;
-	action->_6C = 0;
-	action->_74 = 0;
+	action->mBrushEffect = NULL;
+	action->mMugEffect = NULL;
+	action->mSprayEffect = NULL;
 }

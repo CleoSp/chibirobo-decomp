@@ -21,8 +21,8 @@ static inline bool IsGameRunning()
 static inline void ReleaseTarget(XActPush* act)
 {
 	XObj* target = act->mTarget;
-	if (target != NULL && (target->mStatus.mFlags & 0x0800000000000000ULL)) {
-		target->mStatus.mFlags &= ~0x0800000000000000ULL;
+	if (target != NULL && (target->mStatus.mFlags & XActPush::TARGET_HELD)) {
+		target->mStatus.mFlags &= ~XActPush::TARGET_HELD;
 	}
 }
 
@@ -33,14 +33,14 @@ static inline void ReleaseTarget(XActPush* act)
 // lets go of what he's pushing once a is let go, japan uses b while the game flag is up
 extern "C" void fn_800C56D4(XActPush* act, const CPadOne* pad, f32* amount)
 {
-	if (act->mState == 2) {
+	if (act->mState == XActPush::HOLDING) {
 		if (IsGameRunning() && lbl_8025C400._5D080 == NULL) {
 #if defined(VERSION_JP)
 			if (lbl_8025C400.mStatus.mFlags & 0x0000080000000000ULL) {
 				if (pad->mTrigger & 0x200) {
 					ReleaseTarget(act);
 					act->Reset();
-					act->mState = 3;
+					act->mState = XActPush::RELEASING;
 					*amount     = 0.0f;
 				}
 			} else
@@ -48,12 +48,12 @@ extern "C" void fn_800C56D4(XActPush* act, const CPadOne* pad, f32* amount)
 			    if (!(pad->mButton & 0x100)) {
 				ReleaseTarget(act);
 				act->Reset();
-				act->mState = 3;
+				act->mState = XActPush::RELEASING;
 				*amount     = 0.0f;
 			}
 		}
-	} else if (act->mState != 0) {
-		if (act->mState != 3 && !(pad->mButton & 0x100)
+	} else if (act->mState != XActPush::IDLE) {
+		if (act->mState != XActPush::RELEASING && !(pad->mButton & 0x100)
 #if defined(VERSION_JP)
 		    && !(lbl_8025C400.mStatus.mFlags & 0x0000080000000000ULL)
 #endif
@@ -63,7 +63,7 @@ extern "C" void fn_800C56D4(XActPush* act, const CPadOne* pad, f32* amount)
 			XObjChr* owner = act->mOwner;
 			owner->SetAnim(17, FALSE, NULL, NULL, NULL, 0.0f, 1.0f, 0.0f, 10.0f);
 			owner->_A2C = 3;
-			act->mState = 0;
+			act->mState = XActPush::IDLE;
 		}
 		*amount = 0.0f;
 	}

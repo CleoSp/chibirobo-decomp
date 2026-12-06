@@ -22,7 +22,7 @@ static inline void OpenMenus(XObjChr* chr)
 // stops him and brings up the attachment and costume rings
 extern "C" void fn_800B558C(XObjChr* chr)
 {
-	if (chr->mAttachmentRequest != -1 || chr->mSuitChanged != 0)
+	if (chr->mAttachmentRequest != -1 || chr->mSuitChangeStep != SUIT_CHANGE_IDLE)
 		return;
 	if (!chr->mMenu.IsOpen()) {
 		chr->_988.Set(0.0f, 0.0f, 0.0f);

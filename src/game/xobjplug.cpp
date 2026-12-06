@@ -9,7 +9,7 @@
  */
 extern "C" void fn_800D80C8(XObjPlug* object)
 {
-	object->mWire._990 = -1;
+	object->mWire.mLoosePlugEffect = -1;
 }
 
 /**
@@ -18,8 +18,8 @@ extern "C" void fn_800D80C8(XObjPlug* object)
  */
 extern "C" void fn_800D80D4(XObjPlug* object, s32 value)
 {
-	object->mWire._990 = value;
-	object->mWire._994 = -1;
+	object->mWire.mLoosePlugEffect = value;
+	object->mWire.mLoosePlugEffectTimer = -1;
 }
 
 // XObjPlug::vfDC
