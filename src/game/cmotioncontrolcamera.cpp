@@ -2027,7 +2027,7 @@ BOOL CMotionControlCamera::SetMemento(const CCameraMemento* memento)
  */
 extern "C" f32 fn_80148768(CMotionControlCamera* camera)
 {
-	f32 zoom = ((CCameraActionAreaExM*)CMotionControlCamera::GetAction(CAMACTION_AREA))->GetZoomFactor();
+	f32 zoom = ((CCameraActionAreaExM*)CMotionControlCamera::GetAction(CAMACTION_AREA))->vf68();
 	if (0.0f != zoom) {
 		return camera->mCamera.mFov / zoom;
 	}

@@ -61,7 +61,6 @@ class Object:
             "extra_as_implicit": [],
             "extra_cflags": [],
             "extra_clang_flags": [],
-            "has_inline_assembly": None,
             "lib": None,
             "mw_version": None,
             "padding": None,
@@ -1714,8 +1713,6 @@ def generate_objdiff_config(
         "Wii/1.7": "mwcc_43_213",
     }
 
-    inline_assembly_units: Set[str] = set()
-
     def add_unit(
         build_obj: BuildConfigUnit,
         module: BuildConfigModule,
@@ -1754,9 +1751,6 @@ def generate_objdiff_config(
         if obj.src_path is not None and file_is_asm(obj.src_path):
             objdiff_config["units"].append(unit_config)
             return
-
-        if obj.options["has_inline_assembly"]:
-            inline_assembly_units.add(name)
 
         source_linked = source_linkage.get((module_id, obj_name))
         if source_linked is not None:
@@ -1865,15 +1859,8 @@ def generate_objdiff_config(
     report_project = config.report_project_path()
     report_units = []
     for unit in objdiff_config["units"]:
-        metadata = unit["metadata"].copy()
-        report_unit = {"name": unit["name"], "metadata": metadata}
-        paths = ("target_path", "base_path")
-        if unit["name"] in inline_assembly_units:
-            # Keep retail sizes without awarding C progress for assembly.
-            paths = ("target_path",)
-            for key in ("complete", "reverse_fn_order", "source_path"):
-                metadata.pop(key, None)
-        for key in paths:
+        report_unit = {"name": unit["name"], "metadata": unit["metadata"]}
+        for key in ("target_path", "base_path"):
             if unit[key] is not None:
                 if is_windows():
                     # objdiff reads these as Unix paths, where "F:/..." is relative

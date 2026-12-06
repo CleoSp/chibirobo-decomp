@@ -52,7 +52,7 @@ void GXBegin(GXPrimitive type, GXVtxFmt vtxfmt, u16 nverts) {
     __GXinBegin = 1;
 #endif
 
-    if (__GXData->flushFlags == 0) {
+    if (*(u32*)&__GXData->vNumNot == 0) {  // checks both vNum and bpSentNot
         __GXSendFlushPrim();
     }
     GX_WRITE_U8(vtxfmt | type);

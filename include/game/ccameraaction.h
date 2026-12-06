@@ -266,12 +266,11 @@ public:
 // base of the area, map and reset actions. fields from _40 on differ per subclass
 class CCameraActionAreaExM : public CInterfaceCameraAction {
 public:
-	virtual ~CCameraActionAreaExM();          // _08
-	virtual void ResetAreaState();            // _64
-	virtual f32 GetZoomFactor();              // _68
-	virtual s32 GetZoomLevel();               // _6C
+	virtual void vf64();                 // _64
+	virtual f32 vf68();                  // _68
+	virtual void vf6C();                 // _6C
 	virtual void SetZoomLevel(s32 mode);      // _70
-	virtual s32 FindAreaAt(const Vec& pos);   // _74
+	virtual void vf74();                 // _74
 	virtual BOOL HasCameraForArea(s32 index); // _78
 	virtual BOOL IsAreaEnabled(s32 index);    // _7C
 };

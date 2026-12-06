@@ -231,13 +231,8 @@ void __GXInitGX();
 void __GXInitRevisionBits(void);
 
 typedef struct __GXData_struct {
-    union {
-        struct {
-            u16 vNumNot;
-            u16 bpSentNot;
-        };
-        u32 flushFlags;
-    };
+    u16 vNumNot;
+    u16 bpSentNot;
     u16 vNum;
     u16 vLim;
     u32 cpEnable;

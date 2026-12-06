@@ -5,6 +5,7 @@ void operator delete(void* object);
 extern "C" void* fn_80009EC4(void* interp, s32 flags);
 extern "C" {
 extern void* __vt__24CVectorNoneInterpolation[];
+extern void* __vt__20CCameraActionAreaExM[];
 }
 
 // todo: weak copy
@@ -25,10 +26,19 @@ extern "C" CVectorNoneInterpolation* fn_80015B38(CVectorNoneInterpolation* inter
 	return interp;
 }
 
+// todo: weak copy
 /**
  * @note Address: 0x80015BBC
  * @note Size: 0x98
  */
-CCameraActionAreaExM::~CCameraActionAreaExM()
+extern "C" CCameraActionAreaExM* fn_80015BBC(CCameraActionAreaExM* action, s32 flags)
 {
+	if (action != NULL) {
+		*(void***)((u8*)action + 0x3C) = __vt__20CCameraActionAreaExM; // _3C vtable
+		action->CInterfaceCameraAction::~CInterfaceCameraAction();
+		if ((s16)flags > 0) {
+			::operator delete(action);
+		}
+	}
+	return action;
 }
