@@ -87,7 +87,7 @@ public:
 
 	virtual ~CInterfaceCameraAction() { }    // _08
 	virtual void fn_5_C0() { }               // _0C
-	virtual void Update() = 0;               // _10
+	virtual void Update(u32 step) = 0;       // _10
 	virtual void fn_5_C8() { }               // _14
 	virtual void fn_5_C4() { }               // _18
 	virtual void Init() { }                  // _1C
@@ -140,32 +140,32 @@ class CCameraActionFighter : public CInterfaceCameraAction {
 public:
 	CCameraActionFighter()
 	{
-		_40   = NULL;
-		_44.x = _44.y = _44.z = 0.0f;
-		_50.x = _50.y = _50.z = 0.0f;
-		_68                   = true;
+		mTargetMtx        = NULL;
+		mInterestOffset.x = mInterestOffset.y = mInterestOffset.z = 0.0f;
+		mEyeOffset.x = mEyeOffset.y = mEyeOffset.z = 0.0f;
+		mCenterView                                = true;
 	}
 	virtual ~CCameraActionFighter() { }
 
-	void SetView(Vec at, Vec eye, MtxPtr mtx)
+	void SetView(Vec eye, Vec interest, MtxPtr mtx)
 	{
-		_68 = false;
-		_50 = at;
-		_44 = eye;
-		_40 = mtx;
+		mCenterView     = false;
+		mEyeOffset      = eye;
+		mInterestOffset = interest;
+		mTargetMtx      = mtx;
 	}
 
-	virtual void Update();
-	virtual void Init() { _68 = false; }
+	virtual void Update(u32 step);
+	virtual void Init() { mCenterView = false; }
 	virtual s32 GetMode() { return 0; }
 	virtual s32 GetFlags() { return 11; }
 	virtual f32 GetEaseDivisor() { return 0.1f; }
 
-	MtxPtr _40;  // _40
-	Vec _44;     // _44
-	Vec _50;     // _50
+	MtxPtr mTargetMtx;
+	Vec mInterestOffset;
+	Vec mEyeOffset;
 	u8 _5C[0xC]; // _5C
-	bool _68;    // _68
+	bool mCenterView;
 };
 
 } // namespace fighter
@@ -1687,33 +1687,33 @@ extern "C" void ShotList_Update(ShotList* list, u32 dt)
  * @note Address: stage02 .text 0x5CE8
  * @note Size: 0x170
  */
-void fighter::CCameraActionFighter::Update()
+void fighter::CCameraActionFighter::Update(u32)
 {
 	Vec v;
 
-	if (_40 == NULL) {
+	if (mTargetMtx == NULL) {
 		return;
 	}
 	CPad pad(0);
 	if (pad.mPad->mTrigger & 0x800) {
-		if (_68) {
-			_68 = false;
+		if (mCenterView) {
+			mCenterView = false;
 		} else {
-			_68 = true;
+			mCenterView = true;
 		}
 	}
 	SetFov(40.0f);
-	if (_68) {
+	if (mCenterView) {
 		v.x = v.y = v.z = 0.0f;
 		v.z             = 80.0f;
-		PSMTXMultVec(_40, &v, &v);
+		PSMTXMultVec(mTargetMtx, &v, &v);
 		SetInterest(&v);
 		v.x = v.z = 0.0f;
 		SetEye(&v);
 	} else {
-		PSMTXMultVec(_40, &_50, &v);
+		PSMTXMultVec(mTargetMtx, &mEyeOffset, &v);
 		SetEye(&v);
-		PSMTXMultVec(_40, &_44, &v);
+		PSMTXMultVec(mTargetMtx, &mInterestOffset, &v);
 		SetInterest(&v);
 	}
 }
