@@ -41,54 +41,53 @@ def embedded_data(page):
 
 
 class RenderTests(unittest.TestCase):
-    def test_automatically_split_unit_counts_only_with_comparison_source(self):
+    def test_comparison_source_places_automatically_split_unit_in_its_library(self):
         report_unit = {
             "name": "main/auto_03_800AA070_text",
             "metadata": {"auto_generated": True},
-            "measures": {
-                "total_code": "16",
-                "fuzzy_match_percent": 75,
-                "matched_code": "4",
-                "matched_data": "2",
-                "total_functions": 2,
-                "matched_functions": 1,
-            },
-            "functions": [{"name": "partial", "size": "12", "fuzzy_match_percent": 66}],
+            "measures": {"total_code": "16", "matched_code": "16"},
+            "functions": [{"name": "partial", "size": "12", "fuzzy_match_percent": 100}],
         }
-
         unmapped = treemap.unit_from_report(report_unit)
         self.assertEqual((unmapped["group"], unmapped["status"]), ("unmapped DOL", "auto"))
         self.assertEqual(unmapped["code"], 16)
-        self.assertEqual(unmapped["fuzzy"], 0)
-        self.assertEqual(unmapped["matched_code"], 0)
-        self.assertEqual(unmapped["funcs"][0][3], 0)
 
         report_unit["metadata"].update(source_path="src/game/player.cpp", complete=False)
         recovered = treemap.unit_from_report(report_unit)
-        self.assertEqual((recovered["group"], recovered["status"]), ("game", "fuzzy"))
-        self.assertEqual(recovered["code"], 16)
-        self.assertEqual(recovered["fuzzy"], 75)
-        self.assertEqual(recovered["matched_code"], 4)
-        self.assertEqual(recovered["matched_data"], 2)
-        self.assertEqual(recovered["fns_matched"], 1)
-        self.assertEqual(recovered["funcs"][0][3], 66)
+        self.assertEqual((recovered["group"], recovered["status"]), ("game", "unlinked"))
+        self.assertEqual(recovered["funcs"], [["partial", 0, 12]])
         self.assertFalse(recovered["complete"])
 
-    def test_near_match_stays_below_100_in_function_map(self):
+    def test_unlinked_code_and_data_receive_no_progress_credit(self):
         source = payload()
-        unit = treemap.unit_from_report({
-            "name": "main/near_match",
-            "measures": {"total_code": "8", "total_functions": 2, "matched_functions": 1},
+        report_unit = {
+            "name": "main/exact_comparison",
+            "measures": {"total_code": "8", "matched_code": "8", "total_data": "8",
+                         "matched_data": "8", "fuzzy_match_percent": 100},
             "functions": [
-                {"name": "near", "size": "4", "fuzzy_match_percent": 99.997},
-                {"name": "exact", "size": "4", "fuzzy_match_percent": 100},
+                {"name": "exact", "size": "8", "fuzzy_match_percent": 100},
             ],
-        })
-        source["versions"][1]["units"].append(unit)
-        rendered = embedded_data(treemap.render_page(source))["versions"][1]["units"][-1]
-        near, exact = rendered["funcs"]
-        self.assertLess(near[3], 100)
-        self.assertNotEqual(near[4], exact[4])
+        }
+        units = []
+        for metadata in (
+            {"source_path": "src/game/exact.cpp", "complete": False},
+            {"complete": True},
+            {"source_path": "asm/game/exact.s", "complete": True},
+            {"source_path": "src/game/exact.cpp", "complete": True, "auto_generated": True},
+        ):
+            cells = treemap.unit_from_report({**report_unit, "metadata": metadata})
+            self.assertFalse(cells["complete"])
+            self.assertNotEqual(cells["status"], "linked")
+            units.append(cells)
+        units.append(treemap.unit_from_report({**report_unit, "metadata": {
+            "source_path": "src/game/exact.cpp", "complete": True,
+        }}))
+        source["versions"][1]["units"] = units
+        self.assertEqual(progress.percentages(source), {"linked": 20.0, "data": 20.0})
+        rendered = embedded_data(treemap.render_page(source))["versions"][1]["units"]
+        self.assertEqual(rendered[0]["funcs"], [["exact", 0, 8]])
+        self.assertNotIn("matched_code", rendered[0])
+        self.assertNotEqual(rendered[0]["color"], rendered[-1]["color"])
 
     def test_readme_rectangles_match_embedded_usa_map(self):
         source = payload()
@@ -154,7 +153,7 @@ class RenderTests(unittest.TestCase):
     def test_local_stamp_tracks_function_changes(self):
         before = payload()
         after = copy.deepcopy(before)
-        after["versions"][1]["units"][1]["funcs"][0][3] = 50
+        after["versions"][1]["units"][1]["funcs"][0][0] = "renamed"
         treemap.render_page(before)
         treemap.render_page(after)
         self.assertNotEqual(before["stamp"], after["stamp"])

@@ -78,8 +78,8 @@ def percentages(payload):
     code = sum(u["code"] for u in units)
     data = sum(u["data"] for u in units)
     return {
-        "linked": 100 * sum(u["code"] for u in units if u["complete"]) / code if code else 0,
-        "data": 100 * sum(u["matched_data"] for u in units) / data if data else 0,
+        "linked": 100 * sum(u["code"] for u in units if u["status"] == "linked") / code if code else 0,
+        "data": 100 * sum(u["data"] for u in units if u["status"] == "linked") / data if data else 0,
     }
 
 
@@ -89,7 +89,7 @@ def svg(payload):
     border = " ".join(f'{key}="{value}"' for key, value in treemap.RECT_ATTRIBUTES.items())
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" {attrs} role="img" aria-labelledby="title desc">',
              '<title id="title">Chibi-Robo! US decompilation treemap</title>',
-             '<desc id="desc">Units sized by code bytes and colored by progress.</desc>']
+             '<desc id="desc">Units sized by code bytes and colored by retail link status.</desc>']
     for index, x, y, width, height in treemap_layout.layout([u["code"] for u in units]):
         unit = units[index]
         parts.append(f'<rect x="{x}" y="{y}" width="{width}" height="{height}" fill="{treemap_layout.unit_color(unit)}" {border}><title>{escape(unit["full"])}</title></rect>')
@@ -99,10 +99,12 @@ def svg(payload):
 
 def badge(label, percent):
     value = f"{percent:.1f}%"
+    meaning = "US code linked from C/C++" if label == "linked" else "US data linked from C/C++"
+    if label == "data":
+        label = "data linked"
     left = len(label) * 7 + 12
     right = len(value) * 7 + 12
     width = left + right
-    meaning = "US code linked from source" if label == "linked" else "US data matched"
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="20" role="img" aria-label="{meaning}: {value}">
 <title>{meaning}: {value}</title>
 <linearGradient id="shade" x2="0" y2="100%"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-opacity=".1"/></linearGradient>

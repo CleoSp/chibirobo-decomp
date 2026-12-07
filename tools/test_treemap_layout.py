@@ -57,22 +57,11 @@ class LayoutTests(unittest.TestCase):
 
 
 class ColorTests(unittest.TestCase):
-    def test_palette_stops_and_clamping(self):
-        for percent, expected in ((-1, "#ebe2b9"), (0, "#ebe2b9"), (50, "#c3d27e"),
-                                  (100, "#62ad72"), (101, "#62ad72")):
-            self.assertEqual(treemap.ramp(percent), expected)
-
-    def test_oklab_interpolation(self):
-        self.assertEqual(treemap.ramp(25), "#d7da9c")
-        self.assertEqual(treemap.ramp(75), "#95c078")
-
-    def test_status_takes_precedence_over_percent_or_complete(self):
-        self.assertEqual(treemap.unit_color({"status": "auto", "fuzzy": 100, "complete": True}), "#e4e4e1")
-        self.assertEqual(treemap.unit_color({"status": "linked", "fuzzy": 0, "complete": False}), "#1f5f4b")
-        self.assertEqual(treemap.unit_color({"status": "fuzzy", "fuzzy": 100, "complete": True}), "#62ad72")
-        self.assertEqual(treemap.unit_color({"status": "named", "fuzzy": 0}), "#ebe2b9")
-        self.assertEqual(treemap.function_color(100), "#1f5f4b")
-        self.assertEqual(treemap.function_color(99), treemap.ramp(99))
+    def test_color_uses_only_retail_link_status(self):
+        self.assertEqual(treemap.unit_color({"status": "auto", "fuzzy": 100}), "#e4e4e1")
+        self.assertEqual(treemap.unit_color({"status": "linked"}), "#1f5f4b")
+        self.assertEqual(treemap.unit_color({"status": "unlinked"}), "#ebe2b9")
+        self.assertEqual(treemap.unit_color({"status": "fuzzy", "fuzzy": 100}), "#ebe2b9")
 
 
 class PrepareTests(unittest.TestCase):
@@ -93,10 +82,9 @@ class PrepareTests(unittest.TestCase):
         self.assertEqual(version["layouts"]["game"], [[2, 0, 0, 1000, 500]])
         self.assertEqual(version["units"][1]["function_map"], [[1, 0, 0, 1000, 500]])
         self.assertEqual(version["units"][1]["color"], "#1f5f4b")
-        self.assertEqual(version["units"][1]["funcs"][1][4], "#1f5f4b")
-        self.assertEqual(version["units"][2]["funcs"][0][4], "#c3d27e")
+        self.assertEqual(version["units"][2]["color"], "#ebe2b9")
         for before, after in zip(original["versions"][0]["units"], version["units"]):
-            self.assertEqual(before["funcs"], [function[:4] for function in after["funcs"]])
+            self.assertEqual([function[:3] for function in before["funcs"]], after["funcs"])
         prepared = copy.deepcopy(payload)
         treemap.prepare(payload)
         self.assertEqual(payload, prepared)

@@ -61,6 +61,7 @@ class Object:
             "extra_as_implicit": [],
             "extra_cflags": [],
             "extra_clang_flags": [],
+            "exclude_from_progress": False,
             "lib": None,
             "mw_version": None,
             "padding": None,
@@ -1713,6 +1714,8 @@ def generate_objdiff_config(
         "Wii/1.7": "mwcc_43_213",
     }
 
+    progress_exclusions: Set[str] = set()
+
     def add_unit(
         build_obj: BuildConfigUnit,
         module: BuildConfigModule,
@@ -1751,6 +1754,9 @@ def generate_objdiff_config(
         if obj.src_path is not None and file_is_asm(obj.src_path):
             objdiff_config["units"].append(unit_config)
             return
+
+        if obj.options["exclude_from_progress"]:
+            progress_exclusions.add(name)
 
         source_linked = source_linkage.get((module_id, obj_name))
         if source_linked is not None:
@@ -1859,8 +1865,16 @@ def generate_objdiff_config(
     report_project = config.report_project_path()
     report_units = []
     for unit in objdiff_config["units"]:
-        report_unit = {"name": unit["name"], "metadata": unit["metadata"]}
-        for key in ("target_path", "base_path"):
+        metadata = unit["metadata"].copy()
+        report_unit = {"name": unit["name"], "metadata": metadata}
+        excluded = unit["name"] in progress_exclusions
+        # Keep the retail extent of hand-written compiler output in the totals.
+        if excluded:
+            for key in ("complete", "reverse_fn_order", "source_path"):
+                metadata.pop(key, None)
+        elif config.non_matching and unit["base_path"] is not None:
+            metadata["complete"] = False
+        for key in ("target_path",) if excluded else ("target_path", "base_path"):
             if unit[key] is not None:
                 if is_windows():
                     # objdiff reads these as Unix paths, where "F:/..." is relative
@@ -2137,26 +2151,21 @@ def calculate_progress(config: ProjectConfig) -> None:
 
     def print_category(name: str, measures: Dict[str, Any]) -> None:
         total_code = measures.get("total_code", 0)
-        matched_code = measures.get("matched_code", 0)
-        matched_code_percent = measures.get("matched_code_percent", 0)
-        fuzzy_match_percent = measures.get("fuzzy_match_percent", 0)
+        complete_code = measures.get("complete_code", 0)
         total_data = measures.get("total_data", 0)
-        matched_data = measures.get("matched_data", 0)
-        matched_data_percent = measures.get("matched_data_percent", 0)
-        total_functions = measures.get("total_functions", 0)
-        matched_functions = measures.get("matched_functions", 0)
+        complete_data = measures.get("complete_data", 0)
         complete_code_percent = measures.get("complete_code_percent", 0)
         total_units = measures.get("total_units", 0)
         complete_units = measures.get("complete_units", 0)
 
         progress_print(
-            f"  {name}: {fuzzy_match_percent:.2f}% fuzzy, {matched_code_percent:.2f}% matched, {complete_code_percent:.2f}% linked ({complete_units} / {total_units} files)"
+            f"  {name}: {complete_code_percent:.2f}% of code linked from C/C++ ({complete_units} / {total_units} files)"
         )
         progress_print(
-            f"    Code: {matched_code} / {total_code} bytes ({matched_functions} / {total_functions} functions)"
+            f"    Code linked: {complete_code} / {total_code} bytes"
         )
         progress_print(
-            f"    Data: {matched_data} / {total_data} bytes ({matched_data_percent:.2f}%)"
+            f"    Data linked: {complete_data} / {total_data} bytes"
         )
 
     print_category("All", report_data["measures"])

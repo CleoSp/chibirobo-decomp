@@ -59,25 +59,17 @@ def unit_from_report(u: Dict[str, Any]) -> Dict[str, Any]:
     full = u["name"]
     module, _, path = full.partition("/")
     module = meta.get("module_name", module)
-    # An automatically split retail unit can have a compiled comparison source.
-    auto = bool(meta.get("auto_generated")) and not meta.get("source_path")
+    generated = bool(meta.get("auto_generated"))
+    source = meta.get("source_path") or ""
+    auto = generated and not source
     m = u.get("measures", {})
 
     code = num(m.get("total_code"))
-    fuzzy = float(m.get("fuzzy_match_percent", 0) or 0)
-    matched = num(m.get("matched_code"))
-    complete = bool(meta.get("complete", False))
-
-    if auto:
-        status = "auto"
-    elif complete:
-        status = "linked"
-    # a fully matched unit just hasn't been flipped to linked yet, so it stays
-    # in progress at the top of the shading
-    elif fuzzy > 0 or matched > 0:
-        status = "fuzzy"
-    else:
-        status = "named"
+    complete = (
+        not generated and meta.get("complete") is True
+        and source.lower().endswith((".c", ".cc", ".cp", ".cpp", ".cxx"))
+    )
+    status = "auto" if auto else "linked" if complete else "unlinked"
 
     if module != "main":
         group = "RELs"
@@ -92,14 +84,13 @@ def unit_from_report(u: Dict[str, Any]) -> Dict[str, Any]:
     ]
     fns = [f["name"] for f in u.get("functions", [])]
     placeholder = sum(1 for f in fns if PLACEHOLDER_FN.match(f))
-    # name, address, size, match % for the unit page. RELs have no real address,
+    # Name, address, and size for the unit page. RELs have no real address,
     # so fall back to the offset in the section
     funcs = []
     for f in u.get("functions", []):
         fm = f.get("metadata", {})
         addr = num(fm.get("virtual_address")) or num(f.get("address"))
-        pct = 0.0 if auto else float(f.get("fuzzy_match_percent", 0) or 0)
-        funcs.append([fm.get("demangled_name") or f["name"], addr, num(f.get("size")), pct])
+        funcs.append([fm.get("demangled_name") or f["name"], addr, num(f.get("size"))])
 
     return {
         "name": path or full,
@@ -109,12 +100,8 @@ def unit_from_report(u: Dict[str, Any]) -> Dict[str, Any]:
         "status": status,
         "code": code,
         "data": num(m.get("total_data")),
-        "fuzzy": 0 if auto else fuzzy,
-        "matched_code": 0 if auto else matched,
-        "matched_data": 0 if auto else num(m.get("matched_data")),
-        "complete": complete and not auto,
+        "complete": complete,
         "fns": num(m.get("total_functions")),
-        "fns_matched": 0 if auto else num(m.get("matched_functions")),
         "sections": sections,
         "fn_named": len(fns) - placeholder,
         "fn_placeholder": placeholder,
@@ -141,15 +128,11 @@ def units_from_config(cfg: Dict[str, Any]) -> List[Dict[str, Any]]:
                 "full": f"{module}/{path}",
                 "module": module,
                 "group": group,
-                "status": "auto" if auto else "named",
+                "status": "auto" if auto else "unlinked",
                 "code": num(u.get("code_size")),
                 "data": num(u.get("data_size")),
-                "fuzzy": 0,
-                "matched_code": 0,
-                "matched_data": 0,
                 "complete": False,
                 "fns": 0,
-                "fns_matched": 0,
                 "sections": [],
                 "fn_named": 0,
                 "fn_placeholder": 0,
