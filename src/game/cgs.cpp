@@ -326,7 +326,7 @@ static inline void SetFlatTransform(CGs* gs, CPrimitive* prim, f32 x, f32 y, f32
 		prim->SetScale(w / 2.0f, h / 2.0f, 1.0f);
 		prim->SetRot(rx, ry, rz);
 	}
-	if (gs->_29C) {
+	if (gs->mBillboardEnabled) {
 		prim->mBillboard  = 2;
 		prim->mBillboardZ = rz;
 	} else {
@@ -1070,7 +1070,7 @@ extern "C" void fn_8019A4E0(CGs* gs, s32 arg)
 	GXColor mat3     = { 0xFF, 0xFF, 0xFF, 0xFF };
 	fn_80199B98(gs, NULL, 3, ctrl3, amb3, mat3);
 
-	gs->_29C = 0;
+	gs->mBillboardEnabled = 0;
 	gs->mSprite.Init(0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f);
 	gs->mSprite.mTex = &gs->mTex;
 	gs->mLine.Init(0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f);
@@ -3399,7 +3399,7 @@ extern "C" void fn_801950C8(CBase* gs, u32 color, BOOL proportional, const char*
 		sCur->mSprite.SetRot(gs->mTextRot.x, gs->mTextRot.y, gs->mTextRot.z);
 		SetCenter(&sCur->mSprite, u, v, 0.0f);
 		SetColor(&sCur->mSprite, glyph.mColor);
-		SetBillboard(&sCur->mSprite, gs->_29C);
+		SetBillboard(&sCur->mSprite, gs->mBillboardEnabled);
 
 		if (sCur->mHasBg = glyph.mBgColor != 0) {
 			sCur->mBg.SetTrans(x + textWidth * 0.5f, y - lineHeight, z);
@@ -3407,7 +3407,7 @@ extern "C" void fn_801950C8(CBase* gs, u32 color, BOOL proportional, const char*
 			sCur->mBg.SetRot(gs->mTextRot.x, gs->mTextRot.y, gs->mTextRot.z);
 			SetCenter(&sCur->mBg, 2.0f * (offsX / advance) + 1.0f - textWidth / advance, v, 0.0f);
 			SetColor(&sCur->mBg, glyph.mBgColor);
-			SetBillboard(&sCur->mBg, gs->_29C);
+			SetBillboard(&sCur->mBg, gs->mBillboardEnabled);
 		}
 		curX += advance;
 		count++;
@@ -4907,7 +4907,7 @@ extern "C" void fn_801943FC(CBase* gs, u32 color, const char* text, f32 x, f32 y
 	f32 startX;
 	f32 curY;
 	f32 unit;
-	if (gs->_29C) {
+	if (gs->mBillboardEnabled) {
 		fn_80190E60(mtx, mtx);
 		startX = width * 0.5f;
 		curY   = 0.0f;

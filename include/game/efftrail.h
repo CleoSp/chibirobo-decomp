@@ -47,6 +47,8 @@ inline PlayerTrailState& GetPlayerTrailState()
 #endif
 }
 
+class CVec;
+extern "C" void DrawSpiralTrail(EffTrail* trail, const CVec& origin);
 extern "C" void fn_800940A4(EffTrail* trail, u32 frames);
 
 #endif

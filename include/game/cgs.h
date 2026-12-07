@@ -262,7 +262,7 @@ public:
 	CGsRenderMode* mCurRenderMode; // _290, mRenderMode unless someone set their own
 	CGsTevStage* mCurTevStage;     // _294
 	CGsChannel* mCurChannel;       // _298
-	BOOL _29C;                     // _29C, compared signed
+	BOOL mBillboardEnabled;        // _29C
 	CFont mFont;                   // _2A0
 	CTexObj mTex;                  // _3E0
 	CSprite mSprite;               // _4E0

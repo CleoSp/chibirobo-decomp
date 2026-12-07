@@ -160,14 +160,14 @@ extern "C" void fn_80024CA0(CPtcl* ptcl)
 	fn_80199AB0(gs, 0, 0);
 	fn_8019B56C(((CGs*)lbl_8025C400.mGs)->mCurRenderMode, 1, 4, 5, 15);
 	fn_8019B464(((CGs*)lbl_8025C400.mGs)->mCurRenderMode, 1, 3, 0);
-	((CGs*)lbl_8025C400.mGs)->_29C = 1;
+	((CGs*)lbl_8025C400.mGs)->mBillboardEnabled = 1;
 	for (s32 i = 0; i < ptcl->mCount; ++i) {
 		CPtclOne* one = ptcl->Get(i);
 		if (one->mActive != FALSE) {
 			one->Draw((CGs*)lbl_8025C400.mGs);
 		}
 	}
-	((CGs*)lbl_8025C400.mGs)->_29C = 0;
+	((CGs*)lbl_8025C400.mGs)->mBillboardEnabled = 0;
 }
 
 /**

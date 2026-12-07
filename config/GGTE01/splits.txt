@@ -448,6 +448,9 @@ game/cgschannelctor.cpp:
 game/fbmirrorex.cpp:
 	.text       start:0x8001BC34 end:0x8001BCFC
 
+game/scanmodeprompt.cpp:
+	.text       start:0x8001BCFC end:0x8001C2C4
+
 game/cpaddtor.cpp:
 	.text       start:0x8001C854 end:0x8001C89C
 
@@ -958,6 +961,9 @@ game/drsmenudtor.cpp:
 
 game/octamenureset.cpp:
 	.text       start:0x80093BD8 end:0x80093C14
+
+game/efftraildraw.cpp:
+	.text       start:0x80093C14 end:0x800940A4
 
 game/efftrail.cpp:
 	.text       start:0x800940A4 end:0x8009433C
