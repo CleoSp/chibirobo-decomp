@@ -12,7 +12,7 @@ extern "C" BOOL CARDSetFastMode(BOOL enable);
 extern "C" void* fn_8008A1C0(void* arg)
 {
 	MemcardJob* job = (MemcardJob*)arg;
-	fn_80089D3C(job->mCard, job->mChannel, job->mFile);
+	WriteMemoryCardSaveFile(job->mCard, job->mChannel, job->mFile);
 	return NULL;
 }
 

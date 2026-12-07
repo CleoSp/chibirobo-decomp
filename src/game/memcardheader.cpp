@@ -1,14 +1,7 @@
 #include "game/ccard.h"
 #include "game/memcard.h"
 
-static const s32 SAVE_COPY_COUNT = 2;
-static const s32 READING_SAVE    = 12;
-
-static inline BOOL ReadFailed(Memcard* card)
-{
-	card->mCard.Close();
-	return TRUE;
-}
+static const s32 READING_SAVE = 12;
 
 /**
  * @note Address: 0x80087190
@@ -16,37 +9,37 @@ static inline BOOL ReadFailed(Memcard* card)
  */
 BOOL Memcard::ReadSavePreview(SaveFile* file)
 {
-	mState         = READING_SAVE;
-	SaveData* save = &file->mData;
+	mState = READING_SAVE;
 	for (s32 copy = 0; copy < SAVE_COPY_COUNT; ++copy) {
-		mCard.Read(file, sizeof(SaveFile), copy * (s32)sizeof(SaveFile));
-		LogResult();
-		if (mCard.mResult != CARD_RESULT_READY)
-			return ReadFailed(this);
-		if (save->mHeader.mSignature != SAVE_SIGNATURE)
+		if (ReadSaveCopy(file, copy * (s32)sizeof(SaveFile)) != CARD_RESULT_READY) {
+			return AbortSaveFile(FALSE);
+		}
+		SaveData* save = &file->mData;
+		if (!save->HasValidSignature()) {
 			mCard.mResult = CARD_RESULT_FATAL_ERROR;
+		}
 		LogResult();
 		if (mCard.mResult != CARD_RESULT_READY) {
-			if (copy == SAVE_COPY_COUNT - 1)
-				return ReadFailed(this);
+			if (copy == SAVE_COPY_COUNT - 1) {
+				return AbortSaveFile(FALSE);
+			}
 			continue;
 		}
-		u32 checksum   = 0;
-		const u8* data = reinterpret_cast<const u8*>(save);
-		for (u32 i = 0; i < sizeof(SaveData); ++i)
-			checksum += *data++;
-		if (checksum != file->mChecksum)
+		u32 checksum = save->CalculateChecksum();
+		if (checksum != file->mChecksum) {
 			mCard.mResult = CARD_RESULT_FATAL_ERROR;
+		}
 		LogResult();
 		if (mCard.mResult != CARD_RESULT_READY) {
-			if (copy == SAVE_COPY_COUNT - 1)
-				return ReadFailed(this);
+			if (copy == SAVE_COPY_COUNT - 1) {
+				return AbortSaveFile(FALSE);
+			}
 			continue;
 		}
 		if (!IsValidSave(&save->mHeader)) {
 			if (copy == SAVE_COPY_COUNT - 1) {
 				mCard.mResult = CARD_RESULT_FATAL_ERROR;
-				return ReadFailed(this);
+				return AbortSaveFile(FALSE);
 			}
 			continue;
 		}

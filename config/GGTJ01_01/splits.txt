@@ -866,6 +866,9 @@ game/memcardscanjob.cpp:
 game/memcardread.cpp:
 	.text       start:0x8008B658 end:0x8008BB34
 
+game/memcardwritestate.cpp:
+	.text       start:0x8008BB34 end:0x8008BFB8
+
 game/memcardjob.cpp:
 	.text       start:0x8008BFB8 end:0x8008C10C
 

@@ -215,14 +215,16 @@ typedef char CEvtData_size_check[sizeof(CEvtData) == 0xC ? 1 : -1];
 // one of CEvt's three stacks
 class CStack {
 public:
-	void* _00; // _00
-	s32 _04;   // _04
-	s32 _08;   // _08
+	s32* mBuf;  // _00
+	s32 mCount; // _04
+	s32 mSize;  // _08
 	// _0C vtable
 
 	virtual ~CStack() { } // _08
 };
 typedef char CStack_size_check[sizeof(CStack) == 0x10 ? 1 : -1];
+
+extern "C" void AllocateWordBuffer(CStack* stack, s32 capacity);
 
 // The event value stack supplies the arguments for message formatting.
 struct MsgFormatArgs {

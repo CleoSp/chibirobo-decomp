@@ -341,14 +341,6 @@ static inline f32 gen_randLat(HSD_Generator* gen)
 	}
 }
 
-static inline f32 gen_randRadius(f32 radius)
-{
-	if (radius < 0.0F) {
-		return -radius;
-	}
-	return radius * HSD_Randf();
-}
-
 static inline BOOL gen_ref_DEC(void* o)
 {
 	BOOL ret;
@@ -667,12 +659,12 @@ f32 generateParticle(HSD_Generator* gen)
 	f32 speed;
 	f32 rx;
 	f32 ry;
-	f32 sa;
+	f32 theta;
 	f32 ca;
 	f32 se;
-	f32 step;
 	f32 cur;
-	f32 theta;
+	f32 step;
+	f32 sa;
 	f32 elev;
 	f32 r;
 
@@ -745,18 +737,21 @@ f32 generateParticle(HSD_Generator* gen)
 	}
 
 	if ((gen->type & 0xF) != 1 && speed > FLT_EPSILON) {
+		f32 ax;
+		f32 ay;
+
 		dir.x = gen->vel.x;
 		dir.y = gen->vel.y;
 		dir.z = gen->vel.z;
 		PSVECNormalize(&dir, &dir);
 
-		GEN_ANGLE(sa, dir.y, dir.z);
-		ca = gen_sinf(sa);
-		sa = gen_cosf(sa);
-		GEN_ANGLE(elev, dir.x, dir.y * ca + dir.z * sa);
-		se = gen_sinf(elev);
+		GEN_ANGLE(ax, dir.y, dir.z);
+		ca = gen_sinf(ax);
+		sa = gen_cosf(ax);
+		GEN_ANGLE(ay, dir.x, dir.y * ca + dir.z * sa);
+		se = gen_sinf(ay);
 		{
-			f32 ce  = gen_cosf(elev);
+			f32 ce  = gen_cosf(ay);
 			f32 nca = -ca;
 
 			rot[0][0] = ce;
@@ -788,21 +783,15 @@ f32 generateParticle(HSD_Generator* gen)
 		switch (gen->type & 0xF) {
 		case 0:
 		case 3:
-		case 4: {
-			f32 min = gen->aux.disc.minAngle;
-			f32 rnd = HSD_Randf();
-			cur     = (gen->aux.disc.maxAngle - min) / (f32)(s32)gen->count * rnd + min;
-			step    = (gen->aux.disc.maxAngle - min) / (f32)(s32)gen->count;
+		case 4:
+			cur  = (gen->aux.disc.maxAngle - gen->aux.disc.minAngle) / (f32)(s32)gen->count * HSD_Randf() + gen->aux.disc.minAngle;
+			step = (gen->aux.disc.maxAngle - gen->aux.disc.minAngle) / (f32)(s32)gen->count;
 			break;
-		}
 		case 6:
-		case 7: {
-			f32 min = gen->aux.cone.minAngle;
-			f32 rnd = HSD_Randf();
-			cur     = (gen->aux.cone.maxAngle - min) / (f32)(s32)gen->count * rnd + min;
-			step    = (gen->aux.cone.maxAngle - min) / (f32)(s32)gen->count;
+		case 7:
+			cur  = (gen->aux.cone.maxAngle - gen->aux.cone.minAngle) / (f32)(s32)gen->count * HSD_Randf() + gen->aux.cone.minAngle;
+			step = (gen->aux.cone.maxAngle - gen->aux.cone.minAngle) / (f32)(s32)gen->count;
 			break;
-		}
 		default:
 			cur  = 2.0 * (M_PI * HSD_Randf());
 			step = (2.0 * M_PI) / (f64)(s32)gen->count;
@@ -842,8 +831,7 @@ f32 generateParticle(HSD_Generator* gen)
 						theta = M_PI_2 - gen_atan2f(gen->aux.cone.height, sa) - gen->angle;
 					}
 				} else {
-					f32 min = gen->aux.cone.minAngle;
-					cur     = (gen->aux.cone.maxAngle - min) * HSD_Randf() + min;
+					cur = (gen->aux.cone.maxAngle - gen->aux.cone.minAngle) * HSD_Randf() + gen->aux.cone.minAngle;
 					if (__fabsf(sa) < FLT_MIN) {
 						if (gen->aux.cone.height >= 0.0F) {
 							theta = gen->angle;
@@ -860,9 +848,8 @@ f32 generateParticle(HSD_Generator* gen)
 					cur += step;
 					theta = M_PI_2 - gen->angle;
 				} else {
-					f32 min = gen->aux.disc.minAngle;
-					cur     = (gen->aux.disc.maxAngle - min) * HSD_Randf() + min;
-					theta   = M_PI_2 + gen->angle;
+					cur   = (gen->aux.disc.maxAngle - gen->aux.disc.minAngle) * HSD_Randf() + gen->aux.disc.minAngle;
+					theta = M_PI_2 + gen->angle;
 				}
 				break;
 			default:
@@ -870,9 +857,8 @@ f32 generateParticle(HSD_Generator* gen)
 					cur += step;
 					theta = r * -gen->angle;
 				} else {
-					f32 min = gen->aux.disc.minAngle;
-					cur     = (gen->aux.disc.maxAngle - min) * HSD_Randf() + min;
-					theta   = r * gen->angle;
+					cur   = (gen->aux.disc.maxAngle - gen->aux.disc.minAngle) * HSD_Randf() + gen->aux.disc.minAngle;
+					theta = r * gen->angle;
 				}
 				break;
 			}
@@ -1028,10 +1014,16 @@ f32 generateParticle(HSD_Generator* gen)
 			                   vec.y, vec.z, gen->size, gen->grav, gen->fric, 0, gen);
 			break;
 
-		case 8:
+		case 8: {
+			f32 rad;
 			r     = gen_randLat(gen);
 			theta = 2.0 * (M_PI * HSD_Randf());
-			sa    = gen_randRadius(gen->radius);
+			rad   = gen->radius;
+			if (rad < 0.0F) {
+				sa = -rad;
+			} else {
+				sa = rad * HSD_Randf();
+			}
 			vec.x = gen_sinf(r) * gen_cosf(theta);
 			vec.y = gen_sinf(r) * gen_sinf(theta);
 			vec.z = gen_cosf(r);
@@ -1051,6 +1043,7 @@ f32 generateParticle(HSD_Generator* gen)
 			psGenerateParticle(gen->linkNo, gen->bank, 0, gen->kind, gen->texGroup, gen->cmdList, gen->life, pos.x, pos.y, pos.z, vec.x,
 			                   vec.y, vec.z, gen->size, gen->grav, gen->fric, 0, gen);
 			break;
+		}
 
 		default:
 			if (lbl_8065BAB0 != NULL) {

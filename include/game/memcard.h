@@ -65,6 +65,22 @@ public:
 		if (mLog)
 			mCard.GetResultString(mCard.mResult);
 	}
+	s32 ReadSaveCopy(SaveFile* file, s32 offset)
+	{
+		mCard.Read(file, sizeof(SaveFile), offset);
+		LogResult();
+		return mCard.mResult;
+	}
+
+	// Close after an error without replacing the result the caller will report.
+	BOOL AbortSaveFile(BOOL unmount)
+	{
+		mCard.Close();
+		if (unmount)
+			mCard.Unmount();
+		return TRUE;
+	}
+
 	inline BOOL Probe(s32 channel)
 	{
 		s32 memorySize, sectorSize;
@@ -153,6 +169,41 @@ public:
 		}
 		return FALSE;
 	}
+	inline BOOL Unmount()
+	{
+		mState = 3;
+		mCard.UnmountEx();
+		LogResult();
+		return mCard.mResult != CARD_RESULT_READY;
+	}
+
+	inline BOOL WriteSaveFile()
+	{
+		mState         = 13;
+		s32 copy       = 0;
+		CARDStat* stat = &mStat;
+		for (; copy < SAVE_COPY_COUNT; ++copy) {
+			mCard.Write(mBuffer, sizeof(SaveFile), copy * (s32)sizeof(SaveFile));
+			LogResult();
+			if (mCard.mResult != CARD_RESULT_READY) {
+				return AbortSaveFile(TRUE);
+			}
+			if (copy == SAVE_COPY_COUNT - 1) {
+				CARDStat st;
+				mCard.GetStatus(&st);
+				if (!HasSaveFileLayout(st)) {
+					mState = 11;
+					mCard.SetStatus(stat);
+					LogResult();
+					if (mCard.mResult != CARD_RESULT_READY) {
+						return AbortSaveFile(TRUE);
+					}
+				}
+			}
+		}
+		return FALSE;
+	}
+
 	inline BOOL Close()
 	{
 		mState = 9;
@@ -174,7 +225,9 @@ BOOL ReadValidatedSaveIntoCardBuffer(Memcard* card);
 BOOL OpenOrCreateSaveFile(Memcard* card, char* name, BOOL create);
 BOOL fn_80088F20(Memcard* card, s32 channel);
 BOOL ReadMemoryCardPreviews(Memcard* card, s32 channel);
-BOOL fn_80089D3C(Memcard* card, s32 channel, s32 file);
+void CaptureGameSaveData(Memcard* card);
+void BuildSaveBanner(Memcard* card, s32 slot);
+BOOL WriteMemoryCardSaveFile(Memcard* card, s32 channel, s32 file);
 // "CHIBIROBO(%d...", a slot's file name
 extern const char gSaveFileNameFormat[];
 // the card jobs, each runs on the card thread and returns FALSE while one is still busy

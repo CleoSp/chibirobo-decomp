@@ -28,7 +28,7 @@ static inline void CopyVec(Vec& dst, const Vec& src)
  * @note Address: 0x800880EC
  * @note Size: 0x404
  */
-extern "C" void fn_800880EC(Memcard* card)
+extern "C" void CaptureGameSaveData(Memcard* card)
 {
 	card->mFile.mData.mHeader.mSignature = SAVE_SIGNATURE;
 	card->mFile.mData.mHeader.mVersion   = SAVE_VERSION;

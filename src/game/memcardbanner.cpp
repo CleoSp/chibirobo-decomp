@@ -34,7 +34,7 @@ static inline void* SaveTextureData(const CTexObj& texture)
  * @note Address: 0x800884F0
  * @note Size: 0x358
  */
-extern "C" void fn_800884F0(Memcard* card, s32 slot)
+extern "C" void BuildSaveBanner(Memcard* card, s32 slot)
 {
 	SaveBanner* data = &card->mFile.mBanner;
 #if defined(VERSION_JP)

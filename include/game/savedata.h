@@ -3,6 +3,9 @@
 
 #include "types.h"
 #include "game/savepreview.h"
+#if defined(_GAME_CCARD_H)
+#include <sdk/msl/c/cstddef>
+#endif
 
 // include a Vec header first, the sdk and hsd ones clash
 
@@ -30,6 +33,23 @@ struct SaveData {
 	f32 mCameraFov;         // _2CE4
 	s32 _2CE8;              // _2CE8
 	s32 _2CEC;              // _2CEC, XObjChr _158AC
+
+	bool HasValidSignature() const { return mHeader.mSignature == SAVE_SIGNATURE; }
+
+	void CalculateChecksum(u32& checksum) const
+	{
+		checksum       = 0;
+		const u8* data = reinterpret_cast<const u8*>(this);
+		for (u32 i = 0; i < sizeof(SaveData); ++i)
+			checksum += *data++;
+	}
+
+	u32 CalculateChecksum() const
+	{
+		u32 checksum;
+		CalculateChecksum(checksum);
+		return checksum;
+	}
 };
 STATIC_ASSERT(sizeof(SaveData) == 0x2CF0);
 
@@ -50,6 +70,38 @@ struct SaveFile {
 	u8 _4EF0[0x6000 - 0x4EF0]; // _4EF0
 };
 STATIC_ASSERT(sizeof(SaveFile) == 0x6000);
+
+enum {
+	SAVE_COPY_COUNT = 2,
+	SAVE_FILE_SIZE  = SAVE_COPY_COUNT * sizeof(SaveFile),
+};
+
+#if defined(_GAME_CCARD_H)
+// CARDStat describes the graphics and comments at the front of the first copy.
+static inline BOOL HasSaveFileLayout(const CARDStat& stat)
+{
+	if (stat.length != SAVE_FILE_SIZE)
+		return FALSE;
+	if (stat.bannerFormat != CARD_STAT_BANNER_RGB5A3)
+		return FALSE;
+	if (stat.iconAddr != offsetof(SaveBanner, mBanner))
+		return FALSE;
+	if (stat.iconFormat != CARD_STAT_ICON_RGB5A3)
+		return FALSE;
+	if (stat.iconSpeed != CARD_STAT_SPEED_SLOW)
+		return FALSE;
+	if (stat.commentAddr != offsetof(SaveBanner, mTitle))
+		return FALSE;
+	if (stat.offsetBanner != offsetof(SaveBanner, mBanner))
+		return FALSE;
+	if (stat.offsetIcon[0] != offsetof(SaveBanner, mIcon))
+		return FALSE;
+	if (stat.offsetData != offsetof(SaveFile, mChecksum))
+		return FALSE;
+	return TRUE;
+}
+
+#endif
 
 extern "C" s32 GetStageNum();
 

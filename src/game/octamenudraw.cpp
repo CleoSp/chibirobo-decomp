@@ -328,7 +328,7 @@ extern "C" void fn_80099224(OctaMenu* menu)
 
 			CFont font;
 			s32 glyphWidth;
-			CTexObj glyphTexture = *fn_8019E8F4(&font, glyph.mText, &glyphWidth);
+			CTexObj glyphTexture = *GetFontGlyphTexture(&font, glyph.mText, &glyphWidth);
 			const f32 wobble     = 2.0f * (f32)sin(glyph.mWobblePhase);
 			const f32 rotation   = -((10.0f * (f32)sin(0.7f * glyph.mRotationPhase)) * DEG2RAD);
 			const f32 glyphScale = 0.2f * (f32)sin(phasePi) + (f32)sin(phaseHalf);

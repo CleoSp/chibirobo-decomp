@@ -2857,7 +2857,7 @@ extern "C" f32 fn_801968BC(CGs* gs, const char* text, BOOL proportional, f32 siz
 			width[0] = 0.0f;
 			continue;
 		}
-		fn_8019E8F4(&font, glyph.mStr, &charWidth);
+		GetFontGlyphTexture(&font, glyph.mStr, &charWidth);
 		if (size > 0.0f) {
 			if (proportional) {
 				width[0] += charWidth * size / 24.0f;
@@ -2931,7 +2931,7 @@ extern "C" f32 fn_801968BC(CGs* gs, const char* text, BOOL proportional, f32 siz
     addi     r3, r1, 0x20
     addi     r4, r1, 0x14
     addi     r5, r1, 0x8
-    bl       fn_8019E8F4
+    bl       GetFontGlyphTexture
     lfs      f0, lbl_8065F5EC@sda21(r0)
     fcmpo    cr0, f30, f0
     ble      .L_80196A44
@@ -3575,7 +3575,7 @@ extern "C" void fn_801950C8(CBase* gs, u32 color, BOOL proportional, const char*
     addi     r3, r1, 0x34
     addi     r4, r1, 0x1c
     addi     r5, r1, 0x10
-    bl       fn_8019E8F4
+    bl       GetFontGlyphTexture
     lfs      f0, lbl_8065F5EC@sda21(r0)
     fcmpo    cr0, f30, f0
     ble      .L_80195358

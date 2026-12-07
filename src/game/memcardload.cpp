@@ -1,12 +1,7 @@
 #include "game/ccard.h"
 #include "game/memcard.h"
 
-static inline BOOL ReadFailed(Memcard* card)
-{
-	card->mCard.Close();
-	card->mCard.Unmount();
-	return TRUE;
-}
+static const s32 READING_SAVE = 12;
 
 /**
  * @note Address: 0x80087508
@@ -14,34 +9,32 @@ static inline BOOL ReadFailed(Memcard* card)
  */
 extern "C" BOOL ReadValidatedSaveIntoCardBuffer(Memcard* card)
 {
-	card->mState     = 12;
-	SaveHeader* save = &card->mFile.mData.mHeader;
-	for (s32 copy = 0; copy < 2; ++copy) {
-		card->mCard.Read(card->mBuffer, 0x6000, copy * 0x6000);
-		card->LogResult();
-		if (card->mCard.mResult != CARD_RESULT_READY)
-			return ReadFailed(card);
-		if (card->mFile.mData.mHeader.mSignature != SAVE_SIGNATURE) {
-			if (copy == 1) {
-				card->mCard.mResult = -128;
-				return ReadFailed(card);
+	card->mState = READING_SAVE;
+	// The second copy is for corrupt save data. A card I/O error ends the read.
+	for (s32 copy = 0; copy < SAVE_COPY_COUNT; ++copy) {
+		if (card->ReadSaveCopy(&card->mFile, copy * (s32)sizeof(SaveFile)) != CARD_RESULT_READY) {
+			return card->AbortSaveFile(TRUE);
+		}
+		SaveData* save = &card->mFile.mData;
+		if (!card->mFile.mData.HasValidSignature()) {
+			if (copy == SAVE_COPY_COUNT - 1) {
+				card->mCard.mResult = CARD_RESULT_FATAL_ERROR;
+				return card->AbortSaveFile(TRUE);
 			}
 			continue;
 		}
-		u32 checksum = 0;
-		for (u32 i = 0; i < sizeof(SaveData); ++i)
-			checksum += ((u8*)save)[i];
+		u32 checksum = save->CalculateChecksum();
 		if (checksum != card->mFile.mChecksum) {
-			if (copy == 1) {
-				card->mCard.mResult = -128;
-				return ReadFailed(card);
+			if (copy == SAVE_COPY_COUNT - 1) {
+				card->mCard.mResult = CARD_RESULT_FATAL_ERROR;
+				return card->AbortSaveFile(TRUE);
 			}
 			continue;
 		}
-		if (!IsValidSave(save)) {
-			if (copy == 1) {
-				card->mCard.mResult = -128;
-				return ReadFailed(card);
+		if (!IsValidSave(&save->mHeader)) {
+			if (copy == SAVE_COPY_COUNT - 1) {
+				card->mCard.mResult = CARD_RESULT_FATAL_ERROR;
+				return card->AbortSaveFile(TRUE);
 			}
 			continue;
 		}

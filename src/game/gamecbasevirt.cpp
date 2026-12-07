@@ -217,9 +217,9 @@ extern "C" void fn_80015534(CBase* base)
 	base->mLanguage = 0;
 #endif
 #if defined(VERSION_JP)
-	fn_8019EC40((CFont*)base->mFont);
+	reinterpret_cast<CFont*>(base->mFont)->Init();
 #else
-	fn_8019EC40((CFont*)base->mFont, lbl_8025C400.mLanguage != 6);
+	reinterpret_cast<CFont*>(base->mFont)->Init(lbl_8025C400.mLanguage != 6);
 #endif
 	((CPadEx*)base->mPad)->Init();
 	base->mLastRetrace   = 0;

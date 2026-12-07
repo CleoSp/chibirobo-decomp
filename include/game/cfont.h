@@ -19,6 +19,11 @@ public:
 	// _13C vtable
 
 	virtual ~CFont() { } // _08 (weak)
+#if defined(VERSION_JP)
+	void Init();
+#else
+	void Init(BOOL builtin);
+#endif
 };
 typedef char CFont_size_check[sizeof(CFont) == 0x140 ? 1 : -1];
 
@@ -32,14 +37,7 @@ inline bool IsSjisLead(u8 c)
 	return lead;
 }
 
-extern "C" {
-// the glyph texture for one character and how wide it is
-CTexObj* fn_8019E8F4(CFont* font, const char* str, s32* width);
-#if defined(VERSION_JP)
-void fn_8019EC40(CFont* font);
-#else
-void fn_8019EC40(CFont* font, BOOL builtin);
-#endif
-}
+// The glyph texture for one character and how wide it is.
+extern "C" CTexObj* GetFontGlyphTexture(CFont* font, const char* str, s32* width);
 
 #endif

@@ -44,7 +44,7 @@ public:
 	s32 ConvertPathToEntrynum(const char* path);
 	s32 CloseHandle(); // in ctpl.cpp
 
-	// inlined:
+private:
 	s32 Open();
 	s32 StartRead(BOOL fromAram);
 };

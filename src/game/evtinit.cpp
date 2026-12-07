@@ -1,9 +1,6 @@
 #include "game/evtqueue.h"
 #include "game/xobj.h"
 
-struct Unk80192214;
-extern "C" void fn_80192214(Unk80192214* stack, s32 capacity);
-
 static inline void ClearQueue()
 {
 	lbl_80369A3C.mRead = 0;
@@ -36,9 +33,9 @@ extern "C" void fn_8007F194(CEvt* evt, u8* context, void* owner)
 		ClearTimers();
 		fn_800929C4(&lbl_8036A0B0, 0);
 	}
-	fn_80192214((Unk80192214*)&evt->mReturnStack, 32);
-	fn_80192214((Unk80192214*)&evt->mFrameStack, 64);
-	fn_80192214((Unk80192214*)&evt->mValues, 128);
+	AllocateWordBuffer(reinterpret_cast<CStack*>(&evt->mReturnStack), 32);
+	AllocateWordBuffer(reinterpret_cast<CStack*>(&evt->mFrameStack), 64);
+	AllocateWordBuffer(reinterpret_cast<CStack*>(&evt->mValues), 128);
 	evt->mCameraMemento = NULL;
 	evt->mScript        = NULL;
 	evt->_18            = 0;
