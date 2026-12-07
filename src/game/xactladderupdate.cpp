@@ -18,7 +18,6 @@ void fn_800C7810(CJObj* object, s32 depth, s32* path, const Vec& position);
 void fn_800C9B74(HSD_JObj* joint, f32 angle);
 void fn_800C9C34(XObj* object);
 void fn_800C9D54(XActJump* action, f32 strength);
-Vec fn_800D5190(const XAction* action);
 void PSMTXRotRad(Mtx matrix, char axis, f32 angle);
 
 // Single-joint paths read by the retail ladder animations.
@@ -160,7 +159,7 @@ extern "C" void fn_800C7BC4(XActLadder* action, s32 anim, HSD_AObj* animation, u
 		if (anim != 0x87) {
 			if (action->mTarget != NULL) {
 				if (action->mTarget->mFloors[action->mTargetFloor].mId == 0) {
-					const Vec anchor = fn_800D5190(action);
+					const Vec anchor = GetTargetFloorPosition(action);
 					const f32 yaw    = (f32)atan2(anchor.x - player->mMoveTranslate.x, anchor.z - player->mMoveTranslate.z);
 					player->SetRotationY(PI + yaw, 0);
 				} else {

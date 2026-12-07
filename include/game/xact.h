@@ -46,6 +46,7 @@ STATIC_ASSERT(sizeof(XAction) == 0x2C);
 
 extern "C" void fn_800C5A7C(XAction* action, f32 angle);
 extern "C" BOOL IsPlayerActionMoveDirection(const XAction* action, s32 wanted);
+extern "C" Vec GetTargetFloorPosition(const XAction* action);
 
 // Object pose states driven by the lift animation controller.
 enum CarryMode {
