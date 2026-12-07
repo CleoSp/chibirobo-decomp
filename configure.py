@@ -995,7 +995,7 @@ config.libs = [
             Object(NonMatching, "game/xactliftfx.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(NonMatching, "game/params.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(Matching, "game/playerstats.cpp", cflags=with_hsd_headers(cflags_game)),
-            Object(NonMatching, "game/paramsinit.cpp", cflags=with_hsd_headers(cflags_game)),
+            Object(Matching, "game/paramsinit.cpp", cflags=with_hsd_headers(cflags_game)),
             Object(Matching, "game/inventory.cpp"),
             Object(NonMatching, "game/inventoryadd.cpp"),
             Object(NonMatching, "game/infoscrnpoint.cpp", cflags=with_hsd_headers(cflags_game)),
