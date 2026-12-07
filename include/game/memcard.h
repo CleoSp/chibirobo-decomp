@@ -57,6 +57,8 @@ public:
 	virtual ~Memcard(); // _08
 
 #if defined(_GAME_CCARD_H)
+	BOOL ReadSavePreview(struct SaveFile* file);
+
 	// todo: cleanup, every card job inlines these
 	inline void LogResult()
 	{
@@ -168,7 +170,6 @@ STATIC_ASSERT(sizeof(Memcard) == 0x16A24);
 
 extern "C" {
 // the card steps, TRUE when one failed. mCard.mResult says why
-BOOL fn_80087190(Memcard* card, struct SaveFile* file);
 BOOL ReadValidatedSaveIntoCardBuffer(Memcard* card);
 BOOL OpenOrCreateSaveFile(Memcard* card, char* name, BOOL create);
 BOOL fn_80088F20(Memcard* card, s32 channel);

@@ -12,21 +12,15 @@ extern "C" void fn_80103EC0(XObjSpiderBoss* spider)
 		return;
 	}
 	if (flags & 0x40000000) {
-		spider->mStep      = 0;
-		spider->mTimer     = 0;
-		spider->mPrevState = spider->mState;
-		spider->mState     = 4;
+		spider->SetState(4);
 		spider->mAreaPos.x = -200.0f;
 		spider->mAreaPos.y = 0.0f;
 		spider->mAreaPos.z = -200.0f;
 		spider->mAreaWidth = 400.0f;
 		spider->mAreaDepth = 400.0f;
 	} else {
-		spider->mStep      = 0;
-		spider->mTimer     = 0;
-		spider->mPrevState = spider->mState;
-		spider->mState     = 3;
-		spider->mStep      = 100;
+		spider->SetState(3);
+		spider->mStep = 100;
 	}
 	spider->mSpiderStatus.mFlags &= ~0x8000U;
 }
