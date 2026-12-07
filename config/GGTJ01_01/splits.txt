@@ -193,6 +193,7 @@ game/gamefbmirror.cpp:
 
 game/gamefbmirrorcam.cpp:
 	.text       start:0x80014D4C end:0x80015184
+	.sdata2     start:0x806362AC end:0x806362C0
 
 game/gamecbasevirt.cpp:
 	.text       start:0x80015184 end:0x800155C8
@@ -913,6 +914,7 @@ game/xobjupdate.cpp:
 
 game/xobjmaterial.cpp:
 	.text       start:0x80092FB8 end:0x80093680
+	.sbss2      start:0x8063A278 end:0x8063A298
 
 game/xobjtoon.cpp:
 	.text       start:0x80093680 end:0x80093A3C
@@ -1443,6 +1445,7 @@ game/playerstats.cpp:
 
 game/paramsinit.cpp:
 	.text       start:0x800DEF78 end:0x800DF070
+	.sdata2     start:0x80637C80 end:0x80637C88
 
 game/xobjsounddtor.cpp:
 	.text       start:0x800DF070 end:0x800DF0D0
@@ -1452,6 +1455,7 @@ game/xobjsoundsfx.cpp:
 
 game/xobjsound.cpp:
 	.text       start:0x800DF180 end:0x800DF2E4
+	.sdata2     start:0x80637CA0 end:0x80637CB8
 
 game/xobjfreedtor.cpp:
 	.text       start:0x800DF2E4 end:0x800DF344
@@ -2133,6 +2137,7 @@ game/cinterpolationeaseout.cpp:
 
 game/ccameraactionareaex.cpp:
 	.text       start:0x80136F64 end:0x80139CD4
+	.sdata2     start:0x80638BA8 end:0x80638BF4
 
 game/ccameraactionareaexinit.cpp:
 	.text       start:0x80139CD4 end:0x80139D40
