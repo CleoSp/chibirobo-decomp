@@ -930,12 +930,14 @@ game/xobjcameradtor.cpp:
 
 game/xobjcamera.cpp:
 	.text       start:0x80094978 end:0x80094BB4
+	.sdata2     start:0x80637528 end:0x80637548
 
 game/xobjlightdtor.cpp:
 	.text       start:0x80094BB4 end:0x80094C30
 
 game/xobjlight.cpp:
 	.text       start:0x80094C30 end:0x80094F2C
+	.sdata2     start:0x80637560 end:0x80637570
 
 game/xobjmapdtor.cpp:
 	.text       start:0x80094F2C end:0x80094FC0
@@ -948,6 +950,8 @@ game/xobjmapcolor.cpp:
 
 game/xobjmap.cpp:
 	.text       start:0x80095494 end:0x80095974
+	.sdata2     start:0x80637590 end:0x806375A0
+	.sbss2      start:0x8063A298 end:0x8063A2A0
 
 game/drsmenudtor.cpp:
 	.text       start:0x80095974 end:0x800959D0
