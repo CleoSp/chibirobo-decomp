@@ -41,31 +41,46 @@ def embedded_data(page):
 
 
 class RenderTests(unittest.TestCase):
-    def test_comparison_source_places_automatically_split_unit_in_its_library(self):
+    def test_automatically_split_unit_counts_only_with_comparison_source(self):
         report_unit = {
             "name": "main/auto_03_800AA070_text",
             "metadata": {"auto_generated": True},
-            "measures": {"total_code": "16", "matched_code": "16", "fuzzy_match_percent": 100},
-            "functions": [{"name": "partial", "size": "12", "fuzzy_match_percent": 100}],
+            "measures": {
+                "total_code": "16",
+                "fuzzy_match_percent": 75,
+                "matched_code": "4",
+                "matched_data": "2",
+                "total_functions": 2,
+                "matched_functions": 1,
+            },
+            "functions": [{"name": "partial", "size": "12", "fuzzy_match_percent": 66}],
         }
+
         unmapped = treemap.unit_from_report(report_unit)
         self.assertEqual((unmapped["group"], unmapped["status"]), ("unmapped DOL", "auto"))
         self.assertEqual(unmapped["code"], 16)
-        self.assertIsNone(unmapped["code_match"])
+        self.assertEqual(unmapped["fuzzy"], 0)
+        self.assertEqual(unmapped["matched_code"], 0)
+        self.assertEqual(unmapped["funcs"][0][3], 0)
 
         report_unit["metadata"].update(source_path="src/game/player.cpp", complete=False)
         recovered = treemap.unit_from_report(report_unit)
-        self.assertEqual((recovered["group"], recovered["status"]), ("game", "unlinked"))
-        self.assertEqual(recovered["code_match"], 100)
-        self.assertEqual(recovered["funcs"], [["partial", 0, 12, 100]])
+        self.assertEqual((recovered["group"], recovered["status"]), ("game", "fuzzy"))
+        self.assertEqual(recovered["code"], 16)
+        self.assertEqual(recovered["fuzzy"], 75)
+        self.assertEqual(recovered["matched_code"], 4)
+        self.assertEqual(recovered["matched_data"], 2)
+        self.assertEqual(recovered["fns_matched"], 1)
+        self.assertEqual(recovered["funcs"][0][3], 66)
         self.assertFalse(recovered["complete"])
 
-    def test_unlinked_code_and_data_receive_no_progress_credit(self):
+    def test_unlinked_and_excluded_units_do_not_get_linked_or_fake_match_credit(self):
         source = payload()
         report_unit = {
             "name": "main/exact_comparison",
             "measures": {"total_code": "8", "matched_code": "8", "total_data": "8",
-                         "matched_data": "8", "fuzzy_match_percent": 100},
+                         "matched_data": "8", "fuzzy_match_percent": 100,
+                         "total_functions": 1, "matched_functions": 1},
             "functions": [
                 {"name": "exact", "size": "8", "fuzzy_match_percent": 100},
             ],
@@ -87,14 +102,40 @@ class RenderTests(unittest.TestCase):
         source["versions"][1]["units"] = units
         self.assertEqual(progress.percentages(source), {"linked": 20.0, "data": 20.0})
         rendered = embedded_data(treemap.render_page(source))["versions"][1]["units"]
-        self.assertEqual(rendered[0]["funcs"], [["exact", 0, 8, 100]])
-        self.assertEqual(rendered[0]["code_match"], 100)
+        # Unlinked C/C++ exact match stays in the matched/fuzzy ramp (r2), not linked dark green.
+        self.assertEqual(rendered[0]["status"], "fuzzy")
+        self.assertEqual(rendered[0]["fuzzy"], 100)
         self.assertEqual(rendered[0]["matched_code"], 8)
-        for excluded in rendered[1:3]:
-            self.assertIsNone(excluded["code_match"])
-            self.assertEqual(excluded["matched_code"], 0)
-            self.assertEqual(excluded["funcs"], [["exact", 0, 8]])
+        self.assertEqual(rendered[0]["color"], treemap_layout.PALETTE["r2"])
+        self.assertEqual(rendered[-1]["color"], treemap_layout.PALETTE["linked"])
         self.assertNotEqual(rendered[0]["color"], rendered[-1]["color"])
+        # Excluded (no source_path) and assembly (.s) units get no match or fuzzy credit.
+        for excluded in rendered[1:3]:
+            self.assertEqual(excluded["status"], "named")
+            self.assertEqual(excluded["fuzzy"], 0)
+            self.assertEqual(excluded["matched_code"], 0)
+            self.assertEqual(excluded["matched_data"], 0)
+            self.assertEqual(excluded["fns_matched"], 0)
+            self.assertEqual(excluded["color"], treemap_layout.PALETTE["r0"])
+            self.assertEqual(excluded["funcs"][0][3], 0)
+            self.assertEqual(excluded["funcs"][0][4], treemap_layout.PALETTE["r0"])
+
+    def test_near_match_stays_below_100_in_function_map(self):
+        source = payload()
+        unit = treemap.unit_from_report({
+            "name": "main/near_match",
+            "metadata": {"source_path": "src/game/near_match.cpp", "complete": False},
+            "measures": {"total_code": "8", "total_functions": 2, "matched_functions": 1},
+            "functions": [
+                {"name": "near", "size": "4", "fuzzy_match_percent": 99.997},
+                {"name": "exact", "size": "4", "fuzzy_match_percent": 100},
+            ],
+        })
+        source["versions"][1]["units"].append(unit)
+        rendered = embedded_data(treemap.render_page(source))["versions"][1]["units"][-1]
+        near, exact = rendered["funcs"]
+        self.assertLess(near[3], 100)
+        self.assertNotEqual(near[4], exact[4])
 
     def test_readme_rectangles_match_embedded_usa_map(self):
         source = payload()
@@ -160,7 +201,7 @@ class RenderTests(unittest.TestCase):
     def test_local_stamp_tracks_function_changes(self):
         before = payload()
         after = copy.deepcopy(before)
-        after["versions"][1]["units"][1]["funcs"][0][0] = "renamed"
+        after["versions"][1]["units"][1]["funcs"][0][3] = 50
         treemap.render_page(before)
         treemap.render_page(after)
         self.assertNotEqual(before["stamp"], after["stamp"])

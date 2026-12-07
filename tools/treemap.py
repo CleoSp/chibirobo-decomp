@@ -67,8 +67,23 @@ def unit_from_report(u: Dict[str, Any]) -> Dict[str, Any]:
     code = num(m.get("total_code"))
     cpp_source = source.lower().endswith((".c", ".cc", ".cp", ".cpp", ".cxx"))
     complete = not generated and meta.get("complete") is True and cpp_source
-    code_match = m.get("fuzzy_match_percent") if cpp_source and code else None
-    status = "auto" if auto else "linked" if complete else "unlinked"
+    # Only genuine C/C++ sources (not excluded fake matches, assembly, or
+    # unmapped splits) receive objdiff match or fuzzy progress credit.
+    fuzzy = float(m.get("fuzzy_match_percent", 0) or 0) if cpp_source else 0.0
+    matched = num(m.get("matched_code")) if cpp_source else 0
+    matched_data = num(m.get("matched_data")) if cpp_source else 0
+    fns_matched = num(m.get("matched_functions")) if cpp_source else 0
+
+    if auto:
+        status = "auto"
+    elif complete:
+        status = "linked"
+    # a fully matched unit just hasn't been flipped to linked yet, so it stays
+    # in progress at the top of the shading
+    elif fuzzy > 0 or matched > 0:
+        status = "fuzzy"
+    else:
+        status = "named"
 
     if module != "main":
         group = "RELs"
@@ -83,17 +98,14 @@ def unit_from_report(u: Dict[str, Any]) -> Dict[str, Any]:
     ]
     fns = [f["name"] for f in u.get("functions", [])]
     placeholder = sum(1 for f in fns if PLACEHOLDER_FN.match(f))
-    # Functions carry comparison scores only when the report has a C/C++ source.
-    # RELs have no real address,
+    # name, address, size, match % for the unit page. RELs have no real address,
     # so fall back to the offset in the section
     funcs = []
     for f in u.get("functions", []):
         fm = f.get("metadata", {})
         addr = num(fm.get("virtual_address")) or num(f.get("address"))
-        function = [fm.get("demangled_name") or f["name"], addr, num(f.get("size"))]
-        if code_match is not None:
-            function.append(f.get("fuzzy_match_percent"))
-        funcs.append(function)
+        pct = float(f.get("fuzzy_match_percent", 0) or 0) if cpp_source else 0.0
+        funcs.append([fm.get("demangled_name") or f["name"], addr, num(f.get("size")), pct])
 
     return {
         "name": path or full,
@@ -102,11 +114,13 @@ def unit_from_report(u: Dict[str, Any]) -> Dict[str, Any]:
         "group": group,
         "status": status,
         "code": code,
-        "code_match": code_match,
-        "matched_code": num(m.get("matched_code")) if code_match is not None else 0,
         "data": num(m.get("total_data")),
+        "fuzzy": 0 if auto else fuzzy,
+        "matched_code": 0 if auto else matched,
+        "matched_data": 0 if auto else matched_data,
         "complete": complete,
         "fns": num(m.get("total_functions")),
+        "fns_matched": 0 if auto else fns_matched,
         "sections": sections,
         "fn_named": len(fns) - placeholder,
         "fn_placeholder": placeholder,
@@ -133,11 +147,15 @@ def units_from_config(cfg: Dict[str, Any]) -> List[Dict[str, Any]]:
                 "full": f"{module}/{path}",
                 "module": module,
                 "group": group,
-                "status": "auto" if auto else "unlinked",
+                "status": "auto" if auto else "named",
                 "code": num(u.get("code_size")),
                 "data": num(u.get("data_size")),
+                "fuzzy": 0,
+                "matched_code": 0,
+                "matched_data": 0,
                 "complete": False,
                 "fns": 0,
+                "fns_matched": 0,
                 "sections": [],
                 "fn_named": 0,
                 "fn_placeholder": 0,

@@ -89,7 +89,7 @@ def svg(payload):
     border = " ".join(f'{key}="{value}"' for key, value in treemap.RECT_ATTRIBUTES.items())
     parts = [f'<svg xmlns="http://www.w3.org/2000/svg" {attrs} role="img" aria-labelledby="title desc">',
              '<title id="title">Chibi-Robo! US decompilation treemap</title>',
-             '<desc id="desc">Units sized by code bytes and colored by retail link status.</desc>']
+             '<desc id="desc">Units sized by code bytes and colored by progress.</desc>']
     for index, x, y, width, height in treemap_layout.layout([u["code"] for u in units]):
         unit = units[index]
         parts.append(f'<rect x="{x}" y="{y}" width="{width}" height="{height}" fill="{treemap_layout.unit_color(unit)}" {border}><title>{escape(unit["full"])}</title></rect>')

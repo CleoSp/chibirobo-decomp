@@ -162,13 +162,14 @@ footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5
 <script>
 const DATA = /*__DATA__*/null;
 
-// Byte buckets use the same retail link status as the map.
+// byte buckets for the bars, most done first. colors walk the same ramp as the map
 const BUCKET = {
-  linked: { label: "linked", color: "var(--linked)" },
-  unlinked: { label: "unlinked", color: "var(--unlinked)" },
-  auto: { label: "unnamed", color: "var(--unnamed)" },
+  linked: { label: "linked", color: "var(--linked)", tip: "in units that link from our C/C++ source" },
+  matched: { label: "matched", color: "var(--r2)", tip: "matched by objdiff in units awaiting source linkage" },
+  fuzzy: { label: "fuzzy", color: "var(--r1)", tip: "close but not exact, weighted by match %" },
+  named: { label: "named", color: "var(--r0)", tip: "in named units, nothing matched yet" },
+  auto: { label: "unnamed", color: "var(--unnamed)", tip: "in auto split chunks nobody has mapped" },
 };
-const bucketKeys = Object.keys(BUCKET);
 
 // one entry per built version, V is the one on screen
 const byVersion = new Map(DATA.versions.map(v => [v.version, v]));
@@ -196,18 +197,25 @@ const pct = (a, b) => dec(b ? 100 * a / b : 0) + "%";
 const hex = n => n.toString(16).toUpperCase().padStart(8, "0");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const total = (us, k) => us.reduce((s, u) => s + u[k], 0);
+const isNamed = u => u.status !== "auto";
 const inCategory = u => category === "all" || u.group === category;
 const baseName = u => u.name.split("/").pop();
 const isRel = u => u.module !== "main";
 const addrOf = (u, a) => isRel(u) ? "+" + a.toString(16).toUpperCase() : hex(a);
 const canOpen = u => u.funcs && u.funcs.length > 0;
 
+// splits bytes into the buckets so they add up to the total, a linked unit
+// counts fully as linked, fuzzy only counts what's past the exact matches
 function breakdown(us, key) {
-  const b = { linked: 0, unlinked: 0, auto: 0 };
+  const b = { linked: 0, matched: 0, fuzzy: 0, named: 0, auto: 0 };
   for (const u of us) {
-    if (u.status === "auto") b.auto += u[key];
-    else if (u.status === "linked") b.linked += u[key];
-    else b.unlinked += u[key];
+    const n = u[key];
+    if (!n) continue;
+    if (u.status === "auto") { b.auto += n; continue; }
+    if (u.complete) { b.linked += n; continue; }
+    const m = Math.min(n, key === "code" ? u.matched_code : u.matched_data);
+    const f = key === "code" ? Math.max(0, Math.min(n, n * u.fuzzy / 100) - m) : 0;
+    b.matched += m; b.fuzzy += f; b.named += n - m - f;
   }
   return b;
 }
@@ -224,8 +232,11 @@ function parseFilter(q) {
     }
     if (["auto", "unmapped", "unnamed"].includes(t)) return u => u.status === "auto";
     if (["linked", "complete", "done"].includes(t)) return u => u.status === "linked";
-    if (t === "matched") return u => Number.isFinite(u.code_match) && u.matched_code === u.code;
-    if (["unlinked", "named", "progress", "wip"].includes(t)) return u => u.status !== "auto" && u.status !== "linked";
+    if (t === "matched") return u => u.status !== "auto" && u.code > 0 && u.matched_code >= u.code;
+    // anything named but not linked yet
+    if (["unlinked", "named", "progress", "wip"].includes(t)) return u => u.status === "named" || u.status === "fuzzy";
+    if (["fuzzy", "partial", "started"].includes(t)) return u => u.status === "fuzzy";
+    if (t === "untouched") return u => u.status === "named";
     return u => u.full.toLowerCase().includes(t);
   });
   return u => tests.every(f => f(u));
@@ -233,17 +244,26 @@ function parseFilter(q) {
 
 const swatch = c => `<i class="sw" style="background:${c}"></i>`;
 
-function barHtml(b, of) {
-  return bucketKeys.filter(k => b[k]).map(k =>
-    `<div style="width:${100 * b[k] / of}%;background:${BUCKET[k].color}" title="${pct(b[k], of)} ${BUCKET[k].label} (${size(b[k])})"></div>`
-  ).join("");
+// a bar from bucket sizes, used by the header, the hover card and the function list
+function barHtml(b, of, keys) {
+  return keys.map(k => b[k] ? `<div style="width:${100 * b[k] / of}%;background:${BUCKET[k].color}"></div>` : "").join("");
 }
 
-function bars(id, statsId, b, of) {
-  document.getElementById(id).innerHTML = barHtml(b, of);
-  document.getElementById(statsId).innerHTML = bucketKeys.filter(k => b[k]).map(k =>
-    `<span title="${size(b[k])}">${swatch(BUCKET[k].color)}${BUCKET[k].label} <b>${pct(b[k], of)}</b></span>`
-  ).join("");
+function bars(id, statsId, b, of, keys) {
+  const el = document.getElementById(id);
+  el.innerHTML = barHtml(b, of, keys);
+  [...el.children].forEach((d, i) => {
+    const k = keys.filter(k => b[k])[i];
+    d.title = `${pct(b[k], of)} ${BUCKET[k].label} (${size(b[k])}), ${BUCKET[k].tip}`;
+  });
+  // legend stacks, each label is everything up to and including its bucket,
+  // so fuzzy reads as matched plus fuzzy. unnamed is a different axis (nobody
+  // mapped it), so it stays on its own. the hover title keeps the bucket alone
+  let run = 0;
+  document.getElementById(statsId).innerHTML = keys.filter(k => b[k]).map(k => {
+    const shown = k === "auto" ? b[k] : (run += b[k]);
+    return `<span title="${size(b[k])} in this bucket, ${BUCKET[k].tip}">${swatch(BUCKET[k].color)}${BUCKET[k].label} <b>${pct(shown, of)}</b></span>`;
+  }).join("");
 }
 
 // sums the open unit when there is one, otherwise the whole dropdown pick
@@ -251,23 +271,20 @@ function renderHeader() {
   const us = openUnit ? [openUnit] : units.filter(inCategory);
   const code = total(us, "code"), data = total(us, "data");
   const bc = breakdown(us, "code"), bd = breakdown(us, "data");
-  const linkedCode = `${pct(bc.linked, code)} linked from C/C++`;
-  const compared = openUnit ? [] : us.filter(u => Number.isFinite(u.code_match));
-  const headline = compared.length
-    ? `${pct(total(compared, "matched_code"), code)} exact code match · ${linkedCode}`
-    : linkedCode;
+  const done = pct(bc.linked, code);
   const who = openUnit ? baseName(openUnit) : category === "all" ? "" : category;
-  document.getElementById("headline").textContent = who ? `${who}: ${headline}` : headline;
-  const linked = us.filter(u => u.status === "linked");
+  document.getElementById("headline").textContent = who ? `${who}: ${done} linked from C/C++` : `${done} linked from C/C++`;
+  const linkedN = us.filter(u => u.status === "linked").length;
   const fnN = total(us, "fn_named"), fnAll = fnN + total(us, "fn_placeholder");
+  const fnM = total(us.filter(isNamed), "fns_matched");
   document.getElementById("units-fact").innerHTML =
-    `<b>${fmt(linked.length)}</b> of ${fmt(us.length)} units linked <span class="meta">${pct(linked.length, us.length)}</span>`;
+    `<b>${fmt(linkedN)}</b> of ${fmt(us.length)} link from C/C++ <span class="meta">${pct(linkedN, us.length)}</span>`;
   document.getElementById("fns-fact").innerHTML =
-    `<b>${fmt(total(linked, "fns"))}</b> of ${fmt(total(us, "fns"))} functions linked, <b>${fmt(fnN)}</b> of ${fmt(fnAll)} have names`;
+    `<b>${fmt(fnM)}</b> of ${fmt(total(us, "fns"))} match in objdiff, <b>${fmt(fnN)}</b> of ${fmt(fnAll)} have names`;
   document.getElementById("code-size").textContent = size(code);
   document.getElementById("data-size").textContent = size(data);
-  bars("code-bar", "code-stats", bc, code);
-  bars("data-bar", "data-stats", bd, data);
+  bars("code-bar", "code-stats", bc, code, ["linked", "matched", "fuzzy", "named", "auto"]);
+  bars("data-bar", "data-stats", bd, data, ["linked", "matched", "named", "auto"]);
 }
 
 function renderCategories() {
@@ -283,6 +300,8 @@ function renderCategories() {
   sel.value = category;
   sel.onchange = () => { category = sel.value; saveState(); render(); };
 }
+
+const fnPct = p => dec(p) + "%";
 
 function drawMap(map, items, boxes, paint) {
   map.innerHTML = "";
@@ -328,11 +347,10 @@ function render() {
 
 function unitState(u) {
   if (u.status === "auto") return "Not split into a source file yet";
-  return u.status === "linked" ? "Linked from C/C++ in the retail build" : "Retail link pending";
-}
-
-function matchLabel(percent) {
-  return Number.isFinite(percent) ? `${dec(percent)}% C/C++ match` : "";
+  if (u.status === "linked") return "Linked";
+  if (u.code && u.matched_code >= u.code) return "All code matches in objdiff";
+  if (!u.fuzzy) return "Not started";
+  return `${fnPct(u.fuzzy)} match`;
 }
 
 function renderUnit(u) {
@@ -340,19 +358,19 @@ function renderUnit(u) {
   const head = document.getElementById("unit-head");
   head.hidden = false;
   document.getElementById("foot-note").textContent = "Boxes sized by function bytes, in report order. Esc goes back.";
-  const fns = u.funcs.map(([name, addr, sz, match]) => ({ name, addr, sz, match }));
-  const status = [unitState(u), matchLabel(u.code_match)].filter(Boolean).join(" · ");
+  const fns = u.funcs.map(([name, addr, sz, p, color], i) => ({ i, name, addr, sz, p, color }));
+  const done = fns.filter(f => f.p >= 100).length;
   const rel = isRel(u) ? `, ${esc(u.module)}.rel` : "";
   head.innerHTML =
     `<h2><button class="linkish" id="back">Units</button> <span class="crumb">/</span> ${esc(u.name)}</h2>` +
-    `<div class="meta">${esc(status)}. ${fmt(fns.length)} functions, ${size(u.code)} code, ${esc(u.group)}${rel}</div>`;
+    `<div class="meta">${esc(unitState(u))}. ${fmt(done)} of ${fmt(fns.length)} functions match in objdiff, ${size(u.code)} code, ${esc(u.group)}${rel}</div>`;
   document.getElementById("back").onclick = closeUnit;
 
   const map = document.getElementById("map");
   map.className = "";
   drawMap(map, fns, u.function_map, (el, f) => {
-    el.setAttribute("fill", u.color);
-    if (u.status === "linked") el.classList.add("done");
+    el.setAttribute("fill", f.color);
+    if (f.p >= 100) el.classList.add("done");
     el._fn = f;
   });
 }
@@ -400,24 +418,24 @@ function unitCard(u) {
     const text = u.sections.find(s => s[0] === ".text");
     if (text) rows.push(["Address", `${addrOf(u, text[1])} to ${addrOf(u, text[1] + text[2])}`]);
   } else {
-    if (u.fns) rows.push(["Functions", fmt(u.fns)]);
+    if (u.fns) rows.push(["Functions", `${fmt(u.fns_matched)} of ${fmt(u.fns)} match in objdiff`]);
     if (fns) rows.push(["Names", `${fmt(u.fn_named)} of ${fmt(fns)} named`]);
   }
-  if (Number.isFinite(u.code_match)) rows.push(["Code", matchLabel(u.code_match)]);
   rows.push(["Library", esc(u.group) + (isRel(u) ? `, ${esc(u.module)}.rel` : "")]);
   const b = breakdown([u], "code");
   return `<div class="t">${esc(baseName(u))}</div>` +
     (u.name !== baseName(u) ? `<div class="p">${esc(u.name)}</div>` : "") +
-    `<div class="bar">${barHtml(b, u.code)}</div>` +
+    `<div class="bar">${barHtml(b, u.code, ["linked", "matched", "fuzzy", "named", "auto"])}</div>` +
     `<div class="st"><b>${esc(unitState(u))}</b><span class="meta">${size(u.code)}</span></div>` +
     `<dl>${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>` +
     (canOpen(u) ? `<div class="hint">Click to see its functions</div>` : "");
 }
 
 function fnCard(f) {
-  const status = [unitState(openUnit), matchLabel(f.match)].filter(Boolean).join(" · ");
+  const state = f.p >= 100 ? "Matched in objdiff" : f.p ? `${fnPct(f.p)} match` : "Not started";
   return `<div class="t">${esc(f.name)}</div>` +
-    `<div class="st"><b>${esc(status)}</b><span class="meta">${size(f.sz)}</span></div>` +
+    `<div class="bar">${f.p ? `<div style="width:${f.p}%;background:${f.color}"></div>` : ""}</div>` +
+    `<div class="st"><b>${state}</b><span class="meta">${size(f.sz)}</span></div>` +
     `<dl><dt>Address</dt><dd>${addrOf(openUnit, f.addr)}</dd></dl>`;
 }
 
