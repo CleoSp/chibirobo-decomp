@@ -8,7 +8,7 @@ extern "C" void PSMTXRotRad(Mtx matrix, char axis, f32 angle);
  * @note Size: 0x39C
  */
 // Finds the point used to aim a jump or a rope movement at the target floor.
-extern "C" Vec fn_800D5190(const XAction* action)
+extern "C" Vec GetTargetFloorPosition(const XAction* action)
 {
 	Vec anchor         = { 0.0f, 0.0f, 0.0f };
 	const XObj* target = action->mTarget;

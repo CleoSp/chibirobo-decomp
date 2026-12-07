@@ -193,6 +193,7 @@ game/gamefbmirror.cpp:
 
 game/gamefbmirrorcam.cpp:
 	.text       start:0x80014D4C end:0x80015184
+	.sdata2     start:0x806362AC end:0x806362C0
 
 game/gamecbasevirt.cpp:
 	.text       start:0x80015184 end:0x800155C8
@@ -467,6 +468,7 @@ game/ccameraactionmaptarget.cpp:
 
 game/animsfx.cpp:
 	.text       start:0x8001D8E8 end:0x8001DB48
+	.sdata2     start:0x806364A0 end:0x806364A4
 
 game/soundmenu.cpp:
 	.text       start:0x8001DB48 end:0x8001DBF4
@@ -780,14 +782,8 @@ game/infoscrnpause.cpp:
 	.text       start:0x8006EEAC end:0x8006EF84
 
 game/infoscrn.cpp:
-	.text       start:0x8006F8AC end:0x8006FF08
-
-game/infopointinit.cpp:
-	.text       start:0x8006FF08 end:0x8006FF94
+	.text       start:0x8006F8AC end:0x8006FFDC
 	.ctors      start:0x801FEF30 end:0x801FEF34
-
-game/infopointdtor.cpp:
-	.text       start:0x8006FF94 end:0x8006FFDC
 
 game/globals.cpp:
 	.text       start:0x8006FFDC end:0x80071148
@@ -921,6 +917,7 @@ game/xobjupdate.cpp:
 
 game/xobjmaterial.cpp:
 	.text       start:0x80092FB8 end:0x80093680
+	.sbss2      start:0x8063A278 end:0x8063A298
 
 game/xobjtoon.cpp:
 	.text       start:0x80093680 end:0x80093A3C
@@ -936,12 +933,14 @@ game/xobjcameradtor.cpp:
 
 game/xobjcamera.cpp:
 	.text       start:0x80094978 end:0x80094BB4
+	.sdata2     start:0x80637528 end:0x80637548
 
 game/xobjlightdtor.cpp:
 	.text       start:0x80094BB4 end:0x80094C30
 
 game/xobjlight.cpp:
 	.text       start:0x80094C30 end:0x80094F2C
+	.sdata2     start:0x80637560 end:0x80637570
 
 game/xobjmapdtor.cpp:
 	.text       start:0x80094F2C end:0x80094FC0
@@ -954,6 +953,8 @@ game/xobjmapcolor.cpp:
 
 game/xobjmap.cpp:
 	.text       start:0x80095494 end:0x80095974
+	.sdata2     start:0x80637590 end:0x806375A0
+	.sbss2      start:0x8063A298 end:0x8063A2A0
 
 game/drsmenudtor.cpp:
 	.text       start:0x80095974 end:0x800959D0
@@ -1451,6 +1452,7 @@ game/playerstats.cpp:
 
 game/paramsinit.cpp:
 	.text       start:0x800DEF78 end:0x800DF070
+	.sdata2     start:0x80637C80 end:0x80637C88
 
 game/xobjsounddtor.cpp:
 	.text       start:0x800DF070 end:0x800DF0D0
@@ -1460,6 +1462,7 @@ game/xobjsoundsfx.cpp:
 
 game/xobjsound.cpp:
 	.text       start:0x800DF180 end:0x800DF2E4
+	.sdata2     start:0x80637CA0 end:0x80637CB8
 
 game/xobjfreedtor.cpp:
 	.text       start:0x800DF2E4 end:0x800DF344
@@ -1820,6 +1823,8 @@ game/xobjactorstop.cpp:
 
 game/xobjactorlook.cpp:
 	.text       start:0x8010927C end:0x80109490
+	.rodata     start:0x8020BFF8 end:0x8020C004
+	.sdata2     start:0x8063841C end:0x8063842C
 
 game/xobjactorupdate.cpp:
 	.text       start:0x80109B20 end:0x8010A164
@@ -2139,6 +2144,7 @@ game/cinterpolationeaseout.cpp:
 
 game/ccameraactionareaex.cpp:
 	.text       start:0x80136F64 end:0x80139CD4
+	.sdata2     start:0x80638BA8 end:0x80638BF4
 
 game/ccameraactionareaexinit.cpp:
 	.text       start:0x80139CD4 end:0x80139D40
@@ -2161,7 +2167,7 @@ game/ccameraactionmap2.cpp:
 	.bss        start:0x8059A5B0 end:0x8059E3D0
 	.sdata      start:0x80634EA8 end:0x80634EE0
 	.sbss       start:0x80635748 end:0x80635778
-	.sdata2     start:0x80638C54 end:0x80638D48
+	.sdata2     start:0x80638C50 end:0x80638D48
 
 game/ccameraactionchase.cpp:
 	.text       start:0x80143FB8 end:0x80144968

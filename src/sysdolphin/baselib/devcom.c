@@ -49,8 +49,8 @@ void fn_801EBC5C(void);
 void HSD_DevComARAMWakeUp(void);
 void HSD_DevComDVDWakeUp(void);
 
-static HSD_DevCom* lbl_8064DE20[4];
-static HSD_DevCom* lbl_8064DE30[4];
+static HSD_DevCom* sDevComQueueHeads[4];
+static HSD_DevCom* sDevComQueueTails[4];
 static ARQRequest lbl_8064DE40[2][2];
 static int lbl_8064DEC0[2][DEVCOM_BUF_SIZE / sizeof(int)];
 static DVDFileInfo lbl_80655EC0;
@@ -74,7 +74,7 @@ static int lbl_8065B0D0 = 4;
  */
 HSD_DevCom* HSD_DevComIsBusy(int idx)
 {
-	return lbl_8064DE20[idx];
+	return sDevComQueueHeads[idx];
 }
 
 // plain static, compiled right here even though every caller inlines it,
@@ -85,17 +85,17 @@ static void HSD_DevComUnlink(HSD_DevCom* dc)
 	u32 enabled = OSDisableInterrupts();
 	int i       = dc->dcReq & 3;
 
-	if (lbl_8064DE20[i] == dc) {
-		lbl_8064DE20[i] = dc->next;
-		if (lbl_8064DE30[i] == dc) {
-			lbl_8064DE30[i] = 0;
+	if (sDevComQueueHeads[i] == dc) {
+		sDevComQueueHeads[i] = dc->next;
+		if (sDevComQueueTails[i] == dc) {
+			sDevComQueueTails[i] = 0;
 		}
 	} else {
-		for (curr = lbl_8064DE20[i]; curr->next != 0; curr = curr->next) {
+		for (curr = sDevComQueueHeads[i]; curr->next != 0; curr = curr->next) {
 			if (curr->next == dc) {
 				curr->next = dc->next;
-				if (lbl_8064DE30[i] == dc) {
-					lbl_8064DE30[i] = curr;
+				if (sDevComQueueTails[i] == dc) {
+					sDevComQueueTails[i] = curr;
 				}
 				OSRestoreInterrupts(enabled);
 				return;
@@ -194,8 +194,8 @@ void HSD_DevComARAMWakeUp(void)
 		OSRestoreInterrupts(enabled);
 		return;
 	}
-	lbl_8065BB50 = lbl_8064DE20[3];
-	if (lbl_8064DE20[3] != 0) {
+	lbl_8065BB50 = sDevComQueueHeads[3];
+	if (sDevComQueueHeads[3] != 0) {
 		if (lbl_8065BB50->cancelflag) {
 			if (lbl_8065BB50->callback != 0) {
 				lbl_8065BB50->callback(lbl_8065BB50->dcReq, lbl_8065BB50->args, 0, 1);
@@ -410,12 +410,12 @@ void HSD_DevComDVDWakeUp(void)
 		return;
 	}
 	lbl_8065BB3D = 1;
-	if (lbl_8064DE20[0] == 0) {
+	if (sDevComQueueHeads[0] == 0) {
 		fn_801EBC5C();
 	}
 	lbl_8065BB3D = 0;
 	for (i = 0; i < 3; i++) {
-		if ((dvdDC = lbl_8064DE20[i])) {
+		if ((dvdDC = sDevComQueueHeads[i])) {
 			if (dvdDC->cancelflag) {
 				if (dvdDC->callback != 0) {
 					dvdDC->callback(dvdDC->dcReq, dvdDC->args, 0, 1);
@@ -511,13 +511,13 @@ int HSD_DevComRequest(int file, u32 src, u32 dest, u32 size, int type, int pri, 
 	enabled = OSDisableInterrupts();
 	result = dc->dcReq = lbl_8065B0D0 + pri;
 	lbl_8065B0D0 += 4;
-	if (lbl_8064DE30[pri] != 0) {
-		lbl_8064DE30[pri]->next = dc;
+	if (sDevComQueueTails[pri] != 0) {
+		sDevComQueueTails[pri]->next = dc;
 	}
-	lbl_8064DE30[pri] = dc;
+	sDevComQueueTails[pri] = dc;
 	dc->next          = 0;
-	if (lbl_8064DE20[pri] == 0) {
-		lbl_8064DE20[pri] = dc;
+	if (sDevComQueueHeads[pri] == 0) {
+		sDevComQueueHeads[pri] = dc;
 		HSD_DevComDVDWakeUp();
 		HSD_DevComARAMWakeUp();
 	}

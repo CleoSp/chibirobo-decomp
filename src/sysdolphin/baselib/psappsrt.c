@@ -229,8 +229,6 @@ extern f64 atan2(f64 y, f64 x);
 // particle side
 extern void psKillAllParticle(void);
 extern void psKillGeneratorChild(HSD_Generator* gp);
-extern HSD_Particle* psGenerateParticle(int linkNo, int bank, int reserved, u32 kind, int texGroup, u8* list, int life, f32 x, f32 y, f32 z,
-                                        f32 vx, f32 vy, f32 vz, f32 size, f32 grav, f32 fric, int palflag, HSD_Generator* gp);
 extern HSD_PSTexGroup** psTexGroupArray[];
 
 // generator tables, one per bank

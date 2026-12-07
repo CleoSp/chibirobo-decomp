@@ -80,7 +80,8 @@ extern "C" void fn_80129EDC(XObjActorPapa* papa, u32 frames)
 	CGame& game     = lbl_8025C400;
 	XObjChr* player = game.mPlayer;
 	CJObj joint;
-	if (papa->_C8C.mFlags & 0x3F) {
+	if (papa->_C8C.Check(1) || papa->_C8C.Check(2) || papa->_C8C.Check(4) || papa->_C8C.Check(8) || papa->_C8C.Check(0x10)
+	    || papa->_C8C.Check(0x20)) {
 		s32 kind, poolIndex, count, path;
 		// The first set bit chooses the prop and its mount for this frame.
 		if (papa->_C8C.mFlags & 1) {

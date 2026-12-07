@@ -23,7 +23,6 @@ void fn_800C9B74(HSD_JObj* joint, f32 angle);
 void fn_800C9C34(XObj* object);
 void fn_800C9D54(XActJump* action, f32 strength);
 CVec fn_800CDAB4(const XActHang* action);
-Vec fn_800D5190(const XAction* action);
 void PSMTXRotRad(Mtx matrix, char axis, f32 angle);
 }
 
@@ -76,7 +75,7 @@ static inline f32 HangFloorHeading(const Vec& position, const Vec& anchor)
 static inline void RememberHangFloor(XActHang* action)
 {
 	CVec position          = PlanarPosition(action->mOwner->mMoveTranslate);
-	CVec anchor            = PlanarPosition(fn_800D5190(action));
+	CVec anchor            = PlanarPosition(GetTargetFloorPosition(action));
 	action->mFloorAnchor   = anchor;
 	action->mFloorDistance = PSVECDistance(&position, &anchor);
 }
@@ -134,7 +133,7 @@ extern "C" void fn_800CBDCC(XActHang* action, s32 anim, HSD_AObj* animation, u32
 			if (IsRoundHangFloor(action)) {
 				const f32 radius = player->mMoveScale.x * fn_800CDAB4(action).x;
 				CVec position    = PlanarPosition(player->mMoveTranslate);
-				CVec anchor      = PlanarPosition(fn_800D5190(action));
+				CVec anchor      = PlanarPosition(GetTargetFloorPosition(action));
 				if (PSVECDistance(&position, &anchor) < radius + 4.0f) {
 					const f32 yaw = player->mMoveRotate.y;
 					const f32 x   = (f32)sin(yaw);
@@ -179,7 +178,7 @@ extern "C" void fn_800CBDCC(XActHang* action, s32 anim, HSD_AObj* animation, u32
 		if (anim != 0x7A && anim != 0xCA) {
 			if (action->mTarget != NULL) {
 				RefreshHangFloor(action);
-				const f32 heading     = IsRoundHangFloor(action) ? HangFloorHeading(player->mMoveTranslate, fn_800D5190(action))
+				const f32 heading     = IsRoundHangFloor(action) ? HangFloorHeading(player->mMoveTranslate, GetTargetFloorPosition(action))
 				                                                 : fn_800B1EC0(action->mTarget, &player->mMoveTranslate, action->mTargetFloor);
 				const f32 back        = PI + WrapAngle(PI + heading);
 				action->mTargetOffset = player->mMoveTranslate - action->mTarget->mMoveTranslate;
@@ -268,7 +267,7 @@ extern "C" void fn_800CBDCC(XActHang* action, s32 anim, HSD_AObj* animation, u32
 			CVec edge(0.0f, 0.0f, 0.0f);
 			f32 yaw;
 			if (IsRoundHangFloor(action)) {
-				yaw = PI + HangFloorHeading(player->mMoveTranslate, fn_800D5190(action));
+				yaw = PI + HangFloorHeading(player->mMoveTranslate, GetTargetFloorPosition(action));
 			} else {
 				yaw = PI + fn_8008DF34(action->mTarget, &player->mMoveTranslate, action->mTargetFloor, FALSE, &edge, NULL);
 				if (__fpclassifyf(yaw) == FP_NAN) {
@@ -302,7 +301,7 @@ extern "C" void fn_800CBDCC(XActHang* action, s32 anim, HSD_AObj* animation, u32
 			f32 clearance = 1.0f;
 			if (IsRoundHangFloor(action)) {
 				CVec from            = PlanarPosition(player->mMoveTranslate);
-				CVec anchor          = PlanarPosition(fn_800D5190(action));
+				CVec anchor          = PlanarPosition(GetTargetFloorPosition(action));
 				yaw                  = PI + HangFloorHeading(from, anchor);
 				const f32 distance   = PSVECDistance(&from, &anchor);
 				const f32 floorScale = fn_800CDAB4(action).x;
