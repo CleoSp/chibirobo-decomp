@@ -92,7 +92,7 @@ void MountProp(XObjActorDeca* deca, HSD_JObj* mount)
  * @note Address: 0x8012F940
  * @note Size: 0x8B8 (US)
  */
-extern "C" s32 fn_8012F940(XObjActorDeca* deca, s32 count, s32* command)
+extern "C" s32 HandleEventCommand__13XObjActorDecaFlPl(XObjActorDeca* deca, s32 count, s32* command)
 {
 	CGame& game     = lbl_8025C400;
 	XObjChr* player = game.mPlayer;

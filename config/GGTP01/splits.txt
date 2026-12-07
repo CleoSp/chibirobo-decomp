@@ -893,6 +893,9 @@ game/xobjproject.cpp:
 game/cvec.cpp:
 	.text       start:0x8008E248 end:0x8008E2C8
 
+game/xobjfloorcontact.cpp:
+	.text       start:0x8008E2C8 end:0x8008E820
+
 game/xobjfloor.cpp:
 	.text       start:0x8008E820 end:0x8008E8F8
 
@@ -971,6 +974,9 @@ game/xobjmatcolor.cpp:
 game/xobjchrmenu.cpp:
 	.text       start:0x80099430 end:0x80099524
 
+game/xobjchrrings.cpp:
+	.text       start:0x80099524 end:0x8009A444
+
 game/drsmenu.cpp:
 	.text       start:0x8009A444 end:0x8009A5F8
 
@@ -984,6 +990,9 @@ game/drsmenuitems.cpp:
 game/drsmenuconfirm.cpp:
 	.text       start:0x8009A734 end:0x8009A7F4
 
+game/drsmenuopen.cpp:
+	.text       start:0x8009A7F4 end:0x8009AC7C
+
 game/atcmenu.cpp:
 	.text       start:0x8009AC7C end:0x8009AFDC
 
@@ -996,14 +1005,23 @@ game/atcmenuopen.cpp:
 game/xobjchratc.cpp:
 	.text       start:0x8009B43C end:0x8009B464
 
+game/octamenudraw.cpp:
+	.text       start:0x8009B464 end:0x8009D214
+
 game/octamenu.cpp:
 	.text       start:0x8009D214 end:0x8009D35C
+
+game/octamenuupdate.cpp:
+	.text       start:0x8009D35C end:0x8009E1D4
 
 game/octamenuopen.cpp:
 	.text       start:0x8009E1D4 end:0x8009E578
 
 game/atcvalues.cpp:
 	.text       start:0x8009E578 end:0x8009E754
+
+game/atcavailability.cpp:
+	.text       start:0x8009E754 end:0x8009F25C
 
 game/atcvaluesinit.cpp:
 	.text       start:0x8009F25C end:0x8009F2F0
@@ -1050,6 +1068,9 @@ game/xobjactive.cpp:
 game/xobjchrhide.cpp:
 	.text       start:0x800A52B8 end:0x800A551C
 
+game/xobjchreyemodel.cpp:
+	.text       start:0x800A551C end:0x800A5B18
+
 game/xobjchranim.cpp:
 	.text       start:0x800A5B18 end:0x800A63E4
 
@@ -1067,6 +1088,9 @@ game/frameevent.cpp:
 
 game/xobjchridlejoint.cpp:
 	.text       start:0x800AC290 end:0x800AC544
+
+game/xobjchractionupdate.cpp:
+	.text       start:0x800AC544 end:0x800B4068
 
 game/xobjchrstate.cpp:
 	.text       start:0x800B4068 end:0x800B441C
@@ -1095,7 +1119,7 @@ game/gamestatusmask.cpp:
 game/xobjchrutmove.cpp:
 	.text       start:0x800B5534 end:0x800B5714
 
-auto_03_800B5714_text:
+game/xobjchrbuttons.cpp:
 	.text       start:0x800B5714 end:0x800B7498
 	.data       start:0x8022E6A8 end:0x8022E748
 
@@ -1108,14 +1132,23 @@ game/xobjchrmenuopen.cpp:
 game/xobjchrparts.cpp:
 	.text       start:0x800B7D78 end:0x800B83A4
 
+game/xobjchrupdate.cpp:
+	.text       start:0x800B83A4 end:0x800B9E6C
+
 game/xobjchrrestore.cpp:
 	.text       start:0x800B9E6C end:0x800BA0CC
 
 game/xobjchrreset.cpp:
 	.text       start:0x800BA0CC end:0x800BA2C4
 
+game/xobjchrsuitmodel.cpp:
+	.text       start:0x800BA2C4 end:0x800BB434
+
 game/xobjchritem.cpp:
 	.text       start:0x800BB434 end:0x800BB6A4
+
+game/xobjchrsuit.cpp:
+	.text       start:0x800BB6A4 end:0x800BBCEC
 
 game/xobjchratcanim.cpp:
 	.text       start:0x800BBCEC end:0x800BBD90
@@ -1183,20 +1216,32 @@ game/xactradarfade.cpp:
 game/xactradartarget.cpp:
 	.text       start:0x800C0CE8 end:0x800C0EE0
 
+game/xactradarupdate.cpp:
+	.text       start:0x800C0EE0 end:0x800C21F0
+
 game/xactradar.cpp:
 	.text       start:0x800C21F0 end:0x800C2404
 
 game/xactpopperring.cpp:
 	.text       start:0x800C2404 end:0x800C267C
 
+game/xactpopperupdate.cpp:
+	.text       start:0x800C267C end:0x800C3BA4
+
 game/xactpopper.cpp:
 	.text       start:0x800C3BA4 end:0x800C3E74
+
+game/xactpopperflight.cpp:
+	.text       start:0x800C3E74 end:0x800C501C
 
 game/xactpoppershoot.cpp:
 	.text       start:0x800C501C end:0x800C5320
 
 game/octamenubob.cpp:
 	.text       start:0x800C5320 end:0x800C54C0
+
+game/xactcopterupdate.cpp:
+	.text       start:0x800C54C0 end:0x800C5C0C
 
 game/xobjchrvec.cpp:
 	.text       start:0x800C5C0C end:0x800C5C38
@@ -1213,11 +1258,17 @@ game/xacttumblefade.cpp:
 game/xacttumble.cpp:
 	.text       start:0x800C6F28 end:0x800C6F68
 
+game/xactpushupdate.cpp:
+	.text       start:0x800C6F68 end:0x800C7CF0
+
 game/xactpushrelease.cpp:
 	.text       start:0x800C7CF0 end:0x800C7F38
 
 game/xactpush.cpp:
 	.text       start:0x800C7F38 end:0x800C81B4
+
+game/xactropeupdate.cpp:
+	.text       start:0x800C81B4 end:0x800C9E70
 
 game/xobjchrjointpos.cpp:
 	.text       start:0x800C9E70 end:0x800CA124
@@ -1225,17 +1276,29 @@ game/xobjchrjointpos.cpp:
 game/xactrope.cpp:
 	.text       start:0x800CA124 end:0x800CA224
 
+game/xactladderupdate.cpp:
+	.text       start:0x800CA224 end:0x800CC1D4
+
 game/xactladder.cpp:
 	.text       start:0x800CC1D4 end:0x800CC3B4
 
 game/xactjump.cpp:
 	.text       start:0x800CC3B4 end:0x800CC714
 
+game/xactjumpupdate.cpp:
+	.text       start:0x800CC714 end:0x800CE414
+
 game/xactjumpweight.cpp:
 	.text       start:0x800CE414 end:0x800CE42C
 
+game/xacthangupdate.cpp:
+	.text       start:0x800CE42C end:0x800D0780
+
 game/xacthang.cpp:
 	.text       start:0x800D0780 end:0x800D09B4
+
+game/xacttoolcontact.cpp:
+	.text       start:0x800D09B4 end:0x800D0F64
 
 game/xactcarry.cpp:
 	.text       start:0x800D0F64 end:0x800D1008
@@ -1243,8 +1306,14 @@ game/xactcarry.cpp:
 game/xactcarryoffset.cpp:
 	.text       start:0x800D1008 end:0x800D135C
 
+game/xactcarryupdate.cpp:
+	.text       start:0x800D135C end:0x800D339C
+
 game/xactliftjoint.cpp:
 	.text       start:0x800D339C end:0x800D35AC
+
+game/xactliftcontroller.cpp:
+	.text       start:0x800D35AC end:0x800D612C
 
 game/xactliftfx.cpp:
 	.text       start:0x800D612C end:0x800D65E4
@@ -1261,11 +1330,17 @@ game/gameparticlecreate.cpp:
 game/xactliftiteminfo.cpp:
 	.text       start:0x800D6A00 end:0x800D6A38
 
+game/xactliftinput.cpp:
+	.text       start:0x800D6A38 end:0x800D6EC4
+
 game/xactliftitem.cpp:
 	.text       start:0x800D6EC4 end:0x800D7230
 
 game/xactlift.cpp:
 	.text       start:0x800D7230 end:0x800D7860
+
+game/xactflooranchor.cpp:
+	.text       start:0x800D7860 end:0x800D7BFC
 
 game/xobjox.cpp:
 	.text       start:0x800D7BFC end:0x800D7FB4
@@ -1281,6 +1356,9 @@ game/xobjradar.cpp:
 
 game/xobjradarstate.cpp:
 	.text       start:0x800D893C end:0x800D8AE8
+
+game/xobjradarcalibration.cpp:
+	.text       start:0x800D8AE8 end:0x800D9668
 
 game/xobjradarinit.cpp:
 	.text       start:0x800D9668 end:0x800D96B8
@@ -1303,6 +1381,9 @@ game/xobjwireeff.cpp:
 game/xobjplug.cpp:
 	.text       start:0x800DA798 end:0x800DAA9C
 
+game/xobjplugupdate.cpp:
+	.text       start:0x800DAA9C end:0x800DB738
+
 game/xobjplugpoint.cpp:
 	.text       start:0x800DB738 end:0x800DB76C
 
@@ -1315,14 +1396,23 @@ game/xobjplugrelease.cpp:
 game/xobjplugload.cpp:
 	.text       start:0x800DBAE4 end:0x800DBBE8
 
+game/xobjplugreset.cpp:
+	.text       start:0x800DBBE8 end:0x800DC124
+
 game/xobjpluginit.cpp:
 	.text       start:0x800DC124 end:0x800DC1E0
+
+game/xobjplugcordcollision.cpp:
+	.text       start:0x800DC1E0 end:0x800DCBA0
 
 game/xobjplugnodedraw.cpp:
 	.text       start:0x800DCBA0 end:0x800DCD5C
 
 game/xobjplugcorddraw.cpp:
 	.text       start:0x800DCD5C end:0x800DD0B0
+
+game/xobjplugcordupdate.cpp:
+	.text       start:0x800DD0B0 end:0x800DDE78
 
 game/xobjplugcordend.cpp:
 	.text       start:0x800DDE78 end:0x800DDEE0
@@ -1344,6 +1434,9 @@ game/xobjplugcordpointctor.cpp:
 
 game/xobjplugnodes.cpp:
 	.text       start:0x800DE368 end:0x800DE4AC
+
+game/xobjplugspark.cpp:
+	.text       start:0x800DE4AC end:0x800DEB0C
 
 game/xobjplugnode.cpp:
 	.text       start:0x800DEB0C end:0x800DECFC
@@ -1378,6 +1471,9 @@ game/xobjfreedtor.cpp:
 game/xobjfree.cpp:
 	.text       start:0x800DFCD0 end:0x800E025C
 
+game/xobjfreeupdate.cpp:
+	.text       start:0x800E025C end:0x800E0708
+
 game/xobjfreeevent.cpp:
 	.text       start:0x800E0708 end:0x800E0CD8
 
@@ -1402,6 +1498,9 @@ game/xobjdustflag.cpp:
 game/xobjhboxcontact.cpp:
 	.text       start:0x800E2238 end:0x800E26A4
 
+game/xobjhboxupdate.cpp:
+	.text       start:0x800E26A4 end:0x800E3610
+
 game/xobjhboxpart.cpp:
 	.text       start:0x800E3610 end:0x800E3888
 
@@ -1410,6 +1509,9 @@ game/xobjcoinfall.cpp:
 
 game/xobjcoinparam.cpp:
 	.text       start:0x800E3A94 end:0x800E3B10
+
+game/xobjcoinupdate.cpp:
+	.text       start:0x800E3B10 end:0x800E4530
 
 game/xobjcoin.cpp:
 	.text       start:0x800E4530 end:0x800E47C8
@@ -1442,17 +1544,29 @@ game/xobjflagsinit.cpp:
 game/xobjletickerdtor.cpp:
 	.text       start:0x800E4C7C end:0x800E4CDC
 
+game/xobjletickerclearance.cpp:
+	.text       start:0x800E4CDC end:0x800E557C
+
 game/xobjletickermove.cpp:
 	.text       start:0x800E557C end:0x800E58FC
 
+game/xobjletickercommand.cpp:
+	.text       start:0x800E58FC end:0x800E6DD4
+
 game/xobjletickerclear.cpp:
 	.text       start:0x800E6DD4 end:0x800E70F0
+
+game/xobjletickereffects.cpp:
+	.text       start:0x800E70F0 end:0x800E7800
 
 game/xobjletickerdraw.cpp:
 	.text       start:0x800E7800 end:0x800E7B24
 
 game/xobjletickerride.cpp:
 	.text       start:0x800E7B24 end:0x800E7CCC
+
+game/xobjletickerupdate.cpp:
+	.text       start:0x800E7CCC end:0x800E8A54
 
 game/xobjletickerinit.cpp:
 	.text       start:0x800E8A54 end:0x800E8AEC
@@ -1485,14 +1599,26 @@ game/xobjarmyshot.cpp:
 game/xobjarmyhit.cpp:
 	.text       start:0x800E9420 end:0x800E9578
 
+game/xobjarmycommand.cpp:
+	.text       start:0x800E9578 end:0x800E9AD8
+
 game/xobjarmyshoot.cpp:
 	.text       start:0x800E9AD8 end:0x800E9D9C
+
+game/xobjarmyactions.cpp:
+	.text       start:0x800E9D9C end:0x800EAB0C
 
 game/xobjarmywait.cpp:
 	.text       start:0x800EAB0C end:0x800EACA0
 
+game/xobjarmypatrol.cpp:
+	.text       start:0x800EACA0 end:0x800EBDB4
+
 game/xobjarmydraw.cpp:
 	.text       start:0x800EBDB4 end:0x800EC124
+
+game/xobjarmyupdate.cpp:
+	.text       start:0x800EC124 end:0x800EC724
 
 game/xobjarmy.cpp:
 	.text       start:0x800EC724 end:0x800EC868
@@ -1513,26 +1639,47 @@ game/xobjspidercoin.cpp:
 game/xobjspidercarry.cpp:
 	.text       start:0x800ED13C end:0x800ED4FC
 
+game/xobjspidercarryanim.cpp:
+	.text       start:0x800ED4FC end:0x800EDF0C
+
 game/xobjspiderarea.cpp:
 	.text       start:0x800EDF0C end:0x800EE3A0
 
 game/xobjspiderbounds.cpp:
 	.text       start:0x800EE3A0 end:0x800EE404
 
+game/xobjspiderstates.cpp:
+	.text       start:0x800EE404 end:0x800F0600
+
 game/xobjspiderslot.cpp:
 	.text       start:0x800F0600 end:0x800F076C
+
+game/xobjspiderencounter.cpp:
+	.text       start:0x800F076C end:0x800F2050
 
 game/xobjspiderdist.cpp:
 	.text       start:0x800F2050 end:0x800F2154
 
+game/xobjspiderdefeat.cpp:
+	.text       start:0x800F2154 end:0x800F25A8
+
 game/xobjspiderhit.cpp:
 	.text       start:0x800F25A8 end:0x800F288C
+
+game/xobjspiderattack.cpp:
+	.text       start:0x800F288C end:0x800F3F2C
 
 game/xobjspidercmd.cpp:
 	.text       start:0x800F3F2C end:0x800F430C
 
+game/xobjspiderhitupdate.cpp:
+	.text       start:0x800F430C end:0x800F4B4C
+
 game/xobjspiderdamage.cpp:
 	.text       start:0x800F4B4C end:0x800F4C50
+
+game/xobjspidermount.cpp:
+	.text       start:0x800F4C50 end:0x800F560C
 
 game/xobjspidershadow.cpp:
 	.text       start:0x800F560C end:0x800F5948
@@ -1540,8 +1687,14 @@ game/xobjspidershadow.cpp:
 game/xobjspiderdraw.cpp:
 	.text       start:0x800F5948 end:0x800F59A8
 
+game/xobjspiderupdate.cpp:
+	.text       start:0x800F59A8 end:0x800F5F88
+
 game/xobjspider.cpp:
 	.text       start:0x800F5F88 end:0x800F6140
+
+game/xobjspidersetup.cpp:
+	.text       start:0x800F6140 end:0x800F7064
 
 game/xobjspiderstate.cpp:
 	.text       start:0x800F7064 end:0x800F723C
@@ -1556,6 +1709,9 @@ game/xobjspidersmallse.cpp:
 game/xobjspidersmallfx.cpp:
 	.text       start:0x800F7604 end:0x800F7794
 
+game/xobjspidersmalleffectupdate.cpp:
+	.text       start:0x800F7794 end:0x800F7C44
+
 game/xobjspidersmallgrab.cpp:
 	.text       start:0x800F7C44 end:0x800F7EC4
 
@@ -1568,11 +1724,20 @@ game/xobjspidersmalltarget.cpp:
 game/xobjspidersmallarea.cpp:
 	.text       start:0x800F800C end:0x800F8180
 
+game/xobjspidersmallchase.cpp:
+	.text       start:0x800F8180 end:0x800FAC68
+
 game/xobjspidersmalldist.cpp:
 	.text       start:0x800FAC68 end:0x800FAE80
 
+game/xobjspidersmallpatrol.cpp:
+	.text       start:0x800FAE80 end:0x800FF184
+
 game/xobjspidersmallhide.cpp:
 	.text       start:0x800FF184 end:0x800FF1C4
+
+game/xobjspidersmallreaction.cpp:
+	.text       start:0x800FF1C4 end:0x80100254
 
 game/xobjspidersmallhit.cpp:
 	.text       start:0x80100254 end:0x80100424
@@ -1583,11 +1748,17 @@ game/xobjspidersmallshadow.cpp:
 game/xobjspidersmalldraw.cpp:
 	.text       start:0x80100758 end:0x801009E4
 
+game/xobjspidersmallupdate.cpp:
+	.text       start:0x801009E4 end:0x8010141C
+
 game/xobjspidersmallreset.cpp:
 	.text       start:0x8010141C end:0x80101638
 
 game/xobjspidersmallload.cpp:
 	.text       start:0x80101638 end:0x801019D0
+
+game/xobjspidersmallsetup.cpp:
+	.text       start:0x801019D0 end:0x80102368
 
 game/xobjspidersmallclear.cpp:
 	.text       start:0x80102368 end:0x80102808
@@ -1605,6 +1776,9 @@ game/xobjspiderbossdtor.cpp:
 game/xobjspiderbossse.cpp:
 	.text       start:0x80102B44 end:0x80102C98
 
+game/xobjspiderbossbehavior.cpp:
+	.text       start:0x80102C98 end:0x8010639C
+
 game/xobjspiderbossstop.cpp:
 	.text       start:0x8010639C end:0x801063F4
 
@@ -1614,8 +1788,14 @@ game/xobjspiderbossgetup.cpp:
 game/xobjspiderbossstate.cpp:
 	.text       start:0x80106734 end:0x801067C8
 
+game/xobjspiderbosscombat.cpp:
+	.text       start:0x801067C8 end:0x80107A28
+
 game/xobjspiderbosshit.cpp:
 	.text       start:0x80107A28 end:0x80107BE4
+
+game/xobjspiderbosscommand.cpp:
+	.text       start:0x80107BE4 end:0x80108530
 
 game/xobjspiderbossdraw.cpp:
 	.text       start:0x80108530 end:0x801085AC
@@ -1625,6 +1805,9 @@ game/xobjspiderbossupdate.cpp:
 
 game/xobjspiderbossload.cpp:
 	.text       start:0x80108854 end:0x801088DC
+
+game/xobjspiderbosssetup.cpp:
+	.text       start:0x801088DC end:0x80108E60
 
 game/xobjspiderbossinit.cpp:
 	.text       start:0x80108E60 end:0x8010912C
@@ -1718,6 +1901,9 @@ game/xobjactortoyzobin.cpp:
 game/xobjactortoytrex.cpp:
 	.text       start:0x8011DED4 end:0x8011DFF8
 
+game/xobjactortoyjoints.cpp:
+	.text       start:0x8011DFF8 end:0x80120BB0
+
 game/xobjactortoyattach.cpp:
 	.text       start:0x80120BB0 end:0x801210E8
 
@@ -1733,8 +1919,14 @@ game/xobjactortoyut.cpp:
 game/cjobjctor.cpp:
 	.text       start:0x801242C0 end:0x80124314
 
+game/xobjactortoyreset.cpp:
+	.text       start:0x80124314 end:0x801248B4
+
 game/xobjactortoydraw.cpp:
 	.text       start:0x801248B4 end:0x80124958
+
+game/xobjactortoypartdraw.cpp:
+	.text       start:0x80124958 end:0x80125184
 
 game/xobjactortoyread.cpp:
 	.text       start:0x80125184 end:0x80125694
@@ -1748,11 +1940,17 @@ game/xobjactorjennyhead.cpp:
 game/xobjactorjennycmd.cpp:
 	.text       start:0x80125868 end:0x80125AB8
 
+game/xobjactorjennyframe.cpp:
+	.text       start:0x80125AB8 end:0x8012718C
+
 game/xobjactorjennyanim.cpp:
 	.text       start:0x8012718C end:0x801275BC
 
 game/xobjactorjennyhide.cpp:
 	.text       start:0x80127A88 end:0x80127D20
+
+game/xobjactorjennyevent.cpp:
+	.text       start:0x80127D20 end:0x80128AFC
 
 game/xobjactorjennyreset.cpp:
 	.text       start:0x80128AFC end:0x80128CA4
@@ -1766,11 +1964,17 @@ game/xobjactormamahead.cpp:
 game/xobjactormamacmd.cpp:
 	.text       start:0x80128E44 end:0x80129058
 
+game/xobjactormamaframe.cpp:
+	.text       start:0x80129058 end:0x8012AA1C
+
 game/xobjactormamaupdate.cpp:
 	.text       start:0x8012AA1C end:0x8012AA3C
 
 game/xobjactormamahide.cpp:
 	.text       start:0x8012AA3C end:0x8012ADC8
+
+game/xobjactormamaevent.cpp:
+	.text       start:0x8012ADC8 end:0x8012BA78
 
 game/xobjactormamareset.cpp:
 	.text       start:0x8012BA78 end:0x8012BBA4
@@ -1790,11 +1994,20 @@ game/xobjactorpapapitch.cpp:
 game/xobjactorpapacmd.cpp:
 	.text       start:0x8012BD68 end:0x8012BF78
 
+game/xobjactorpapaprop.cpp:
+	.text       start:0x8012BF78 end:0x8012C6E4
+
 game/xobjactorpapastate.cpp:
 	.text       start:0x8012C6E4 end:0x8012C6E8
 
+game/xobjactorpapaupdate.cpp:
+	.text       start:0x8012C6E8 end:0x8012E368
+
 game/xobjactorpapahide.cpp:
 	.text       start:0x8012E368 end:0x8012E5F0
+
+game/xobjactorpapaevent.cpp:
+	.text       start:0x8012E5F0 end:0x8012EFAC
 
 game/xobjactorpapareset.cpp:
 	.text       start:0x8012EFAC end:0x8012F0E0
@@ -1808,8 +2021,14 @@ game/xobjactortaohead.cpp:
 game/xobjactortaofree.cpp:
 	.text       start:0x8012F260 end:0x8012F2A4
 
+game/xobjactortaocommand.cpp:
+	.text       start:0x8012F2A4 end:0x80130078
+
 game/xobjactortaostate.cpp:
 	.text       start:0x80130078 end:0x8013007C
+
+game/xobjactortaoupdate.cpp:
+	.text       start:0x8013007C end:0x80131800
 
 game/xobjactortaohide.cpp:
 	.text       start:0x80131800 end:0x80131B20
@@ -1825,6 +2044,9 @@ game/xobjactordecahead.cpp:
 
 game/xobjactordecacamera.cpp:
 	.text       start:0x80131E34 end:0x8013214C
+
+game/xobjactordeca.cpp:
+	.text       start:0x8013214C end:0x801342BC
 
 game/xobjactordecareset.cpp:
 	.text       start:0x801342BC end:0x801343F4

@@ -15,7 +15,7 @@ s32 fn_800EBA30(XObjSpider* spider);
 BOOL fn_800EBBF0(XObjSpider* spider);
 bool IsSpiderInsideMovementArea(XObjSpider* spider);
 f32 fn_800EF854(const Vec* first, const Vec* second);
-void fn_800F0B7C(XObjSpider* spider);
+void LaunchSpiderShot(XObjSpider* spider);
 }
 
 namespace {
@@ -314,7 +314,7 @@ extern "C" void fn_800EE050(XObjSpider* spider, u32 frames)
 		break;
 	case WAIT_FOR_REACH_FRAME:
 		if (ReachLaunchDue(spider)) {
-			fn_800F0B7C(spider);
+			LaunchSpiderShot(spider);
 			++spider->mPhase;
 		}
 		break;

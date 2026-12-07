@@ -9,8 +9,8 @@
 
 extern "C" {
 extern const s32 lbl_8020B6C8[];
-extern f32 lbl_8065B2F8; // Rotation shared by the 0x6F actors.
-extern u8 lbl_8065B2FC;  // Initialization guard for the shared angle.
+extern f32 sHockJointAngle;    // Rotation shared by the 0x6F actors.
+extern u8 sHockJointAngleInit; // Initialization guard for the shared angle.
 CVec fn_800621E0(XObj* object);
 }
 
@@ -125,14 +125,14 @@ void UpdateHeldProp(XObjActorToy* toy, const XObjPool& pool)
 } // namespace
 
 // Model scale for toy kind 0x1FB.
-extern "C" void fn_8011B7EC(XObjActorToy* toy, u32)
+extern "C" void UpdateFunkyFJointScale(XObjActorToy* toy, u32)
 {
 	SetJointScale(toy->mJObj, lbl_8020B6C8 + FIRST_SCALE_1FB_PATH, 7, toy->_9A8);
 	SetJointScale(toy->mJObj, lbl_8020B6C8 + SECOND_SCALE_1FB_PATH, 7, toy->_9A8);
 }
 
 // Model scale for toy kind 0x159.
-extern "C" void fn_8011BE44(XObjActorToy* toy, u32)
+extern "C" void UpdateBBJointScale(XObjActorToy* toy, u32)
 {
 	const s32 first[]  = { 0, 2 };
 	const s32 second[] = { 0, 7 };
@@ -141,7 +141,7 @@ extern "C" void fn_8011BE44(XObjActorToy* toy, u32)
 }
 
 // The script controls the visibility of one joint on toy kind 0x117.
-extern "C" void fn_8011C44C(XObjActorToy* toy, u32)
+extern "C" void UpdateFafaJointVisibility(XObjActorToy* toy, u32)
 {
 	const bool visible = (toy->_2098.mFlags & 8) != 0;
 	const s32 path     = visible ? JOINT_117_VISIBLE_PATH : JOINT_117_HIDDEN_PATH;
@@ -154,7 +154,7 @@ extern "C" void fn_8011C44C(XObjActorToy* toy, u32)
 }
 
 // Scripted joint visibility and rotation for toy kind 0x6F.
-extern "C" void fn_8011C834(XObjActorToy* toy, u32)
+extern "C" void UpdateHockJoints(XObjActorToy* toy, u32)
 {
 	const bool hidden = (toy->_2098.mFlags & 1) != 0;
 	const s32 path    = hidden ? JOINT_6F_HIDDEN_PATH : JOINT_6F_VISIBLE_PATH;
@@ -165,23 +165,23 @@ extern "C" void fn_8011C834(XObjActorToy* toy, u32)
 	else
 		HSD_JObjClearFlags(joint.mJObj, HIDDEN);
 
-	if (lbl_8065B2FC == 0) {
-		lbl_8065B2FC = 1;
-		lbl_8065B2F8 = 0.0f;
+	if (sHockJointAngleInit == 0) {
+		sHockJointAngleInit = 1;
+		sHockJointAngle     = 0.0f;
 	}
 	if (toy->_990 == 1) {
 		joint.Attach(FindJointByPath(toy->mJObj, lbl_8020B6C8 + JOINT_6F_ROTATE_PATH, 4));
-		lbl_8065B2F8 += 0.4f;
-		if (lbl_8065B2F8 >= TWO_PI) {
-			toy->_990    = 0;
-			lbl_8065B2F8 = 0.0f;
+		sHockJointAngle += 0.4f;
+		if (sHockJointAngle >= TWO_PI) {
+			toy->_990       = 0;
+			sHockJointAngle = 0.0f;
 		}
-		joint.SetRotationZ(lbl_8065B2F8, 0);
+		joint.SetRotationZ(sHockJointAngle, 0);
 	}
 }
 
 // Movement, held props, and asynchronously loaded attachments for toy kind 0xF.
-extern "C" void fn_8011CF94(XObjActorToy* toy, u32 frames)
+extern "C" void UpdateTonpy(XObjActorToy* toy, u32 frames)
 {
 	CGame& game = lbl_8025C400;
 	if (toy->_2098.mFlags & 1) {

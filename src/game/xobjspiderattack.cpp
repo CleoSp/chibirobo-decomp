@@ -36,7 +36,7 @@ Vec GetAttackOrigin(XObjSpider* spider)
  * @note Address: 0x800F0090
  * @note Size: 0xAEC
  */
-extern "C" void fn_800F0090(XObjSpider* spider, u32)
+extern "C" void UpdateSpiderShot(XObjSpider* spider, u32)
 {
 	if (spider->mAttackActive != 1) {
 		return;
@@ -90,7 +90,7 @@ extern "C" void fn_800F0090(XObjSpider* spider, u32)
  * @note Address: 0x800F0B7C
  * @note Size: 0x4EC
  */
-extern "C" void fn_800F0B7C(XObjSpider* spider)
+extern "C" void LaunchSpiderShot(XObjSpider* spider)
 {
 	CGame& game      = lbl_8025C400;
 	const Vec origin = GetAttackOrigin(spider);

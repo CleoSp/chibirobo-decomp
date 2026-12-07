@@ -5,7 +5,7 @@
 
 extern "C" {
 void fn_800F1730(XObjSpider* spider);
-void fn_800F0090(XObjSpider* spider, u32 frames);
+void UpdateSpiderShot(XObjSpider* spider, u32 frames);
 }
 
 namespace {
@@ -83,5 +83,5 @@ extern "C" void fn_800F1B10(XObjSpider* spider, u32 frames)
 	}
 
 	fn_800F1730(spider);
-	fn_800F0090(spider, frames);
+	UpdateSpiderShot(spider, frames);
 }

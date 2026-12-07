@@ -3,7 +3,7 @@
 extern "C" {
 // the tu's vec literal, its rodata isn't split out with this unit
 extern Vec lbl_8020B5C0;
-extern AnimSfxEvent lbl_8022C178[]; // haisui_nezumi's anim sound events
+extern AnimSfxEvent sHaisuiNezumiAnimSe[]; // haisui_nezumi's anim sound events
 void fn_8010AD88(XObjActor3* actor);
 }
 
@@ -86,7 +86,7 @@ extern "C" void fn_8010AD88(XObjActor3* actor)
 	actor->_C08   = 0;
 	if (actor->GetKind() == 0x31B) {
 		fn_80024FAC(&actor->mPtcl, actor->mPtcls, sizeof(CPtclDust3), 50);
-		actor->mAnimSfx.mEvents = lbl_8022C178;
+		actor->mAnimSfx.mEvents = sHaisuiNezumiAnimSe;
 	}
 	actor->_1DC0[0] = 0;
 	actor->_1DC0[1] = 0;

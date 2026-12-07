@@ -5,7 +5,7 @@
 #include "Dolphin/vi.h"
 
 extern "C" {
-extern const char lbl_801FDA80[]; // "game.cpp"
+extern const char sGameSourceFile[]; // "game.cpp"
 extern const char lbl_801FDA8C[];
 extern const char lbl_8020FC30[]; // "UpdateMovie"
 char* fn_801911B4(const char* format, ...);
@@ -37,7 +37,7 @@ extern "C" void* UpdateMovie(void* game)
 			s32 result = movie->Update();
 			if (result < 0) {
 				movie->Stop();
-				OSPanic(lbl_801FDA80, kUpdateMovieLine, "%s%s", fn_801911B4(lbl_801FDA8C, result), lbl_8020FC30);
+				OSPanic(sGameSourceFile, kUpdateMovieLine, "%s%s", fn_801911B4(lbl_801FDA8C, result), lbl_8020FC30);
 			}
 		}
 	} while (movie->mState != CMOVIE_STATE_IDLE);

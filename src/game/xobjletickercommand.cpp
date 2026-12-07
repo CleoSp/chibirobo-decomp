@@ -114,7 +114,7 @@ inline void PlayStackStop(XObjLeticker* leticker)
  * @note Address: 0x800E322C
  * @note Size: 0x8C4
  */
-extern "C" BOOL fn_800E322C(XObjLeticker* leticker, f32 power)
+extern "C" BOOL ReceivePlugPower__12XObjLetickerFf(XObjLeticker* leticker, f32 power)
 {
 	CGame& game = lbl_8025C400;
 	if (game.mPlayer->mMoveTranslate.y < leticker->mMoveTranslate.y - 5.0f) {

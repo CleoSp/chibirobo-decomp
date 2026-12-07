@@ -3,11 +3,11 @@
 #include "game/cgame.h"
 
 extern "C" {
-void fn_8011CF94(XObjActorToy* object, u32 frames);
-void fn_8011C834(XObjActorToy* object, u32 frames);
-void fn_8011C44C(XObjActorToy* object, u32 frames);
-void fn_8011BE44(XObjActorToy* object, u32 frames);
-void fn_8011B7EC(XObjActorToy* object, u32 frames);
+void UpdateTonpy(XObjActorToy* object, u32 frames);
+void UpdateHockJoints(XObjActorToy* object, u32 frames);
+void UpdateFafaJointVisibility(XObjActorToy* object, u32 frames);
+void UpdateBBJointScale(XObjActorToy* object, u32 frames);
+void UpdateFunkyFJointScale(XObjActorToy* object, u32 frames);
 void fn_8011A390(XObjActorToy* object, u32 frames);
 void fn_8011A050(XObjActorToy* object, u32 frames);
 void fn_80119C24(XObjActorToy* object, u32 frames);
@@ -23,15 +23,15 @@ extern "C" void fn_8011F29C(XObjActorToy* object, u32 frames)
 	fn_80107750(object, frames);
 	switch (object->GetKind()) {
 	case 0xF:
-		fn_8011CF94(object, frames);
+		UpdateTonpy(object, frames);
 		break;
 	case 0x6F:
-		fn_8011C834(object, frames);
+		UpdateHockJoints(object, frames);
 		break;
 	case 0x110:
 		break;
 	case 0x117:
-		fn_8011C44C(object, frames);
+		UpdateFafaJointVisibility(object, frames);
 		break;
 	case 0x156:
 		if (object->_2098.mFlags & 1) {
@@ -51,13 +51,13 @@ extern "C" void fn_8011F29C(XObjActorToy* object, u32 frames)
 	case 0x158:
 		break;
 	case 0x159:
-		fn_8011BE44(object, frames);
+		UpdateBBJointScale(object, frames);
 		break;
 	case 0x16C:
 	case 0x1D3:
 		break;
 	case 0x1FB:
-		fn_8011B7EC(object, frames);
+		UpdateFunkyFJointScale(object, frames);
 		break;
 	case 0x1FC:
 		fn_8011A390(object, frames);
