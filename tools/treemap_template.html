@@ -135,8 +135,6 @@ footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5
         <dd class="fact" id="units-fact"></dd>
         <dt>Functions</dt>
         <dd class="fact" id="fns-fact"></dd>
-        <dt id="match-label" hidden>Code match</dt>
-        <dd class="fact" id="match-fact" hidden></dd>
         <dt id="code-label">Code <span class="meta" id="code-size"></span></dt>
         <dd><div class="bar" id="code-bar"></div></dd>
         <dt></dt><dd class="stats meta" id="code-stats"></dd>
@@ -253,21 +251,19 @@ function renderHeader() {
   const us = openUnit ? [openUnit] : units.filter(inCategory);
   const code = total(us, "code"), data = total(us, "data");
   const bc = breakdown(us, "code"), bd = breakdown(us, "data");
-  const done = pct(bc.linked, code);
+  const linkedCode = `${pct(bc.linked, code)} linked from C/C++`;
+  const compared = openUnit ? [] : us.filter(u => Number.isFinite(u.code_match));
+  const headline = compared.length
+    ? `${pct(total(compared, "matched_code"), code)} exact code match · ${linkedCode}`
+    : linkedCode;
   const who = openUnit ? baseName(openUnit) : category === "all" ? "" : category;
-  document.getElementById("headline").textContent = who ? `${who}: ${done} linked from C/C++` : `${done} linked from C/C++`;
+  document.getElementById("headline").textContent = who ? `${who}: ${headline}` : headline;
   const linked = us.filter(u => u.status === "linked");
   const fnN = total(us, "fn_named"), fnAll = fnN + total(us, "fn_placeholder");
   document.getElementById("units-fact").innerHTML =
     `<b>${fmt(linked.length)}</b> of ${fmt(us.length)} units linked <span class="meta">${pct(linked.length, us.length)}</span>`;
   document.getElementById("fns-fact").innerHTML =
     `<b>${fmt(total(linked, "fns"))}</b> of ${fmt(total(us, "fns"))} functions linked, <b>${fmt(fnN)}</b> of ${fmt(fnAll)} have names`;
-  const compared = us.filter(u => Number.isFinite(u.code_match));
-  const showMatch = !openUnit && compared.length > 0;
-  document.getElementById("match-label").hidden = !showMatch;
-  const matchFact = document.getElementById("match-fact");
-  matchFact.hidden = !showMatch;
-  if (showMatch) matchFact.textContent = pct(total(compared, "matched_code"), code) + " of retail code matches exactly in objdiff";
   document.getElementById("code-size").textContent = size(code);
   document.getElementById("data-size").textContent = size(data);
   bars("code-bar", "code-stats", bc, code);
@@ -464,7 +460,7 @@ function saveState(push) {
   if (category !== "all") h.set("cat", category);
   if (query) h.set("q", query);
   if (openUnit) h.set("u", openUnit.full);
-  const url = h.toString() ? "#" + h : location.pathname;
+  const url = h.toString() ? "#" + h : location.pathname + location.search;
   push ? history.pushState(null, "", url) : history.replaceState(null, "", url);
 }
 addEventListener("popstate", () => {
