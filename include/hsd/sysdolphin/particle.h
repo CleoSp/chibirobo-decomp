@@ -221,9 +221,10 @@ typedef struct HSD_PSCmdList {
     u8 cmdList[1];
 } HSD_PSCmdList;
 
-HSD_Particle* psGenerateParticle0(HSD_Particle* parent, int linkNo, int bank, int reserved0, int reserved1, u32 kind, int texGroup, u8* list, f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 vz, f32 size, f32 grav, int life, f32 fric, int palflag, HSD_Generator* gp, int flgInterpret);
+HSD_Particle* psGenerateParticle0(HSD_Particle* parent, int linkNo, int bank, u64 kind, int texGroup, u8* list, f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 vz, f32 size, f32 grav, int life, f32 fric, int palflag, HSD_Generator* gp, int flgInterpret);
 HSD_Particle* psGenerateParticleID0(HSD_Particle* head, int linkNo, int bank, int id, int flgInterpret);
-HSD_Particle* psGenerateParticle(int linkNo, int bank, int reserved, u32 kind, int texGroup, u8* list, f32 x, f32 y, f32 z, f32 vx, f32 vy, f32 vz, f32 size, f32 grav, int life, f32 fric, int palflag, HSD_Generator* gp);
+HSD_Particle* psGenerateParticle(int linkNo, int bank, u64 kind, int texGroup, u8* list, int life, f32 x, f32 y, f32 z,
+                                 f32 vx, f32 vy, f32 vz, f32 size, f32 grav, f32 fric, int palflag, HSD_Generator* gp);
 void psKillParticle(void);
 void psDeletePntJObjwithParticle(HSD_Particle* pp);
 void psKillGeneratorChild(HSD_Generator* gp);

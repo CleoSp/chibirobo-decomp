@@ -229,7 +229,7 @@ extern f64 atan2(f64 y, f64 x);
 // particle side
 extern void psKillAllParticle(void);
 extern void psKillGeneratorChild(HSD_Generator* gp);
-extern HSD_Particle* psGenerateParticle(int linkNo, int bank, int reserved, u32 kind, int texGroup, u8* list, int life, f32 x, f32 y, f32 z,
+extern HSD_Particle* psGenerateParticle(int linkNo, int bank, u64 kind, int texGroup, u8* list, int life, f32 x, f32 y, f32 z,
                                         f32 vx, f32 vy, f32 vz, f32 size, f32 grav, f32 fric, int palflag, HSD_Generator* gp);
 extern HSD_PSTexGroup** psTexGroupArray[];
 
@@ -907,7 +907,7 @@ f32 generateParticle(HSD_Generator* gen)
 			pos.y += gen->pos.y;
 			pos.z += gen->pos.z;
 			PSMTXMultVec(mtx, &vec, &vec);
-			psGenerateParticle(gen->linkNo, gen->bank, 0, gen->kind, gen->texGroup, gen->cmdList, gen->life, pos.x, pos.y, pos.z, vec.x,
+			psGenerateParticle(gen->linkNo, gen->bank, gen->kind, gen->texGroup, gen->cmdList, gen->life, pos.x, pos.y, pos.z, vec.x,
 			                   vec.y, vec.z, gen->size, gen->grav, gen->fric, 0, gen);
 			break;
 
@@ -921,7 +921,7 @@ f32 generateParticle(HSD_Generator* gen)
 			pos.y += gen->pos.y;
 			pos.z += gen->pos.z;
 			PSMTXMultVec(mtx, &vel, &vec);
-			psGenerateParticle(gen->linkNo, gen->bank, 0, gen->kind, gen->texGroup, gen->cmdList, gen->life, pos.x, pos.y, pos.z, vec.x,
+			psGenerateParticle(gen->linkNo, gen->bank, gen->kind, gen->texGroup, gen->cmdList, gen->life, pos.x, pos.y, pos.z, vec.x,
 			                   vec.y, vec.z, gen->size, gen->grav, gen->fric, 0, gen);
 			break;
 		}
@@ -938,7 +938,7 @@ f32 generateParticle(HSD_Generator* gen)
 				cur = 2.0 * (M_PI * HSD_Randf());
 			}
 			gen->aux.line.x2 = elev;
-			psGenerateParticle(gen->linkNo, gen->bank, 0, gen->kind | 4, gen->texGroup, gen->cmdList, gen->life, 0.0F, 0.0F, 0.0F, cur, sa,
+			psGenerateParticle(gen->linkNo, gen->bank, gen->kind | 4, gen->texGroup, gen->cmdList, gen->life, 0.0F, 0.0F, 0.0F, cur, sa,
 			                   0.0F, gen->size, rx, ry, 0, gen);
 			break;
 
@@ -1024,7 +1024,7 @@ f32 generateParticle(HSD_Generator* gen)
 				vec.z     = gen->aux.rect.zz * scale;
 			}
 			PSMTXMultVec(mtx, &vec, &vec);
-			psGenerateParticle(gen->linkNo, gen->bank, 0, gen->kind, gen->texGroup, gen->cmdList, gen->life, pos.x, pos.y, pos.z, vec.x,
+			psGenerateParticle(gen->linkNo, gen->bank, gen->kind, gen->texGroup, gen->cmdList, gen->life, pos.x, pos.y, pos.z, vec.x,
 			                   vec.y, vec.z, gen->size, gen->grav, gen->fric, 0, gen);
 			break;
 
@@ -1048,7 +1048,7 @@ f32 generateParticle(HSD_Generator* gen)
 			pos.x = sa * pos.x + gen->pos.x;
 			pos.y = sa * pos.y + gen->pos.y;
 			pos.z = sa * pos.z + gen->pos.z;
-			psGenerateParticle(gen->linkNo, gen->bank, 0, gen->kind, gen->texGroup, gen->cmdList, gen->life, pos.x, pos.y, pos.z, vec.x,
+			psGenerateParticle(gen->linkNo, gen->bank, gen->kind, gen->texGroup, gen->cmdList, gen->life, pos.x, pos.y, pos.z, vec.x,
 			                   vec.y, vec.z, gen->size, gen->grav, gen->fric, 0, gen);
 			break;
 
