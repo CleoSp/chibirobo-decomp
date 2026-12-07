@@ -780,14 +780,8 @@ game/infoscrnpause.cpp:
 	.text       start:0x8006E8DC end:0x8006E9B4
 
 game/infoscrn.cpp:
-	.text       start:0x8006F2E4 end:0x8006F940
-
-game/infopointinit.cpp:
-	.text       start:0x8006F940 end:0x8006F9CC
+	.text       start:0x8006F2E4 end:0x8006FA14
 	.ctors      start:0x80200074 end:0x80200078
-
-game/infopointdtor.cpp:
-	.text       start:0x8006F9CC end:0x8006FA14
 
 game/globals.cpp:
 	.text       start:0x8006FA14 end:0x80070BDC

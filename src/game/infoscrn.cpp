@@ -2,6 +2,11 @@
 #include "game/cgame.h"
 #include "game/cgs.h"
 
+// The HUD counters are initialized in this translation unit.
+InfoPoint lbl_80366FA4;
+InfoPoint lbl_80367038;
+InfoPoint lbl_803670CC;
+
 // todo: infoscrn's rodata, the zero vectors its resets copy, reached off the pool base
 struct InfoScrnRodata {
 	u8 _00[0x48];  // _00
