@@ -135,6 +135,8 @@ footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .5
         <dd class="fact" id="units-fact"></dd>
         <dt>Functions</dt>
         <dd class="fact" id="fns-fact"></dd>
+        <dt id="match-label" hidden>Code match</dt>
+        <dd class="fact" id="match-fact" hidden></dd>
         <dt id="code-label">Code <span class="meta" id="code-size"></span></dt>
         <dd><div class="bar" id="code-bar"></div></dd>
         <dt></dt><dd class="stats meta" id="code-stats"></dd>
@@ -223,7 +225,8 @@ function parseFilter(q) {
       return u => m[1] === ">" ? u.code > lim : u.code < lim;
     }
     if (["auto", "unmapped", "unnamed"].includes(t)) return u => u.status === "auto";
-    if (["linked", "complete", "done", "matched"].includes(t)) return u => u.status === "linked";
+    if (["linked", "complete", "done"].includes(t)) return u => u.status === "linked";
+    if (t === "matched") return u => Number.isFinite(u.code_match) && u.matched_code === u.code;
     if (["unlinked", "named", "progress", "wip"].includes(t)) return u => u.status !== "auto" && u.status !== "linked";
     return u => u.full.toLowerCase().includes(t);
   });
@@ -259,6 +262,12 @@ function renderHeader() {
     `<b>${fmt(linked.length)}</b> of ${fmt(us.length)} units linked <span class="meta">${pct(linked.length, us.length)}</span>`;
   document.getElementById("fns-fact").innerHTML =
     `<b>${fmt(total(linked, "fns"))}</b> of ${fmt(total(us, "fns"))} functions linked, <b>${fmt(fnN)}</b> of ${fmt(fnAll)} have names`;
+  const compared = us.filter(u => Number.isFinite(u.code_match));
+  const showMatch = !openUnit && compared.length > 0;
+  document.getElementById("match-label").hidden = !showMatch;
+  const matchFact = document.getElementById("match-fact");
+  matchFact.hidden = !showMatch;
+  if (showMatch) matchFact.textContent = pct(total(compared, "matched_code"), code) + " of retail code matches exactly in objdiff";
   document.getElementById("code-size").textContent = size(code);
   document.getElementById("data-size").textContent = size(data);
   bars("code-bar", "code-stats", bc, code);
@@ -326,16 +335,21 @@ function unitState(u) {
   return u.status === "linked" ? "Linked from C/C++ in the retail build" : "Retail link pending";
 }
 
+function matchLabel(percent) {
+  return Number.isFinite(percent) ? `${dec(percent)}% C/C++ match` : "";
+}
+
 function renderUnit(u) {
   document.getElementById("list-head").hidden = true;
   const head = document.getElementById("unit-head");
   head.hidden = false;
   document.getElementById("foot-note").textContent = "Boxes sized by function bytes, in report order. Esc goes back.";
-  const fns = u.funcs.map(([name, addr, sz]) => ({ name, addr, sz }));
+  const fns = u.funcs.map(([name, addr, sz, match]) => ({ name, addr, sz, match }));
+  const status = [unitState(u), matchLabel(u.code_match)].filter(Boolean).join(" · ");
   const rel = isRel(u) ? `, ${esc(u.module)}.rel` : "";
   head.innerHTML =
     `<h2><button class="linkish" id="back">Units</button> <span class="crumb">/</span> ${esc(u.name)}</h2>` +
-    `<div class="meta">${esc(unitState(u))}. ${fmt(fns.length)} functions, ${size(u.code)} code, ${esc(u.group)}${rel}</div>`;
+    `<div class="meta">${esc(status)}. ${fmt(fns.length)} functions, ${size(u.code)} code, ${esc(u.group)}${rel}</div>`;
   document.getElementById("back").onclick = closeUnit;
 
   const map = document.getElementById("map");
@@ -393,6 +407,7 @@ function unitCard(u) {
     if (u.fns) rows.push(["Functions", fmt(u.fns)]);
     if (fns) rows.push(["Names", `${fmt(u.fn_named)} of ${fmt(fns)} named`]);
   }
+  if (Number.isFinite(u.code_match)) rows.push(["Code", matchLabel(u.code_match)]);
   rows.push(["Library", esc(u.group) + (isRel(u) ? `, ${esc(u.module)}.rel` : "")]);
   const b = breakdown([u], "code");
   return `<div class="t">${esc(baseName(u))}</div>` +
@@ -404,8 +419,9 @@ function unitCard(u) {
 }
 
 function fnCard(f) {
+  const status = [unitState(openUnit), matchLabel(f.match)].filter(Boolean).join(" · ");
   return `<div class="t">${esc(f.name)}</div>` +
-    `<div class="st"><b>${esc(unitState(openUnit))}</b><span class="meta">${size(f.sz)}</span></div>` +
+    `<div class="st"><b>${esc(status)}</b><span class="meta">${size(f.sz)}</span></div>` +
     `<dl><dt>Address</dt><dd>${addrOf(openUnit, f.addr)}</dd></dl>`;
 }
 

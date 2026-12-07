@@ -63,4 +63,5 @@ def prepare(payload):
         for unit in units:
             unit["color"] = unit_color(unit)
             unit["function_map"] = layout(function[2] for function in unit["funcs"])
-            unit["funcs"] = [function[:3] for function in unit["funcs"]]
+            columns = 4 if unit.get("code_match") is not None else 3
+            unit["funcs"] = [function[:columns] for function in unit["funcs"]]

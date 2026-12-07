@@ -45,17 +45,19 @@ class RenderTests(unittest.TestCase):
         report_unit = {
             "name": "main/auto_03_800AA070_text",
             "metadata": {"auto_generated": True},
-            "measures": {"total_code": "16", "matched_code": "16"},
+            "measures": {"total_code": "16", "matched_code": "16", "fuzzy_match_percent": 100},
             "functions": [{"name": "partial", "size": "12", "fuzzy_match_percent": 100}],
         }
         unmapped = treemap.unit_from_report(report_unit)
         self.assertEqual((unmapped["group"], unmapped["status"]), ("unmapped DOL", "auto"))
         self.assertEqual(unmapped["code"], 16)
+        self.assertIsNone(unmapped["code_match"])
 
         report_unit["metadata"].update(source_path="src/game/player.cpp", complete=False)
         recovered = treemap.unit_from_report(report_unit)
         self.assertEqual((recovered["group"], recovered["status"]), ("game", "unlinked"))
-        self.assertEqual(recovered["funcs"], [["partial", 0, 12]])
+        self.assertEqual(recovered["code_match"], 100)
+        self.assertEqual(recovered["funcs"], [["partial", 0, 12, 100]])
         self.assertFalse(recovered["complete"])
 
     def test_unlinked_code_and_data_receive_no_progress_credit(self):
@@ -85,8 +87,13 @@ class RenderTests(unittest.TestCase):
         source["versions"][1]["units"] = units
         self.assertEqual(progress.percentages(source), {"linked": 20.0, "data": 20.0})
         rendered = embedded_data(treemap.render_page(source))["versions"][1]["units"]
-        self.assertEqual(rendered[0]["funcs"], [["exact", 0, 8]])
-        self.assertNotIn("matched_code", rendered[0])
+        self.assertEqual(rendered[0]["funcs"], [["exact", 0, 8, 100]])
+        self.assertEqual(rendered[0]["code_match"], 100)
+        self.assertEqual(rendered[0]["matched_code"], 8)
+        for excluded in rendered[1:3]:
+            self.assertIsNone(excluded["code_match"])
+            self.assertEqual(excluded["matched_code"], 0)
+            self.assertEqual(excluded["funcs"], [["exact", 0, 8]])
         self.assertNotEqual(rendered[0]["color"], rendered[-1]["color"])
 
     def test_readme_rectangles_match_embedded_usa_map(self):

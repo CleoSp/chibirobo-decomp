@@ -65,10 +65,9 @@ def unit_from_report(u: Dict[str, Any]) -> Dict[str, Any]:
     m = u.get("measures", {})
 
     code = num(m.get("total_code"))
-    complete = (
-        not generated and meta.get("complete") is True
-        and source.lower().endswith((".c", ".cc", ".cp", ".cpp", ".cxx"))
-    )
+    cpp_source = source.lower().endswith((".c", ".cc", ".cp", ".cpp", ".cxx"))
+    complete = not generated and meta.get("complete") is True and cpp_source
+    code_match = m.get("fuzzy_match_percent") if cpp_source and code else None
     status = "auto" if auto else "linked" if complete else "unlinked"
 
     if module != "main":
@@ -84,13 +83,17 @@ def unit_from_report(u: Dict[str, Any]) -> Dict[str, Any]:
     ]
     fns = [f["name"] for f in u.get("functions", [])]
     placeholder = sum(1 for f in fns if PLACEHOLDER_FN.match(f))
-    # Name, address, and size for the unit page. RELs have no real address,
+    # Functions carry comparison scores only when the report has a C/C++ source.
+    # RELs have no real address,
     # so fall back to the offset in the section
     funcs = []
     for f in u.get("functions", []):
         fm = f.get("metadata", {})
         addr = num(fm.get("virtual_address")) or num(f.get("address"))
-        funcs.append([fm.get("demangled_name") or f["name"], addr, num(f.get("size"))])
+        function = [fm.get("demangled_name") or f["name"], addr, num(f.get("size"))]
+        if code_match is not None:
+            function.append(f.get("fuzzy_match_percent"))
+        funcs.append(function)
 
     return {
         "name": path or full,
@@ -99,6 +102,8 @@ def unit_from_report(u: Dict[str, Any]) -> Dict[str, Any]:
         "group": group,
         "status": status,
         "code": code,
+        "code_match": code_match,
+        "matched_code": num(m.get("matched_code")) if code_match is not None else 0,
         "data": num(m.get("total_data")),
         "complete": complete,
         "fns": num(m.get("total_functions")),

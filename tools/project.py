@@ -2152,6 +2152,7 @@ def calculate_progress(config: ProjectConfig) -> None:
     def print_category(name: str, measures: Dict[str, Any]) -> None:
         total_code = measures.get("total_code", 0)
         complete_code = measures.get("complete_code", 0)
+        matched_code_percent = measures.get("matched_code_percent", 0)
         total_data = measures.get("total_data", 0)
         complete_data = measures.get("complete_data", 0)
         complete_code_percent = measures.get("complete_code_percent", 0)
@@ -2164,6 +2165,7 @@ def calculate_progress(config: ProjectConfig) -> None:
         progress_print(
             f"    Code linked: {complete_code} / {total_code} bytes"
         )
+        progress_print(f"    Code match in objdiff: {matched_code_percent:.2f}%")
         progress_print(
             f"    Data linked: {complete_data} / {total_data} bytes"
         )
