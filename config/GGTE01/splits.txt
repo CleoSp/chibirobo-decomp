@@ -467,6 +467,7 @@ game/ccameraactionmaptarget.cpp:
 
 game/animsfx.cpp:
 	.text       start:0x8001D9B0 end:0x8001DC20
+	.sdata2     start:0x8065C088 end:0x8065C08C
 
 game/sound.cpp:
 	.text       start:0x8001DC20 end:0x8001F8D8
@@ -1814,6 +1815,8 @@ game/xobjactorstop.cpp:
 
 game/xobjactorlook.cpp:
 	.text       start:0x8010753C end:0x80107750
+	.rodata     start:0x8020B2F0 end:0x8020B2FC
+	.sdata2     start:0x8065E154 end:0x8065E164
 
 game/xobjactorupdate.cpp:
 	.text       start:0x80107DE0 end:0x80108424
@@ -2159,7 +2162,7 @@ game/ccameraactionmap2.cpp:
 	.bss        start:0x805C0190 end:0x805C3FB8
 	.sdata      start:0x8065AA78 end:0x8065AAB0
 	.sbss       start:0x8065B330 end:0x8065B360
-	.sdata2     start:0x8065E98C end:0x8065EA80
+	.sdata2     start:0x8065E988 end:0x8065EA80
 
 game/ccameraactionchase.cpp:
 	.text       start:0x80142438 end:0x80142DE8
