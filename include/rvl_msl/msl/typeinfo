@@ -1,0 +1,42 @@
+#ifndef MSL_CPP_TYPEINFO_H
+#define MSL_CPP_TYPEINFO_H
+
+#include <rvl_msl/cstring>
+#include <rvl_msl/cstddef>
+#include <exception>
+
+namespace std {
+
+// What typeid refers to: the compiler's type record, the type's name followed by its list of base classes.
+// Two records stand for the same type when their names are equal.
+class type_info {
+public:
+	const char* name() const { return mName; }
+	bool operator==(const type_info& other) const { return strcmp(mName, other.mName) == 0; }
+
+private:
+	type_info(const type_info&);
+	type_info& operator=(const type_info&);
+
+	const char* mName;
+	const void* mBases;
+};
+
+    class bad_cast : public exception {
+    public:
+        virtual ~bad_cast(){}
+        virtual const char* what() const{
+            return "bad_cast";
+        }
+    };
+
+    class bad_typeid : public exception {
+    public:
+        virtual ~bad_typeid(){}
+        virtual const char* what() const{
+            return "bad_typeid";
+        }
+    };
+}
+
+#endif
