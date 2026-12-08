@@ -25,23 +25,23 @@ enum RadarSound {
 	RADAR_BEEP_NEAR = 0x18E,
 };
 
-static inline void StopRadarBeep(CSound* sound, s32 effect)
+static inline void StopRadarBeep(s32 effect)
 {
-	if (fn_8001E6C8(sound, effect)) {
-		fn_8001E660(sound, effect);
+	if (fn_8001E6C8((CSound*)&lbl_8025C400.mSound, effect)) {
+		fn_8001E660((CSound*)&lbl_8025C400.mSound, effect);
 	}
 }
 
-static inline void StopRadarBeeps(CSound* sound)
+static inline void StopRadarBeeps()
 {
-	StopRadarBeep(sound, RADAR_BEEP_NEAR);
-	StopRadarBeep(sound, RADAR_BEEP_MID);
-	StopRadarBeep(sound, RADAR_BEEP_FAR);
+	StopRadarBeep(RADAR_BEEP_NEAR);
+	StopRadarBeep(RADAR_BEEP_MID);
+	StopRadarBeep(RADAR_BEEP_FAR);
 }
 
 static inline CVec RadarTargetCenter(XObj* target)
 {
-	Vec offset = { 0.0f, target->vf114() * 0.5f, 0.0f };
+	Vec offset = { 0.0f, target->vf114() / 2.0f, 0.0f };
 	return target->mMoveTranslate + offset;
 }
 
@@ -85,7 +85,6 @@ extern "C" void fn_800BE930(XActRadar* action, s32 animationId, const HSD_AObj* 
 {
 	XObjChr* player           = action->mOwner;
 	XObjRadar* radar          = &player->mRadarObj;
-	CSound* sound             = (CSound*)&lbl_8025C400.mSound;
 	XActRadar::AimAxis& yaw   = action->mYaw;
 	XActRadar::AimAxis& pitch = action->mPitch;
 
@@ -108,7 +107,7 @@ extern "C" void fn_800BE930(XActRadar* action, s32 animationId, const HSD_AObj* 
 			action->mScanTarget = NULL;
 			yaw.mAngle = yaw.mTarget = yaw.mReached = 0.0f;
 			pitch.mAngle = pitch.mTarget = pitch.mReached = 0.0f;
-			StopRadarBeeps(sound);
+			StopRadarBeeps();
 		}
 		break;
 	}
@@ -125,8 +124,8 @@ extern "C" void fn_800BE930(XActRadar* action, s32 animationId, const HSD_AObj* 
 		yaw.mTarget   = TWO_PI + yaw.mAngle;
 		yaw.mReached  = 0.0f;
 		pitch.mTarget = pitch.mReached = 0.0f;
-		fn_8001E904(sound, RADAR_SCAN, 255);
-		StopRadarBeeps(sound);
+		fn_8001E904((CSound*)&lbl_8025C400.mSound, RADAR_SCAN, 255);
+		StopRadarBeeps();
 		break;
 
 	case XActRadar::SWEEP:
@@ -184,7 +183,7 @@ extern "C" void fn_800BE930(XActRadar* action, s32 animationId, const HSD_AObj* 
 		if (yaw.mReached != 0.0f && pitch.mReached != 0.0f) {
 			action->mState = XActRadar::IDLE;
 			if (action->mScanTarget != NULL) {
-				fn_8001E904(sound, RADAR_LOCKED, 255);
+				fn_8001E904((CSound*)&lbl_8025C400.mSound, RADAR_LOCKED, 255);
 			}
 		}
 		break;
@@ -195,7 +194,7 @@ extern "C" void fn_800BE930(XActRadar* action, s32 animationId, const HSD_AObj* 
 			if (!(flags & 1ULL) || !(flags & 0x10000ULL) || (flags & 0x4000000000000000ULL)) {
 				action->mScanTarget = NULL;
 				yaw.mTarget         = TWO_PI;
-				StopRadarBeeps(sound);
+				StopRadarBeeps();
 				action->mState = XActRadar::FINISH_AIM;
 			} else {
 				CVec origin = fn_800D5F94(radar);
@@ -228,26 +227,26 @@ extern "C" void fn_800BE930(XActRadar* action, s32 animationId, const HSD_AObj* 
 
 	if (action->mState == XActRadar::IDLE) {
 		if (action->mDistance < (s32)GetRadarParameter(0) / 100.0f) {
-			if (!fn_8001E6C8(sound, RADAR_BEEP_NEAR)) {
-				fn_8001E904(sound, RADAR_BEEP_NEAR, 255);
+			if (!fn_8001E6C8((CSound*)&lbl_8025C400.mSound, RADAR_BEEP_NEAR)) {
+				fn_8001E904((CSound*)&lbl_8025C400.mSound, RADAR_BEEP_NEAR, 255);
 				fn_80023D74(&action->mColor[0], 255, 150, 150, 0, 0.5f);
 				fn_80023D74(&action->mColor[1], 255, 50, 50, 0, 0.5f);
 			}
-			StopRadarBeep(sound, RADAR_BEEP_MID);
-			StopRadarBeep(sound, RADAR_BEEP_FAR);
+			StopRadarBeep(RADAR_BEEP_MID);
+			StopRadarBeep(RADAR_BEEP_FAR);
 		} else if (action->mDistance < (s32)GetRadarParameter(1) / 100.0f) {
-			StopRadarBeep(sound, RADAR_BEEP_NEAR);
-			if (!fn_8001E6C8(sound, RADAR_BEEP_MID)) {
-				fn_8001E904(sound, RADAR_BEEP_MID, 255);
+			StopRadarBeep(RADAR_BEEP_NEAR);
+			if (!fn_8001E6C8((CSound*)&lbl_8025C400.mSound, RADAR_BEEP_MID)) {
+				fn_8001E904((CSound*)&lbl_8025C400.mSound, RADAR_BEEP_MID, 255);
 				fn_80023D74(&action->mColor[0], 255, 255, 150, 0, 0.5f);
 				fn_80023D74(&action->mColor[1], 255, 255, 50, 0, 0.5f);
 			}
-			StopRadarBeep(sound, RADAR_BEEP_FAR);
+			StopRadarBeep(RADAR_BEEP_FAR);
 		} else {
-			StopRadarBeep(sound, RADAR_BEEP_NEAR);
-			StopRadarBeep(sound, RADAR_BEEP_MID);
-			if (!fn_8001E6C8(sound, RADAR_BEEP_FAR)) {
-				fn_8001E904(sound, RADAR_BEEP_FAR, 255);
+			StopRadarBeep(RADAR_BEEP_NEAR);
+			StopRadarBeep(RADAR_BEEP_MID);
+			if (!fn_8001E6C8((CSound*)&lbl_8025C400.mSound, RADAR_BEEP_FAR)) {
+				fn_8001E904((CSound*)&lbl_8025C400.mSound, RADAR_BEEP_FAR, 255);
 				fn_80023D74(&action->mColor[0], 150, 150, 255, 0, 0.5f);
 				fn_80023D74(&action->mColor[1], 50, 50, 255, 0, 0.5f);
 			}
