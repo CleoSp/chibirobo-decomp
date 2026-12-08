@@ -116,7 +116,7 @@ extern "C" void fn_800E1980(XObjCoin* coin, u32 frames)
 	if (type == PICKUP_MONEY) {
 		coin->mSpin += forward ? 4.0f * DEG2RAD : -4.0f * DEG2RAD;
 		const f32 pulse = 1.5f + (f32)sin(coin->mSpin);
-		const f32 turn  = (8.0f * DEG2RAD) * ((forward ? pulse : -pulse) * 0.5f);
+		const f32 turn  = (8.0f * DEG2RAD) * ((forward ? pulse : -pulse) / 2.0f);
 		coin->mMoveRotate.y += turn * elapsed;
 	} else if (type == PICKUP_SCRAP) {
 		if (forward)
@@ -144,13 +144,17 @@ extern "C" void fn_800E1980(XObjCoin* coin, u32 frames)
 		}
 	}
 
-	if (coin->mLaunchRequest == 1) {
+	switch (coin->mLaunchRequest) {
+	case 0:
+		break;
+	case 1:
 		coin->mState         = 1;
 		coin->mFallFrames    = 0;
 		coin->mLaunchRequest = 0;
 		coin->mHeading       = DEG2RAD * coin->mLaunchAngle;
 		coin->mFallSpeed     = coin->mLaunchSpeed / 100.0f;
 		coin->mStatus.mFlags |= IN_FLIGHT;
+		break;
 	}
 	fn_800E11B8(coin, frames);
 }
