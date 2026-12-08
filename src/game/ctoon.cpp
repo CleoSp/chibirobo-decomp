@@ -1,3 +1,9 @@
+#if defined(VERSION_R24J01)
+#include "game/wii/ctoon.h"
+extern "C" {
+#include "Dolphin/OS/OSCache.h"
+}
+#else
 extern "C" {
 #include <sysdolphin/tobj.h>
 #include <dolphin/os.h>
@@ -11,6 +17,7 @@ struct ToonTexture {
 	HSD_ImageDesc mImageDesc; // _800
 };
 STATIC_ASSERT(sizeof(ToonTexture) == 0x818);
+#endif
 
 /**
  * @note Address: 0x801A6580

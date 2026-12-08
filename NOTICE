@@ -11,8 +11,59 @@ CC0 sources:
   DonovanMontoya/pokemon-xd-decomp @ 8b567c8bb: HSD implementations.
   iirg4x/marioparty6 @ 9be18e25e: THPSimple error handling and microphone SDK.
 
+Wii libraries (R24J01), CC0 unless noted, adapted where this build (the
+Revolution SDK of September 2008) differs from the source project's.
+Several of these projects carry the same files; the one named is the
+closest match:
+  xbret/xenoblade @ ea25691b2: HOME Button library (src/homebuttonLib,
+    include/homebuttonLib), Wii MSL (src/rvl_msl, include/rvl_msl; the
+    vector, memory and stdexcept headers, msl/compressed_pair.h,
+    msl/detail/shared_ptr.h, msl/detail/default_delete.h and the type_info
+    class are this project's own), NW4R ut and math, NW4R g3d headers and
+    part of its sources (src/nw4r, include/nw4r).
+  zeldaret/ss @ 96f2dd549: NW4R snd sources and headers, part of NW4R g3d.
+  doldecomp/ogws @ e5a4d3690: NW4R g3d sources.
+  Nikman800/wiiplay @ abd0cbf94: NW4R ef sources and headers, MEM heaps.
+  koopthekoopa/wii-ipl @ f4c09f400: Bluetooth stack (src/revolution/BTE,
+    include/revolution/BTE; Apache-2.0, see below), WUD, SC and NAND.
+  projectPiki/pik1wii @ 0450613e9: AX, AXFX, ESP, THP, WENC and WPAD sources
+    and headers in src/revolution and include/revolution, NW4R db.
+  projectPiki/pik2wii @ c337efc62 (Unlicense): OS, DVD and EXI sources in
+    src/revolution, __mem.c and __init_cpp_exceptions.cpp in
+    src/rvl_runtime, src/rvl_trk/dolphin_trk_glue.c.
+  SMGCommunity/Petari @ 56d012bff: IPC, FS, USB, TPL and KPAD sources,
+    the declarations in include/revolution/ipc.h, src/rvl_msl/printf.c and
+    src/rvl_msl/signal.c, src/rvl_trk/msghndlr.c, VISetTimeToDimming and
+    VIInit's DISP_INT writes in src/revolution/VI/vi.c.
+  doldecomp/forecast @ 92a5782ad: HOME Button layout sources, EUART.
+  doldecomp/mkw @ 8b9b5ee65: MSL abs() macro reference in
+    src/revolution/MEM/mem_expHeap.c, PAD/Pad.c and WENC/wenc.c.
+  zeldaret/tp @ c8fa8c9e2: HOME Button sound sources (mix, syn, seq),
+    src/revolution/VI/vi.c and GX/GXGeometry.c.
+  zeldaret/tww @ d217e2b5e: src/revolution/GX/GXPerf.c and
+    include/revolution/db.h.
+  PrimeDecomp/sdk @ e25e260c9: CPGPLinkCheck and __GXSaveFifo in
+    src/revolution/GX/GXFifo.c, and Revolution SDK lines in GX/GXLight.c,
+    VI/vi3in1.c, OS/OSMemory.c, AX/AXVPB.c, GX/GXAttr.c, AI/ai.c,
+    EXI/EXICommon.c, FS/fs.c, IPC/ipcclt.c, MTX/mtx44.c,
+    NdevExi2A/DebuggerDriver.c, OS/OS.c, OS/OSFatal.c (all in
+    src/revolution) and include/revolution/esp.h.
+  The GameCube imports above are the base of the Wii files written from
+  them: DSP, SI, PAD, GX and part of OS and MTX in src/revolution, and most
+  of src/rvl_trk and src/rvl_runtime. The IDCT in src/revolution/THP/THPDec.c
+  is after this project's GameCube src/dolphin/thp; the code vi.c shares
+  with the GameCube is after this project's src/dolphin/vi/vi.c.
+  Some files have no counterpart sharing half their lines in any of these;
+  most assembly units are among them.
+
 Other imports:
   Sun fdlibm: copyright and permission notices remain in the math sources.
+
+Apache-2.0 imports:
+  Broadcom's Bluetooth stack (BTE) as reconstructed in koopthekoopa/wii-ipl
+    @ f4c09f400: src/revolution/BTE and include/revolution/BTE. The licence
+    text and the reconstruction's own notice are in those directories
+    (LICENSE, NOTICE); the Broadcom file headers remain in the sources.
 
 MIT imports:
   adierking/unplug @ c6dc1d5f6: event and message enums in
