@@ -1,0 +1,36 @@
+#ifndef MSL_STDEXCEPT_H
+#define MSL_STDEXCEPT_H
+
+#include <cstring>
+#include <msl/exception>
+#include <msl/detail/shared_ptr.h>
+
+namespace std {
+
+// The message is copied once into a shared buffer, so copies of a thrown exception share it.
+class logic_error : public exception {
+public:
+	explicit logic_error(const char* message)
+	    : mMessage(new char[strlen(message) + 1])
+	{
+		strcpy(mMessage.get(), message);
+	}
+
+	virtual const char* what() const { return mMessage.get(); }
+
+private:
+	detail::shared_array<char> mMessage;
+};
+
+// what vector throws when it cannot grow
+class length_error : public logic_error {
+public:
+	explicit length_error(const char* message)
+	    : logic_error(message)
+	{
+	}
+};
+
+} // namespace std
+
+#endif

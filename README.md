@@ -110,4 +110,29 @@ ninja
 
 The output DOL is written to `build/GGTE01/main.dol`, or to the folder for the version you built.
 
+## English Wii disc
+
+The Wii release (`R24J01`, *Wii de Asobu Chibi-Robo!*) only came out in Japan. Brand Newman's fan translation, the "Chibi-Robo English translation patch for the Wii" v1.01, turns it into English. It is a Riivolution patch, a replacement `main.dol` and disc files; get it from its [GBAtemp thread](https://gbatemp.net/threads/chibi-robo-english-translation-forwii.602928/). This repository contains nothing of it.
+
+You need your Japanese disc as an ISO, WBFS, CISO, WIA, WDF or RVZ image, the patch unpacked (`PATCH` below is the folder holding `SD Card`) and [Wiimms ISO Tools](https://wit.wiimm.de) (`wit` on your `PATH`, or the one `--wit` names). An RVZ image is read with dtk: the one on your `PATH`, else `build/tools/dtk` (`dtk.exe` on Windows; the first build downloads it), or the one `--dtk` names.
+
+Without building, write the patch into a new image (your image is not changed; the output name's ending picks `.iso`, `.wbfs`, `.ciso` or `.wia`):
+
+```sh
+python3 tools/riivolution_disc.py R24J01.iso "PATCH/SD Card/riivolution/Chibi_eng.xml" "PATCH/SD Card" Chibi-Robo-en.iso
+```
+
+Built from source: put your Japanese disc image (ISO, RVZ or CISO, as under Building) in `orig/R24J01/`. The game's text is not in this repository, the build reads it from a `main.dol`, and `--text-dol` takes the patch's. Its path may not contain spaces or shell characters. Then put the built `main.dol` into a copy of the patch and write the image from that:
+
+```sh
+cp "PATCH/SD Card/CHIBI_eng/main.dol" orig/R24J01/text.dol
+python3 configure.py --version R24J01 --non-matching --text-dol orig/R24J01/text.dol
+ninja
+cp -r "PATCH/SD Card" build/patch
+cp build/R24J01/main.dol build/patch/CHIBI_eng/main.dol
+python3 tools/riivolution_disc.py R24J01.rvz build/patch/riivolution/Chibi_eng.xml build/patch Chibi-Robo-en.iso
+```
+
+This `main.dol` is not the patch's: the `Equivalent` units are compiled from source, which lays the file out differently, and `game/wii/ut.cpp` still comes from the disc's code, so the patch's change to its full-width digit table is missing and those digits stay full-width. The game draws them with the console's system font, so numbers may show wrongly on a non-Japanese console. Configure without `--text-dol` to go back to the disc's text.
+
 [Credits and license notices](NOTICE)
